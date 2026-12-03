@@ -24,7 +24,7 @@ class PaymentMethodViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = PaymentMethod.objects.all()
     serializer_class = PaymentMethodSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['type', 'is_active']
+    filterset_fields = ['is_active']
     search_fields = ['name', 'code', 'description']
     ordering_fields = ['name', 'code', 'sequence']
     pagination_class = StandardResultsSetPagination
@@ -35,7 +35,7 @@ class CashRegisterViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = CashRegister.objects.all()
     serializer_class = CashRegisterSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['status', 'is_active']
+    filterset_fields = ['is_active', 'is_open']
     search_fields = ['name', 'code', 'description']
     ordering_fields = ['name', 'code', 'current_balance']
     pagination_class = StandardResultsSetPagination
@@ -49,7 +49,7 @@ class SaleViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = Sale.objects.all()
     serializer_class = SaleSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['status', 'payment_status', 'sale_type', 'customer', 'cash_register', 'sale_date']
+    filterset_fields = ['status', 'payment_status', 'sale_type', 'customer', 'cash_register']
     search_fields = ['sale_number', 'customer__first_name', 'customer__last_name', 'notes']
     ordering_fields = ['sale_number', 'sale_date', 'total_amount']
     pagination_class = StandardResultsSetPagination
