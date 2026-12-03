@@ -74,6 +74,7 @@ frontend_urlpatterns = [
     path('accounts/', include('apps.accounts.urls_frontend')),
 
     # Business module frontend URLs
+    path('organizations/', include('apps.organizations.urls_frontend')),
     path('crm/', include('apps.crm.urls')),
     path('repair/', include('apps.repair.urls')),
     path('inventory/', include('apps.inventory.urls')),

@@ -1,6 +1,7 @@
 """
 Views for the organizations application.
 """
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -107,10 +108,12 @@ def organization_create_view(request):
 @login_required
 def organization_detail_view(request, pk):
     """
-    View organization details.
+    View organization details. Requires an active membership.
     """
     organization = get_object_or_404(Organization, pk=pk)
     selector = OrganizationSelector(request)
+    if not selector.has_organization_access(organization):
+        raise PermissionDenied(_('You do not have access to this organization.'))
     organization_data = selector.get_organization(organization.id)
     
     context = {
@@ -124,9 +127,12 @@ def organization_detail_view(request, pk):
 @login_required
 def organization_edit_view(request, pk):
     """
-    Edit an organization.
+    Edit an organization. Restricted to owners and admins.
     """
     organization = get_object_or_404(Organization, pk=pk)
+    service = OrganizationService(request)
+    if not service.has_organization_admin_access(organization):
+        raise PermissionDenied(_('You do not have permission to edit this organization.'))
     
     if request.method == 'POST':
         form = OrganizationForm(request.POST, request.FILES, instance=organization)

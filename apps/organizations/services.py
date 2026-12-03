@@ -1,6 +1,8 @@
 """
 Services for the organizations application.
 """
+from django.db import models, transaction
+
 from .models import Organization, OrganizationMembership
 
 
@@ -15,8 +17,12 @@ class OrganizationService:
     
     def create_organization(self, data):
         """
-        Create a new organization.
+        Create a new organization and make the creator its owner atomically.
         """
+        with transaction.atomic():
+            return self._create_organization(data)
+    
+    def _create_organization(self, data):
         organization = Organization.objects.create(
             name=data.get('name'),
             legal_name=data.get('legal_name', ''),
@@ -43,7 +49,7 @@ class OrganizationService:
             accounting_method=data.get('accounting_method', 'accrual'),
             fiscal_year_start=data.get('fiscal_year_start', '01'),
             notes=data.get('notes', ''),
-            is_active=data.get('is_active', True)
+            is_active=True,
         )
         
         # Create membership for current user
@@ -66,8 +72,9 @@ class OrganizationService:
         try:
             organization = Organization.objects.get(pk=pk)
             
-            # Check permissions
-            if not self.has_organization_access(organization):
+            # Only owners and admins may modify organization settings,
+            # identifiers, numbering prefixes, and status.
+            if not self.has_organization_admin_access(organization):
                 return None
             
             # Update fields
@@ -158,10 +165,41 @@ class OrganizationService:
     def has_organization_access(self, organization):
         """
         Check if user has access to an organization.
+
+        Only active memberships grant access.
         """
+        if not self.user.is_authenticated:
+            return False
+        
+        if self.user.is_superuser:
+            return True
+        
         return OrganizationMembership.objects.filter(
             organization=organization,
-            user=self.user
+            user=self.user,
+            is_active=True,
+        ).exists()
+    
+    def has_organization_admin_access(self, organization):
+        """
+        Check if user may modify organization settings.
+
+        Requires an active ownership or admin membership. Ordinary members
+        must not be able to change organization status, identifiers, codes,
+        or numbering prefixes.
+        """
+        if not self.user.is_authenticated:
+            return False
+        
+        if self.user.is_superuser:
+            return True
+        
+        return OrganizationMembership.objects.filter(
+            organization=organization,
+            user=self.user,
+            is_active=True,
+        ).filter(
+            models.Q(is_owner=True) | models.Q(is_admin=True)
         ).exists()
     
     def get_organization_data(self, organization):

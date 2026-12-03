@@ -4,7 +4,7 @@ URLs for the organizations application.
 from django.urls import path
 from . import views
 
-app_name = 'organizations'
+app_name = 'organizations-api'
 
 urlpatterns = [
     # API URLs

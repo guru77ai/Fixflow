@@ -70,7 +70,8 @@ class OrganizationSelector:
             else:
                 # Regular users can only see their organizations
                 memberships = OrganizationMembership.objects.filter(
-                    user=self.user
+                    user=self.user,
+                    is_active=True,
                 ).values_list('organization', flat=True)
                 queryset = queryset.filter(id__in=memberships)
         else:
@@ -105,7 +106,8 @@ class OrganizationSelector:
         
         return OrganizationMembership.objects.filter(
             organization=organization,
-            user=self.user
+            user=self.user,
+            is_active=True,
         ).exists()
     
     def get_organization_data(self, organization):
