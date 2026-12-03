@@ -10,7 +10,7 @@
         <p class="page-subtitle">{% trans "Manage inventory stock adjustments and corrections" %}</p>
     </div>
     <div>
-        <a href="{% url 'inventory:stockadjustment_create' %}" class="btn btn-primary">
+        <a href="{% url 'inventory:stockadjustment_form' %}" class="btn btn-primary">
             <i class="bi bi-plus-circle me-2"></i>{% trans "Create Adjustment" %}
         </a>
     </div>
@@ -184,14 +184,6 @@
                                     <a href="{% url 'inventory:stockadjustment_detail' adjustment.pk %}" 
                                        class="btn btn-sm btn-outline-info" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>
-                                    </a>
-                                    <a href="{% url 'inventory:stockadjustment_edit' adjustment.pk %}" 
-                                       class="btn btn-sm btn-outline-primary" title="{% trans 'Edit' %}">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <a href="{% url 'inventory:stockadjustment_delete' adjustment.pk %}" 
-                                       class="btn btn-sm btn-outline-danger" title="{% trans 'Delete' %}">
-                                        <i class="bi bi-trash"></i>
                                     </a>
                                 </div>
                             </td>

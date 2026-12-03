@@ -12,7 +12,7 @@
                     <div class="card-tools">
                         <a href="{% url 'suppliers:suppliercategory_list' %}" class="btn btn-secondary"><i class="fas fa-list"></i> {% trans "Back" %}</a>
                         <a href="{% url 'suppliers:suppliercategory_form' object.uuid %}" class="btn btn-warning"><i class="fas fa-edit"></i> {% trans "Edit" %}</a>
-                        <a href="{% url 'suppliers:suppliercategory_confirm_delete' object.uuid %}" class="btn btn-danger"><i class="fas fa-trash"></i> {% trans "Delete" %}</a>
+                        <a href="{% url 'suppliers:suppliercategory_delete' object.uuid %}" class="btn btn-danger"><i class="fas fa-trash"></i> {% trans "Delete" %}</a>
                     </div>
                 </div>
                 <div class="card-body">

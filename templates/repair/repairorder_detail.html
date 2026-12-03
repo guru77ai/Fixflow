@@ -19,7 +19,7 @@
         </p>
     </div>
     <div class="btn-group" role="group">
-        <a href="{% url 'repair:repairorder_edit' object.pk %}" class="btn btn-primary">
+        <a href="{% url 'repair:repairorder_update' object.pk %}" class="btn btn-primary">
             <i class="bi bi-pencil me-2"></i>{% trans "Edit" %}
         </a>
         <a href="{% url 'repair:repairorder_status_change' object.pk %}" class="btn btn-outline-success">

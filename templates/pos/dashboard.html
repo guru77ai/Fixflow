@@ -244,35 +244,7 @@
                     <div class="row">
                         {% for register in cash_registers %}
                         <div class="col-md-3 col-6 mb-3">
-                            <div class="card quick-action-card {% if register.is_open %}border-success{% else %}border-secondary{% endif %}">
-                                <div class="card-body position-relative">
-                                    <div class="cash-register-status">
-                                        {% if register.is_open %}
-                                            <span class="badge bg-success">{% trans "Open" %}</span>
-                                        {% else %}
-                                            <span class="badge bg-secondary">{% trans "Closed" %}</span>
-                                        {% endif %}
-                                    </div>
-                                    <div class="text-center">
-                                        <h6 class="mb-1">{{ register.name|default:"-" }}</h6>
-                                        <div class="text-muted small mb-2">{{ register.code|default:"-" }}</div>
-                                        <div class="mb-2">
-                                            <span class="text-muted small">{% trans "Current:" %}</span>
-                                            <span class="fw-bold">{{ register.current_amount|default:"0.00" }}</span>
-                                        </div>
-                                        <div class="d-flex justify-content-center gap-2">
-                                            {% if register.is_open %}
-                                                <button class="btn btn-sm btn-danger" onclick="closeRegister('{{ register.id }}')">
-                                                    <i class="fas fa-lock"></i> {% trans "Close" %}
-                                                </button>
-                                            {% else %}
-                                                <button class="btn btn-sm btn-success" onclick="openRegister('{{ register.id }}')">
-                                                    <i class="fas fa-lock-open"></i> {% trans "Open" %}
-                                                </button>
-                                            {% endif %}
-                                            <button class="btn btn-sm btn-info" onclick="viewRegister('{{ register.id }}')">
-                                                <i class="fas fa-eye"></i> {% trans "View" %}
-                                            </button>
+                            <div class="card quick-action-card 
                                         </div>
                                     </div>
                                 </div>
@@ -317,14 +289,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-2 col-4 mb-3">
-                            <div class="card quick-action-card text-center" onclick="viewRefunds()">
-                                <div class="card-body">
-                                    <i class="fas fa-undo fa-2x text-warning mb-2"></i>
-                                    <h6 class="mb-0">{% trans "Refunds" %}</h6>
-                                </div>
-                            </div>
-                        </div>
+                        
                         <div class="col-md-2 col-4 mb-3">
                             <div class="card quick-action-card text-center" onclick="viewCustomers()">
                                 <div class="card-body">
@@ -396,9 +361,7 @@
                                         <button class="btn btn-sm btn-info" onclick="viewSale('{{ sale.id }}')">
                                             <i class="fas fa-eye"></i>
                                         </button>
-                                        <button class="btn btn-sm btn-success" onclick="printReceipt('{{ sale.id }}')">
-                                            <i class="fas fa-print"></i>
-                                        </button>
+                                        
                                     </td>
                                 </tr>
                                 {% empty %}
@@ -451,9 +414,7 @@
                                         {% endif %}
                                     </td>
                                     <td>
-                                        <button class="btn btn-sm btn-info" onclick="viewSession('{{ session.id }}')">
-                                            <i class="fas fa-eye"></i>
-                                        </button>
+                                        
                                     </td>
                                 </tr>
                                 {% empty %}
@@ -480,7 +441,7 @@ $(document).ready(function() {
     
     // New Sale button
     $('#newSaleBtn').on('click', function() {
-        window.location.href = '{% url "pos:new_sale" %}';
+        window.location.href = '{% url "pos:sale_create" %}';
     });
     
     // Refresh button
@@ -604,15 +565,11 @@ function initCharts() {
 
 // Quick action functions
 function newSale() {
-    window.location.href = '{% url "pos:new_sale" %}';
+    window.location.href = '{% url "pos:sale_create" %}';
 }
 
 function viewSales() {
     window.location.href = '{% url "pos:sale_list" %}';
-}
-
-function viewRefunds() {
-    window.location.href = '{% url "pos:refund_list" %}';
 }
 
 function viewCustomers() {
@@ -620,39 +577,16 @@ function viewCustomers() {
 }
 
 function viewReports() {
-    window.location.href = '{% url "reports:dashboard" %}';
+    window.location.href = '{% url "report_dashboard" %}';
 }
 
 function viewSettings() {
-    window.location.href = '{% url "settings:general" %}';
+    window.location.href = '{% url "general_settings" %}';
 }
 
 function viewSale(saleId) {
     window.location.href = '{% url "pos:sale_detail" 0 %}'.replace('0', saleId);
 }
 
-function printReceipt(saleId) {
-    window.open('{% url "pos:print_receipt" 0 %}'.replace('0', saleId), '_blank');
-}
-
-function viewRegister(registerId) {
-    window.location.href = '{% url "pos:register_detail" 0 %}'.replace('0', registerId);
-}
-
-function openRegister(registerId) {
-    if (confirm('{% trans "Are you sure you want to open this cash register?" %}')) {
-        window.location.href = '{% url "pos:open_register" 0 %}'.replace('0', registerId);
-    }
-}
-
-function closeRegister(registerId) {
-    if (confirm('{% trans "Are you sure you want to close this cash register? Please count the cash before closing." %}')) {
-        window.location.href = '{% url "pos:close_register" 0 %}'.replace('0', registerId);
-    }
-}
-
-function viewSession(sessionId) {
-    window.location.href = '{% url "pos:session_detail" 0 %}'.replace('0', sessionId);
-}
 </script>
 {% endblock %}
