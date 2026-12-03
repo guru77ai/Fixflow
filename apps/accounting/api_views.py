@@ -38,7 +38,7 @@ class AccountCategoryViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['account_type', 'parent', 'is_active']
     search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'sequence']
+    ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):

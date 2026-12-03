@@ -11,7 +11,7 @@ from apps.core.throttling import (
     ThrottledTokenObtainPairView,
     ThrottledTokenRefreshView,
 )
-from apps.core.api_views import SchemaView, SwaggerView
+from apps.core.api_views import HealthView, SchemaView, SwaggerView
 
 
 # Non-localized URLs (API, admin, auth, static/media)
@@ -20,6 +20,9 @@ urlpatterns = [
     # Admin
     path('admin/', admin.site.urls),
     
+    # Health/readiness probe (no auth, no tenant context)
+    path('health/', HealthView.as_view(), name='health'),
+
     # API Documentation
     path('api/schema/', SchemaView.as_view(), name='schema'),
     path('api/docs/', SwaggerView.as_view(url_name='schema'), name='swagger-ui'),

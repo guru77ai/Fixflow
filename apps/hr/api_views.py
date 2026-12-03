@@ -31,7 +31,7 @@ class DepartmentViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['parent', 'manager', 'is_active']
     search_fields = ['name', 'code', 'description', 'manager__first_name', 'manager__last_name']
-    ordering_fields = ['name', 'code', 'sequence']
+    ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):
@@ -256,8 +256,8 @@ class EmployeeDocumentViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     serializer_class = EmployeeDocumentSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['employee', 'document_type']
-    search_fields = ['employee__first_name', 'employee__last_name', 'name', 'description']
-    ordering_fields = ['uploaded_at', 'name']
+    search_fields = ['employee__first_name', 'employee__last_name', 'description']
+    ordering_fields = []
     pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):
@@ -288,8 +288,8 @@ class SalaryStructureViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     serializer_class = SalaryStructureSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['is_active']
-    search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code']
+    search_fields = []
+    ordering_fields = []
     pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):
@@ -301,9 +301,9 @@ class SalaryComponentValueViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = SalaryComponentValue.objects.all()
     serializer_class = SalaryComponentValueSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['salary_structure', 'salary_component']
+    filterset_fields = ['salary_structure']
     search_fields = ['salary_structure__name', 'salary_component__name']
-    ordering_fields = ['salary_structure', 'salary_component', 'amount']
+    ordering_fields = ['salary_structure']
     pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):
@@ -322,9 +322,9 @@ class PayrollItemViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = PayrollItem.objects.all()
     serializer_class = PayrollItemSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['payroll', 'salary_component']
+    filterset_fields = ['payroll']
     search_fields = ['payroll__payroll_number', 'salary_component__name']
-    ordering_fields = ['payroll', 'salary_component', 'amount']
+    ordering_fields = ['payroll']
     pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):
@@ -343,9 +343,9 @@ class PayrollComponentViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = PayrollComponent.objects.all()
     serializer_class = PayrollComponentSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['payroll', 'salary_component']
+    filterset_fields = []
     search_fields = ['payroll__payroll_number', 'salary_component__name']
-    ordering_fields = ['payroll', 'salary_component', 'amount']
+    ordering_fields = ['amount']
     pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):
@@ -366,7 +366,7 @@ class HRReportViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['report_type', 'generated_by']
     search_fields = ['name', 'report_type']
-    ordering_fields = ['name', 'generated_at']
+    ordering_fields = ['name']
     pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):

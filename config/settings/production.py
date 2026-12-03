@@ -2,6 +2,7 @@
 Production settings for FixSoftRepair Pro project.
 """
 import os
+from pathlib import Path
 from .base import *
 
 # Override DEBUG
@@ -52,14 +53,31 @@ SECURE_REFERRER_POLICY = 'same-origin'
 
 # CORS settings for production
 CORS_ALLOW_ALL_ORIGINS = False
-CORS_ALLOWED_ORIGINS = os.environ.get('CORS_ALLOWED_ORIGINS', '').split(',')
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get('CORS_ALLOWED_ORIGINS', '').split(',')
+    if origin.strip()
+]
 CORS_ALLOW_CREDENTIALS = True
 
-# Cache settings for production
+# Shared cache — REQUIRED in production. Per-process caches (locmem) break
+# rate limiting, lockout, and idempotency mechanisms as soon as more than one
+# worker is running. Redis is the supported shared backend.
+REDIS_URL = os.environ.get('REDIS_URL')
+if not REDIS_URL:
+    raise ValueError(
+        "REDIS_URL must be set in environment for production: "
+        "rate limiting and lockout require a shared cache across workers."
+    )
+
 CACHES = {
     'default': {
-        'BACKEND': 'django.core.cache.backends.filebased.FileBasedCache',
-        'LOCATION': BASE_DIR / 'cache',
+        'BACKEND': 'django_redis.cache.RedisCache',
+        'LOCATION': REDIS_URL,
+        'OPTIONS': {
+            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+        },
+        'KEY_PREFIX': 'fixflow',
     }
 }
 
@@ -76,44 +94,72 @@ MEDIA_ROOT = BASE_DIR / 'media'
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
+    'filters': {
+        'correlation_id': {
+            '()': 'apps.core.log.CorrelationFilter',
+        },
+    },
     'formatters': {
         'verbose': {
-            'format': '{levelname} {asctime} {module} {process:d} {thread:d} {message}',
-            'style': '{',
-        },
-        'simple': {
-            'format': '{levelname} {message}',
+            'format': '{levelname} {asctime} {module} {process:d} {thread:d} [{correlation_id}] {message}',
             'style': '{',
         },
     },
     'handlers': {
-        'file': {
+        'console': {
             'level': 'INFO',
-            'class': 'logging.handlers.RotatingFileHandler',
-            'filename': BASE_DIR / 'logs' / 'django.log',
-            'maxBytes': 1024 * 1024 * 5,  # 5MB
-            'backupCount': 5,
-            'formatter': 'verbose',
-        },
-        'error_file': {
-            'level': 'ERROR',
-            'class': 'logging.handlers.RotatingFileHandler',
-            'filename': BASE_DIR / 'logs' / 'django_errors.log',
-            'maxBytes': 1024 * 1024 * 5,  # 5MB
-            'backupCount': 5,
+            'class': 'logging.StreamHandler',
+            'filters': ['correlation_id'],
             'formatter': 'verbose',
         },
     },
     'loggers': {
         'django': {
-            'handlers': ['file', 'error_file'],
+            'handlers': ['console'],
             'level': 'INFO',
-            'propagate': True,
+            'propagate': False,
+        },
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
         },
         'apps': {
-            'handlers': ['file', 'error_file'],
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+        'apps.security': {
+            'handlers': ['console'],
             'level': 'INFO',
             'propagate': False,
         },
     },
 }
+
+# Optional rotating file logging when a log directory is provided.
+if os.environ.get('DJANGO_LOG_DIR'):
+    _log_dir = Path(os.environ['DJANGO_LOG_DIR'])
+    _log_dir.mkdir(parents=True, exist_ok=True)
+    LOGGING['handlers']['file'] = {
+        'level': 'INFO',
+        'class': 'logging.handlers.RotatingFileHandler',
+        'filename': str(_log_dir / 'django.log'),
+        'maxBytes': 10 * 1024 * 1024,
+        'backupCount': 10,
+        'filters': ['correlation_id'],
+        'formatter': 'verbose',
+    }
+    LOGGING['handlers']['error_file'] = {
+        'level': 'ERROR',
+        'class': 'logging.handlers.RotatingFileHandler',
+        'filename': str(_log_dir / 'django_errors.log'),
+        'maxBytes': 10 * 1024 * 1024,
+        'backupCount': 10,
+        'filters': ['correlation_id'],
+        'formatter': 'verbose',
+    }
+    LOGGING['loggers']['django']['handlers'] = ['console', 'file']
+    LOGGING['loggers']['django.request']['handlers'] = ['console', 'error_file']
+    LOGGING['loggers']['apps']['handlers'] = ['console', 'file']
+    LOGGING['loggers']['apps.security']['handlers'] = ['console', 'file']

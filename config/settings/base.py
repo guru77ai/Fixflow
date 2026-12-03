@@ -90,6 +90,7 @@ LOCAL_APPS = [
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
+    'apps.core.correlation.RequestCorrelationMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -318,46 +319,51 @@ SPECTACULAR_SETTINGS = {
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
+    'filters': {
+        'correlation_id': {
+            '()': 'apps.core.log.CorrelationFilter',
+        },
+    },
     'formatters': {
         'verbose': {
-            'format': '{levelname} {asctime} {module} {message}',
-            'style': '{',
-        },
-        'simple': {
-            'format': '{levelname} {message}',
+            'format': '{levelname} {asctime} {module} [{correlation_id}] {message}',
             'style': '{',
         },
     },
     'handlers': {
+        # Console/stdout only: durable in containerized deployments and free
+        # of import-time filesystem side effects. File logging (rotating) can
+        # be enabled in production via DJANGO_LOG_DIR.
         'console': {
             'level': 'DEBUG' if DEBUG else 'INFO',
             'class': 'logging.StreamHandler',
-            'formatter': 'verbose',
-        },
-        'file': {
-            'level': 'INFO',
-            'class': 'logging.FileHandler',
-            'filename': BASE_DIR / 'logs' / 'django.log',
+            'filters': ['correlation_id'],
             'formatter': 'verbose',
         },
     },
     'loggers': {
         'django': {
-            'handlers': ['console', 'file'],
+            'handlers': ['console'],
             'level': 'INFO',
-            'propagate': True,
+            'propagate': False,
+        },
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'ERROR',
+            'propagate': False,
         },
         'apps': {
-            'handlers': ['console', 'file'],
+            'handlers': ['console'],
             'level': 'DEBUG' if DEBUG else 'INFO',
+            'propagate': False,
+        },
+        'apps.security': {
+            'handlers': ['console'],
+            'level': 'INFO',
             'propagate': False,
         },
     },
 }
-
-# Create logs directory
-import os
-os.makedirs(BASE_DIR / 'logs', exist_ok=True)
 
 # Audit log settings
 AUDIT_LOG_ENABLED = True
@@ -382,7 +388,9 @@ BARCODE_DEFAULT_SIZE = (200, 50)
 PDF_DEFAULT_FONT = 'DejaVuSans'
 PDF_ARABIC_FONT = 'Amiri'
 
-# Cache settings
+# Cache settings — per-process local memory is acceptable ONLY for single
+# process development. Multi-worker deployments must use the shared cache
+# configured in production settings (Redis).
 CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
@@ -406,6 +414,3 @@ LICENSE_PUBLIC_KEY_PATH = BASE_DIR / 'license' / 'public_key.pem'
 # management commands on the signing host. Never deploy the private key with
 # the application.
 LICENSE_PRIVATE_KEY_PATH = BASE_DIR / 'license' / 'private_key.pem'
-
-# Create license directory
-os.makedirs(BASE_DIR / 'license', exist_ok=True)

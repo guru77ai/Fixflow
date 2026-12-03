@@ -31,7 +31,7 @@ class PaymentMethodViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['is_active']
     search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'sequence']
+    ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
 
 
@@ -41,8 +41,8 @@ class CashRegisterViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     serializer_class = CashRegisterSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['is_active', 'is_open']
-    search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'current_balance']
+    search_fields = ['name', 'code']
+    ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -65,7 +65,7 @@ class SaleViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['status', 'payment_status', 'sale_type', 'customer', 'cash_register']
     search_fields = ['sale_number', 'customer__first_name', 'customer__last_name', 'notes']
-    ordering_fields = ['sale_number', 'sale_date', 'total_amount']
+    ordering_fields = ['sale_number', 'total_amount']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -197,9 +197,9 @@ class ReceiptViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = Receipt.objects.all()
     serializer_class = ReceiptSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['sale', 'receipt_type', 'email_sent']
+    filterset_fields = ['sale', 'receipt_type']
     search_fields = ['receipt_number', 'sale__sale_number']
-    ordering_fields = ['receipt_number', 'uploaded_at', 'created_at']
+    ordering_fields = ['receipt_number', 'created_at']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -211,9 +211,9 @@ class RefundViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = Refund.objects.all()
     serializer_class = RefundSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['status', 'refund_type', 'sale', 'customer', 'refund_date']
+    filterset_fields = ['status', 'sale']
     search_fields = ['refund_number', 'sale__sale_number', 'customer__first_name', 'customer__last_name']
-    ordering_fields = ['refund_number', 'refund_date', 'total_amount']
+    ordering_fields = ['refund_number']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -252,16 +252,16 @@ class RefundViewSet(TenantScopedMixin, viewsets.ModelViewSet):
 
 class RefundItemViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     """Tenant-scoped through refund parent"""
+    queryset = RefundItem.objects.all()
 
     parent_field = 'refund'
 
     def get_queryset(self):
         return self.filter_by_tenant(super().get_queryset())
 
-        queryset = RefundItem.objects.all()
     serializer_class = RefundItemSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['refund', 'sale_item', 'product']
+    filterset_fields = ['refund', 'sale_item']
     ordering_fields = ['quantity', 'unit_price', 'total_price']
     pagination_class = StandardResultsSetPagination
 
@@ -271,9 +271,9 @@ class POSSessionViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = POSSession.objects.all()
     serializer_class = POSSessionSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['cash_register', 'user', 'status', 'start_time', 'end_time']
-    search_fields = ['session_number']
-    ordering_fields = ['session_number', 'start_time', 'end_time']
+    filterset_fields = ['cash_register', 'user']
+    search_fields = []
+    ordering_fields = []
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -285,7 +285,7 @@ class POSSettingsViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = POSSettings.objects.all()
     serializer_class = POSSettingsSerializer
     filter_backends = [DjangoFilterBackend, filters.OrderingFilter]
-    ordering_fields = ['default_receipt_type', 'auto_print_receipt']
+    ordering_fields = ['auto_print_receipt']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):

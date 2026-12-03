@@ -28,7 +28,7 @@ class CustomerTypeViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['is_active']
     search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'sequence']
+    ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
 
 
@@ -39,7 +39,7 @@ class CustomerSourceViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['is_active']
     search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'sequence']
+    ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
 
 
@@ -50,7 +50,7 @@ class CustomerGroupViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['is_active']
     search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'sequence']
+    ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -62,9 +62,9 @@ class DeviceCategoryViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = DeviceCategory.objects.all()
     serializer_class = DeviceCategorySerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['parent', 'is_active']
+    filterset_fields = ['is_active']
     search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'sequence']
+    ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
 
 
@@ -75,7 +75,7 @@ class DeviceBrandViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['is_active']
     search_fields = ['name', 'code', 'description', 'website']
-    ordering_fields = ['name', 'code', 'sequence']
+    ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
 
 
@@ -84,9 +84,9 @@ class DeviceModelViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = DeviceModel.objects.all()
     serializer_class = DeviceModelSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['brand', 'category', 'is_active']
-    search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'sequence']
+    filterset_fields = ['brand', 'is_active']
+    search_fields = ['name', 'code']
+    ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
 
 
@@ -96,8 +96,8 @@ class CustomerViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     serializer_class = CustomerSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['status', 'customer_type', 'source', 'customer_group']
-    search_fields = ['customer_number', 'first_name', 'last_name', 'email', 'phone', 'tax_id']
-    ordering_fields = ['customer_number', 'first_name', 'last_name', 'created_at']
+    search_fields = ['first_name', 'last_name', 'email', 'phone', 'tax_id']
+    ordering_fields = ['first_name', 'last_name', 'created_at']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -129,9 +129,9 @@ class DeviceViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = Device.objects.all()
     serializer_class = DeviceSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['status', 'device_type', 'category', 'brand', 'model', 'warranty_status']
-    search_fields = ['device_number', 'name', 'serial_number', 'imei', 'customer__first_name', 'customer__last_name']
-    ordering_fields = ['device_number', 'name', 'serial_number', 'created_at']
+    filterset_fields = ['status', 'category', 'brand', 'model']
+    search_fields = ['name', 'serial_number', 'customer__first_name', 'customer__last_name']
+    ordering_fields = ['name', 'serial_number', 'created_at']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -151,9 +151,9 @@ class CustomerCommunicationViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = CustomerCommunication.objects.all()
     serializer_class = CustomerCommunicationSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['customer', 'communication_type', 'communication_date']
+    filterset_fields = ['customer', 'communication_type']
     search_fields = ['customer__first_name', 'customer__last_name', 'subject', 'message']
-    ordering_fields = ['communication_date', 'created_at']
+    ordering_fields = ['created_at']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -165,9 +165,9 @@ class CustomerDocumentViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = CustomerDocument.objects.all()
     serializer_class = CustomerDocumentSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['customer', 'document_type', 'uploaded_at']
-    search_fields = ['customer__first_name', 'customer__last_name', 'name', 'description']
-    ordering_fields = ['uploaded_at', 'name']
+    filterset_fields = ['customer', 'document_type']
+    search_fields = ['customer__first_name', 'customer__last_name', 'description']
+    ordering_fields = []
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):

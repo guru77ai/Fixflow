@@ -28,8 +28,8 @@ class WarehouseViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     serializer_class = WarehouseSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['is_active']
-    search_fields = ['name', 'code', 'location', 'manager__first_name', 'manager__last_name']
-    ordering_fields = ['name', 'code', 'location']
+    search_fields = ['name', 'code', 'manager__first_name', 'manager__last_name']
+    ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -43,7 +43,7 @@ class ProductCategoryViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['parent', 'is_active']
     search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'sequence']
+    ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -67,7 +67,7 @@ class UnitOfMeasureViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = UnitOfMeasureSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['is_active']
-    search_fields = ['name', 'code', 'symbol']
+    search_fields = ['name', 'code']
     ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
 
@@ -79,7 +79,7 @@ class ProductViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['category', 'brand', 'unit', 'is_active']
     search_fields = ['sku', 'name', 'barcode', 'description']
-    ordering_fields = ['sku', 'name', 'unit_cost', 'selling_price', 'current_stock']
+    ordering_fields = ['sku', 'name', 'selling_price', 'current_stock']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -114,9 +114,9 @@ class ProductSerialNumberViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = ProductSerialNumber.objects.all()
     serializer_class = ProductSerialNumberSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['product', 'status', 'purchase_date', 'warranty_expiry']
+    filterset_fields = ['product', 'status', 'purchase_date']
     search_fields = ['serial_number', 'product__name', 'product__sku']
-    ordering_fields = ['serial_number', 'purchase_date', 'warranty_expiry']
+    ordering_fields = ['serial_number', 'purchase_date']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -128,9 +128,9 @@ class StockMovementViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = StockMovement.objects.all()
     serializer_class = StockMovementSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['product', 'movement_type', 'date']
-    search_fields = ['product__name', 'product__sku', 'reference', 'notes']
-    ordering_fields = ['date', 'created_at']
+    filterset_fields = ['product', 'movement_type']
+    search_fields = ['product__name', 'product__sku', 'notes']
+    ordering_fields = ['created_at']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -142,7 +142,7 @@ class StockTransferViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = StockTransfer.objects.all()
     serializer_class = StockTransferSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['status', 'from_warehouse', 'to_warehouse', 'transfer_date']
+    filterset_fields = ['status', 'transfer_date']
     search_fields = ['transfer_number', 'notes']
     ordering_fields = ['transfer_number', 'transfer_date', 'created_at']
     pagination_class = StandardResultsSetPagination
@@ -160,13 +160,13 @@ class StockTransferViewSet(TenantScopedMixin, viewsets.ModelViewSet):
 
 class StockTransferItemViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     """Tenant-scoped through stock_transfer parent"""
+    queryset = StockTransferItem.objects.all()
 
     parent_field = 'stock_transfer'
 
     def get_queryset(self):
         return self.filter_by_tenant(super().get_queryset())
 
-        queryset = StockTransferItem.objects.all()
     serializer_class = StockTransferItemSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['transfer', 'product']
@@ -179,9 +179,9 @@ class StockAdjustmentViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = StockAdjustment.objects.all()
     serializer_class = StockAdjustmentSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['adjustment_type', 'status', 'warehouse', 'adjustment_date']
+    filterset_fields = []
     search_fields = ['adjustment_number', 'notes']
-    ordering_fields = ['adjustment_number', 'adjustment_date', 'created_at']
+    ordering_fields = ['adjustment_number', 'created_at']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -197,17 +197,17 @@ class StockAdjustmentViewSet(TenantScopedMixin, viewsets.ModelViewSet):
 
 class StockAdjustmentItemViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     """Tenant-scoped through stock_adjustment parent"""
+    queryset = StockAdjustmentItem.objects.all()
 
     parent_field = 'stock_adjustment'
 
     def get_queryset(self):
         return self.filter_by_tenant(super().get_queryset())
 
-        queryset = StockAdjustmentItem.objects.all()
     serializer_class = StockAdjustmentItemSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['adjustment', 'product']
-    ordering_fields = ['quantity']
+    ordering_fields = []
     pagination_class = StandardResultsSetPagination
 
 
@@ -218,7 +218,7 @@ class ServiceCategoryViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['parent', 'is_active']
     search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'sequence']
+    ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -231,8 +231,8 @@ class ServiceViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     serializer_class = ServiceSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['category', 'is_active']
-    search_fields = ['service_number', 'name', 'description']
-    ordering_fields = ['service_number', 'name', 'duration', 'price']
+    search_fields = ['name', 'description']
+    ordering_fields = ['name', 'price']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):

@@ -19,7 +19,7 @@ class SupplierCategoryViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['is_active']
     search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'sequence']
+    ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
 
 
@@ -29,8 +29,8 @@ class SupplierViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     serializer_class = SupplierSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['category', 'status']
-    search_fields = ['supplier_number', 'name', 'email', 'phone', 'tax_id', 'website']
-    ordering_fields = ['supplier_number', 'name', 'created_at']
+    search_fields = ['name', 'email', 'phone', 'tax_id', 'website']
+    ordering_fields = ['name', 'created_at']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -39,13 +39,13 @@ class SupplierViewSet(TenantScopedMixin, viewsets.ModelViewSet):
 
 class SupplierContactViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     """Tenant-scoped through supplier parent"""
+    queryset = SupplierContact.objects.all()
 
     parent_field = 'supplier'
 
     def get_queryset(self):
         return self.filter_by_tenant(super().get_queryset())
 
-        queryset = SupplierContact.objects.all()
     serializer_class = SupplierContactSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['supplier', 'position', 'is_primary']
@@ -60,8 +60,8 @@ class SupplierDocumentViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     serializer_class = SupplierDocumentSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['supplier', 'document_type']
-    search_fields = ['supplier__name', 'name', 'description']
-    ordering_fields = ['uploaded_at', 'name']
+    search_fields = ['supplier__name', 'description']
+    ordering_fields = []
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):

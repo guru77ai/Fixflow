@@ -59,6 +59,59 @@ class SecretKeySettingsTests(TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('DJANGO_JWT_SIGNING_KEY', result.stderr)
 
+    def test_production_fails_closed_without_redis_url(self):
+        env = {
+            key: value
+            for key, value in os.environ.items()
+            if key != 'REDIS_URL'
+        }
+        env.update({
+            'DJANGO_SECRET_KEY': 'a' * 50,
+            'DJANGO_JWT_SIGNING_KEY': 'b' * 50,
+            'DATABASE_PASSWORD': 'stub',
+            'DJANGO_ALLOWED_HOSTS': 'example.com',
+            'CORS_ALLOWED_ORIGINS': 'https://app.example.com',
+        })
+        result = subprocess.run(
+            [sys.executable, '-c', 'import config.settings.production'],
+            capture_output=True,
+            text=True,
+            cwd=str(settings.BASE_DIR),
+            env=env,
+            timeout=60,
+        )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('REDIS_URL', result.stderr)
+
+    def test_production_cache_backend_is_shared_not_local_memory(self):
+        env = dict(os.environ)
+        env.update({
+            'DJANGO_SECRET_KEY': 'a' * 50,
+            'DJANGO_JWT_SIGNING_KEY': 'b' * 50,
+            'DATABASE_PASSWORD': 'stub',
+            'DJANGO_ALLOWED_HOSTS': 'example.com',
+            'CORS_ALLOWED_ORIGINS': 'https://app.example.com',
+            'REDIS_URL': 'redis://localhost:6379/0',
+        })
+        result = subprocess.run(
+            [
+                sys.executable, '-c',
+                'import config.settings.production as s; '
+                'print(s.CACHES["default"]["BACKEND"])',
+            ],
+            capture_output=True,
+            text=True,
+            cwd=str(settings.BASE_DIR),
+            env=env,
+            timeout=60,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotEqual(
+            result.stdout.strip(),
+            'django.core.cache.backends.locmem.LocMemCache',
+        )
+        self.assertEqual(result.stdout.strip(), 'django_redis.cache.RedisCache')
+
 
 class JwtSigningKeySettingsTests(TestCase):
     def test_jwt_signing_key_is_dedicated_setting(self):
