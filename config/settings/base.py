@@ -402,6 +402,10 @@ DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@fixsoftrepair
 # License settings
 LICENSE_VERIFICATION_ENABLED = True
 LICENSE_PUBLIC_KEY_PATH = BASE_DIR / 'license' / 'public_key.pem'
+# Offline signing key: used ONLY by the generate_license_keys/sign_licenses
+# management commands on the signing host. Never deploy the private key with
+# the application.
+LICENSE_PRIVATE_KEY_PATH = BASE_DIR / 'license' / 'private_key.pem'
 
 # Create license directory
 os.makedirs(BASE_DIR / 'license', exist_ok=True)

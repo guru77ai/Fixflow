@@ -9,6 +9,7 @@ path-prefix checks, which prevents redirect loops under i18n-prefixed routes.
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.utils.translation import gettext_lazy as _
+from rest_framework.views import APIView
 
 from apps.core import tenant
 
@@ -32,6 +33,16 @@ def _is_exempt(request):
     return match.url_name in EXEMPT_URL_NAMES
 
 
+def _is_api_view(request):
+    """
+    DRF endpoints must not receive HTML redirects: authenticated API requests
+    without tenant context are denied by TenantContextPermission (403 JSON).
+    """
+    match = getattr(request, 'resolver_match', None)
+    view_class = getattr(match, 'view_class', None) if match else None
+    return view_class is not None and issubclass(view_class, APIView)
+
+
 class TenantContextMiddleware:
     """
     Resolves and validates the current organization and branch for the request.
@@ -49,7 +60,11 @@ class TenantContextMiddleware:
         return self.get_response(request)
 
     def process_view(self, request, view_func, view_args, view_kwargs):
-        if not request.user.is_authenticated or _is_exempt(request):
+        if (
+            not request.user.is_authenticated
+            or _is_exempt(request)
+            or _is_api_view(request)
+        ):
             return None
 
         response = self.resolve_context(request)
