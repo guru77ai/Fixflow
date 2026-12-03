@@ -4,7 +4,8 @@ Tests for Suppliers views
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth import get_user_model
-from apps.core.models import Organization, Branch
+from apps.organizations.models import Organization
+from apps.branches.models import Branch
 from apps.suppliers.models import SupplierCategory, Supplier
 
 User = get_user_model()

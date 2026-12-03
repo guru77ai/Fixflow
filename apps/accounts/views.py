@@ -1,11 +1,13 @@
 """
 Views for the accounts application.
 """
+from django.conf import settings
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordResetForm
 from django.contrib import messages
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_http_methods
 from rest_framework.views import APIView
@@ -17,9 +19,40 @@ from .services import AccountService
 from .selectors import AccountSelector
 
 
+# Number of consecutive failed logins before the account locks.
+MAX_FAILED_LOGINS = 5
+
+
+def _register_failed_attempt(username):
+    """Record a failed login attempt for progressive lockout."""
+    from django.contrib.auth import get_user_model
+
+    if not username:
+        return
+    User = get_user_model()
+    user = User.objects.filter(username=username).first()
+    if user is None:
+        user = User.objects.filter(email__iexact=username).first()
+    if user is not None:
+        user.increment_failed_login()
+
+
+def _safe_next_url(request):
+    """Return a safe post-login redirect target, never an off-site URL."""
+    next_url = request.POST.get('next') or request.GET.get('next')
+    if next_url and url_has_allowed_host_and_scheme(
+        url=next_url,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return next_url
+    return settings.LOGIN_REDIRECT_URL
+
+
 def login_view(request):
     """
-    User login view.
+    User login view. Responses never disclose whether an account exists,
+    and accounts with too many failed attempts are locked.
     """
     if request.user.is_authenticated:
         return redirect('dashboard')
@@ -28,22 +61,22 @@ def login_view(request):
     
     if request.method == 'POST':
         form = UserLoginForm(request, data=request.POST)
+        username = form.cleaned_data.get('username') if form.is_bound else None
         if form.is_valid():
-            username = form.cleaned_data.get('username')
-            password = form.cleaned_data.get('password')
-            user = authenticate(request, username=username, password=password)
+            user = form.get_user()
             
-            if user is not None:
+            if user is not None and user.is_locked():
+                messages.error(request, _('Invalid username or password.'))
+            elif user is not None:
                 login(request, user)
+                user.reset_failed_login()
                 messages.success(request, _('You have successfully logged in.'))
-                
-                # Redirect to next URL or dashboard
-                next_url = request.GET.get('next', 'dashboard')
-                return redirect(next_url)
+                return redirect(_safe_next_url(request))
             else:
+                _register_failed_attempt(username)
                 messages.error(request, _('Invalid username or password.'))
         else:
-            messages.error(request, _('Please correct the errors below.'))
+            messages.error(request, _('Invalid username or password.'))
     
     context = {
         'page_title': _('Login'),
@@ -69,7 +102,14 @@ def logout_view(request):
 def register_view(request):
     """
     User registration view.
+
+    Public self-registration is disabled by default for a multi-tenant B2B
+    deployment (see ALLOW_PUBLIC_REGISTRATION).
     """
+    if not settings.ALLOW_PUBLIC_REGISTRATION:
+        messages.error(request, _('Registration is not available. Please contact your administrator.'))
+        return redirect('accounts:login')
+
     if request.user.is_authenticated:
         return redirect('dashboard')
     
@@ -107,7 +147,7 @@ def password_reset_view(request):
                 subject_template_name='accounts/email/password_reset_subject.txt',
             )
             messages.success(request, _('Password reset email has been sent.'))
-            return redirect('password_reset_done')
+            return redirect('accounts:password_reset_done')
     
     context = {
         'page_title': _('Password Reset'),
@@ -214,7 +254,7 @@ def profile_view(request):
         if form.is_valid():
             form.save()
             messages.success(request, _('Your profile has been updated.'))
-            return redirect('profile')
+            return redirect('accounts:profile')
     else:
         form = UserProfileForm(instance=request.user)
     
@@ -237,7 +277,7 @@ def settings_view(request):
         if form.is_valid():
             form.save()
             messages.success(request, _('Your settings have been updated.'))
-            return redirect('settings')
+            return redirect('accounts:settings')
     else:
         form = UserSettingsForm(instance=request.user)
     

@@ -15,7 +15,8 @@ class TestDepartment(TestCase):
     
     def test_department_creation(self):
         """Test creating a department"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         from django.contrib.auth import get_user_model
         
         User = get_user_model()
@@ -41,7 +42,8 @@ class TestPosition(TestCase):
     
     def test_position_creation(self):
         """Test creating a position"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         
         org = Organization.objects.create(name='Test Org', code='TO')
         branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
@@ -81,7 +83,8 @@ class TestEmployee(TestCase):
     
     def test_employee_creation(self):
         """Test creating an employee"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         from django.contrib.auth import get_user_model
         
         User = get_user_model()
@@ -134,7 +137,8 @@ class TestAttendance(TestCase):
     
     def test_attendance_creation(self):
         """Test creating an attendance record"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         from django.contrib.auth import get_user_model
         
         User = get_user_model()
@@ -190,7 +194,8 @@ class TestLeaveRequest(TestCase):
     
     def test_leave_request_creation(self):
         """Test creating a leave request"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         from django.contrib.auth import get_user_model
         
         User = get_user_model()

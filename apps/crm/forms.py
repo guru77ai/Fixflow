@@ -59,7 +59,7 @@ class CustomerForm(forms.ModelForm):
     def clean_phone(self):
         phone = self.cleaned_data.get('phone')
         if phone:
-            return phone.strip()
+            return str(phone).strip()
         return phone
     
     def clean_email(self):

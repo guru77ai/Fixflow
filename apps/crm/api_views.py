@@ -95,7 +95,7 @@ class CustomerViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = Customer.objects.all()
     serializer_class = CustomerSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['status', 'is_vip', 'is_wholesale', 'customer_type', 'source', 'group']
+    filterset_fields = ['status', 'customer_type', 'source', 'customer_group']
     search_fields = ['customer_number', 'first_name', 'last_name', 'email', 'phone', 'tax_id']
     ordering_fields = ['customer_number', 'first_name', 'last_name', 'created_at']
     pagination_class = StandardResultsSetPagination

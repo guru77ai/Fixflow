@@ -94,7 +94,8 @@ class TestRepairOrder(TestCase):
     def test_repair_order_creation(self):
         """Test creating a repair order"""
         from apps.crm.models import Customer, Device
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         
         # Create organization and branch
         org = Organization.objects.create(name='Test Org', code='TO')

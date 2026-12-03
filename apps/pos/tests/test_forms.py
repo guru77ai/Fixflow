@@ -3,7 +3,8 @@ Tests for POS forms
 """
 from django.test import TestCase
 from apps.pos.forms import SaleForm, CashRegisterForm, PaymentMethodForm
-from apps.core.models import Organization, Branch
+from apps.organizations.models import Organization
+from apps.branches.models import Branch
 
 
 class TestPaymentMethodForm(TestCase):

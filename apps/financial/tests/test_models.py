@@ -46,7 +46,8 @@ class TestInvoice(TestCase):
     
     def test_invoice_creation(self):
         """Test creating an invoice"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         from apps.crm.models import Customer
         from django.contrib.auth import get_user_model
         
@@ -127,7 +128,8 @@ class TestExpense(TestCase):
     
     def test_expense_creation(self):
         """Test creating an expense"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         from apps.suppliers.models import Supplier
         from django.contrib.auth import get_user_model
         

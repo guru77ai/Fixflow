@@ -30,7 +30,8 @@ class TestAccountCategory(TestCase):
     
     def test_account_category_creation(self):
         """Test creating an account category"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         
         org = Organization.objects.create(name='Test Org', code='TO')
         branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
@@ -53,7 +54,8 @@ class TestChartOfAccounts(TestCase):
     
     def test_chart_of_accounts_creation(self):
         """Test creating a chart of accounts"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         
         org = Organization.objects.create(name='Test Org', code='TO')
         branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
@@ -75,7 +77,8 @@ class TestAccount(TestCase):
     
     def test_account_creation(self):
         """Test creating an account"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         
         org = Organization.objects.create(name='Test Org', code='TO')
         branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
@@ -106,7 +109,8 @@ class TestJournalEntry(TestCase):
     
     def test_journal_entry_creation(self):
         """Test creating a journal entry"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         from django.contrib.auth import get_user_model
         
         User = get_user_model()
@@ -133,7 +137,8 @@ class TestBankAccount(TestCase):
     
     def test_bank_account_creation(self):
         """Test creating a bank account"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         
         org = Organization.objects.create(name='Test Org', code='TO')
         branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
@@ -168,7 +173,8 @@ class TestBankTransaction(TestCase):
     
     def test_bank_transaction_creation(self):
         """Test creating a bank transaction"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         from django.contrib.auth import get_user_model
         
         User = get_user_model()

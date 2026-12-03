@@ -85,12 +85,12 @@ class SaleViewSet(TenantScopedMixin, viewsets.ModelViewSet):
 class SaleItemViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     """Tenant-scoped through sale parent"""
 
+    queryset = SaleItem.objects.all()
     parent_field = 'sale'
 
     def get_queryset(self):
         return self.filter_by_tenant(super().get_queryset())
 
-        queryset = SaleItem.objects.all()
     serializer_class = SaleItemSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['sale', 'product', 'service']
@@ -101,12 +101,12 @@ class SaleItemViewSet(TenantScopedMixin, viewsets.ModelViewSet):
 class SalePaymentViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     """Tenant-scoped through sale parent"""
 
+    queryset = SalePayment.objects.all()
     parent_field = 'sale'
 
     def get_queryset(self):
         return self.filter_by_tenant(super().get_queryset())
 
-        queryset = SalePayment.objects.all()
     serializer_class = SalePaymentSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['sale', 'payment_method', 'payment_date']

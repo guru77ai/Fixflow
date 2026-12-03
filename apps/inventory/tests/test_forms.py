@@ -6,7 +6,8 @@ from apps.inventory.forms import (
     WarehouseForm, ProductCategoryForm, ProductBrandForm,
     UnitOfMeasureForm, ProductForm
 )
-from apps.core.models import Organization, Branch
+from apps.organizations.models import Organization
+from apps.branches.models import Branch
 
 
 class TestWarehouseForm(TestCase):

@@ -11,7 +11,7 @@ from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
-from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from apps.core.api_views import SchemaView, SwaggerView
 
 
 # Non-localized URLs (API, admin, auth, static/media)
@@ -21,8 +21,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     
     # API Documentation
-    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
-    path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
+    path('api/schema/', SchemaView.as_view(), name='schema'),
+    path('api/docs/', SwaggerView.as_view(url_name='schema'), name='swagger-ui'),
     
     # JWT Authentication endpoints
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
@@ -36,6 +36,7 @@ urlpatterns = [
 urlpatterns += [
     path('api/v1/', include([
         # System modules API endpoints
+        path('accounts/', include('apps.accounts.urls')),
         path('organizations/', include('apps.organizations.urls')),
         path('branches/', include('apps.branches.urls')),
         path('audit-logs/', include('apps.audit_logs.urls')),
@@ -67,7 +68,11 @@ urlpatterns += [
 # These will be wrapped in i18n_patterns below
 frontend_urlpatterns = [
     path('', include('apps.dashboard.urls_frontend')),
-    
+
+    # Authentication, profile, and account management (not localized:
+    # mounted outside i18n_patterns so auth routes resolve under one path)
+    path('accounts/', include('apps.accounts.urls_frontend')),
+
     # Business module frontend URLs
     path('crm/', include('apps.crm.urls')),
     path('repair/', include('apps.repair.urls')),

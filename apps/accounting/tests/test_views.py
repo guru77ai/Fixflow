@@ -4,7 +4,8 @@ Tests for Accounting views
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.contrib.auth import get_user_model
-from apps.core.models import Organization, Branch
+from apps.organizations.models import Organization
+from apps.branches.models import Branch
 from apps.accounting.models import AccountType, AccountCategory
 
 User = get_user_model()

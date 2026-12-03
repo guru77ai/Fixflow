@@ -3,7 +3,8 @@ Tests for Suppliers forms
 """
 from django.test import TestCase
 from apps.suppliers.forms import SupplierForm, SupplierCategoryForm, SupplierContactForm
-from apps.core.models import Organization, Branch
+from apps.organizations.models import Organization
+from apps.branches.models import Branch
 
 
 class TestSupplierCategoryForm(TestCase):

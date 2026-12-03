@@ -16,7 +16,8 @@ class TestWarehouse(TestCase):
     
     def test_warehouse_creation(self):
         """Test creating a warehouse"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         from django.contrib.auth import get_user_model
         
         User = get_user_model()
@@ -42,7 +43,8 @@ class TestProductCategory(TestCase):
     
     def test_product_category_creation(self):
         """Test creating a product category"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         
         org = Organization.objects.create(name='Test Org', code='TO')
         branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
@@ -93,7 +95,8 @@ class TestProduct(TestCase):
     
     def test_product_creation(self):
         """Test creating a product"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         
         org = Organization.objects.create(name='Test Org', code='TO')
         branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
@@ -127,7 +130,8 @@ class TestService(TestCase):
     
     def test_service_creation(self):
         """Test creating a service"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         
         org = Organization.objects.create(name='Test Org', code='TO')
         branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)

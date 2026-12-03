@@ -27,7 +27,8 @@ class TestSupplier(TestCase):
     
     def test_supplier_creation(self):
         """Test creating a supplier"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         
         org = Organization.objects.create(name='Test Org', code='TO')
         branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
@@ -62,7 +63,8 @@ class TestSupplierContact(TestCase):
     
     def test_supplier_contact_creation(self):
         """Test creating a supplier contact"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         
         org = Organization.objects.create(name='Test Org', code='TO')
         branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)

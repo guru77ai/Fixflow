@@ -153,6 +153,11 @@ class BranchUserAccess(UUIDModel, TimeStampedModel):
         _('Can Manage'),
         default=False
     )
+    is_active = models.BooleanField(
+        _('Active'),
+        default=True,
+        help_text=_('Inactive grants do not authorize branch access')
+    )
     
     class Meta:
         verbose_name = _('Branch User Access')

@@ -31,7 +31,8 @@ class TestCashRegister(TestCase):
     
     def test_cash_register_creation(self):
         """Test creating a cash register"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         
         org = Organization.objects.create(name='Test Org', code='TO')
         branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
@@ -55,7 +56,8 @@ class TestSale(TestCase):
     
     def test_sale_creation(self):
         """Test creating a sale"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         from apps.crm.models import Customer
         from django.contrib.auth import get_user_model
         
@@ -103,7 +105,8 @@ class TestPOSSession(TestCase):
     
     def test_pos_session_creation(self):
         """Test creating a POS session"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         from django.contrib.auth import get_user_model
         
         User = get_user_model()
@@ -137,7 +140,8 @@ class TestPOSSettings(TestCase):
     
     def test_pos_settings_creation(self):
         """Test creating POS settings"""
-        from apps.core.models import Organization, Branch
+        from apps.organizations.models import Organization
+        from apps.branches.models import Branch
         
         org = Organization.objects.create(name='Test Org', code='TO')
         branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
