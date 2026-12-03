@@ -27,7 +27,7 @@ class WarehouseViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = Warehouse.objects.all()
     serializer_class = WarehouseSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['is_active', 'organization', 'branch']
+    filterset_fields = ['is_active']
     search_fields = ['name', 'code', 'location', 'manager__first_name', 'manager__last_name']
     ordering_fields = ['name', 'code', 'location']
     pagination_class = StandardResultsSetPagination
@@ -41,7 +41,7 @@ class ProductCategoryViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = ProductCategory.objects.all()
     serializer_class = ProductCategorySerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['parent', 'is_active', 'organization', 'branch']
+    filterset_fields = ['parent', 'is_active']
     search_fields = ['name', 'code', 'description']
     ordering_fields = ['name', 'code', 'sequence']
     pagination_class = StandardResultsSetPagination
@@ -77,7 +77,7 @@ class ProductViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = Product.objects.all()
     serializer_class = ProductSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['category', 'brand', 'uom', 'is_active', 'is_serialized', 'is_service']
+    filterset_fields = ['category', 'brand', 'unit', 'is_active']
     search_fields = ['sku', 'name', 'barcode', 'description']
     ordering_fields = ['sku', 'name', 'unit_cost', 'selling_price', 'current_stock']
     pagination_class = StandardResultsSetPagination
@@ -216,7 +216,7 @@ class ServiceCategoryViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = ServiceCategory.objects.all()
     serializer_class = ServiceCategorySerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['parent', 'is_active', 'organization', 'branch']
+    filterset_fields = ['parent', 'is_active']
     search_fields = ['name', 'code', 'description']
     ordering_fields = ['name', 'code', 'sequence']
     pagination_class = StandardResultsSetPagination

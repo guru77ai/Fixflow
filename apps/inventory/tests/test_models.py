@@ -1,150 +1,109 @@
 """
-Tests for Inventory models
+Tests for Inventory models.
 """
-import pytest
 from django.test import TestCase
+
+from apps.core.tests.utils import (
+    TenantTestCaseMixin, create_user, create_organization, create_branch,
+)
 from apps.inventory.models import (
     Warehouse, ProductCategory, ProductBrand, UnitOfMeasure,
-    Product, ProductSerialNumber, StockMovement, StockTransfer,
-    StockTransferItem, StockAdjustment, StockAdjustmentItem,
-    Service, ServiceCategory
+    Product, Service,
 )
 
 
-class TestWarehouse(TestCase):
-    """Test Warehouse model"""
-    
+class TestWarehouse(TenantTestCaseMixin, TestCase):
+
     def test_warehouse_creation(self):
-        """Test creating a warehouse"""
-        from apps.organizations.models import Organization
-        from apps.branches.models import Branch
-        from django.contrib.auth import get_user_model
-        
-        User = get_user_model()
-        org = Organization.objects.create(name='Test Org', code='TO')
-        branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
-        manager = User.objects.create_user(username='manager', email='manager@test.com')
-        
+        manager = create_user(email='manager@example.com', username='manager')
         warehouse = Warehouse.objects.create(
             name='Main Warehouse',
             code='MW',
             manager=manager,
-            location='123 Warehouse St',
-            organization=org,
-            branch=branch,
-            is_active=True
+            address='123 Warehouse St',
+            organization=self.organization,
+            branch=self.branch,
         )
         self.assertEqual(warehouse.name, 'Main Warehouse')
         self.assertEqual(warehouse.code, 'MW')
+        self.assertEqual(warehouse.organization, self.organization)
 
 
-class TestProductCategory(TestCase):
-    """Test ProductCategory model"""
-    
+class TestProductCategory(TenantTestCaseMixin, TestCase):
+
     def test_product_category_creation(self):
-        """Test creating a product category"""
-        from apps.organizations.models import Organization
-        from apps.branches.models import Branch
-        
-        org = Organization.objects.create(name='Test Org', code='TO')
-        branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
-        
         category = ProductCategory.objects.create(
             name='Electronics',
             code='ELEC',
             description='Electronic products',
-            organization=org,
-            branch=branch,
-            is_active=True
+            organization=self.organization,
+            branch=self.branch,
         )
         self.assertEqual(category.name, 'Electronics')
 
 
 class TestProductBrand(TestCase):
-    """Test ProductBrand model"""
-    
+
     def test_product_brand_creation(self):
-        """Test creating a product brand"""
         brand = ProductBrand.objects.create(
             name='Samsung',
             code='SAM',
-            description='Samsung brand',
-            website='https://www.samsung.com',
-            is_active=True
         )
         self.assertEqual(brand.name, 'Samsung')
 
 
 class TestUnitOfMeasure(TestCase):
-    """Test UnitOfMeasure model"""
-    
+
     def test_uom_creation(self):
-        """Test creating a unit of measure"""
         uom = UnitOfMeasure.objects.create(
             name='Piece',
             code='PCS',
-            symbol='pc',
-            is_active=True
         )
         self.assertEqual(uom.name, 'Piece')
-        self.assertEqual(uom.symbol, 'pc')
 
 
-class TestProduct(TestCase):
-    """Test Product model"""
-    
+class TestProduct(TenantTestCaseMixin, TestCase):
+
     def test_product_creation(self):
-        """Test creating a product"""
-        from apps.organizations.models import Organization
-        from apps.branches.models import Branch
-        
-        org = Organization.objects.create(name='Test Org', code='TO')
-        branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
-        category = ProductCategory.objects.create(name='Electronics', code='ELEC', organization=org, branch=branch)
+        category = ProductCategory.objects.create(
+            name='Electronics', code='ELEC',
+            organization=self.organization, branch=self.branch,
+        )
         brand = ProductBrand.objects.create(name='Samsung', code='SAM')
         uom = UnitOfMeasure.objects.create(name='Piece', code='PCS')
-        
+
         product = Product.objects.create(
-            sku='SAM-GS23-001',
+            code='SAM-GS23-001',
+            sku='SKU-SAM-GS23-001',
             name='Samsung Galaxy S23',
             barcode='123456789012',
             category=category,
             brand=brand,
-            uom=uom,
-            unit_cost=800.00,
+            unit=uom,
+            purchase_price=800.00,
             selling_price=1000.00,
             initial_stock=10,
             current_stock=10,
             minimum_stock=5,
             maximum_stock=100,
-            organization=org,
-            branch=branch,
-            is_active=True
+            organization=self.organization,
+            branch=self.branch,
         )
-        self.assertEqual(product.sku, 'SAM-GS23-001')
         self.assertEqual(product.name, 'Samsung Galaxy S23')
+        self.assertEqual(product.purchase_price, 800.00)
 
 
-class TestService(TestCase):
-    """Test Service model"""
-    
+class TestService(TenantTestCaseMixin, TestCase):
+
     def test_service_creation(self):
-        """Test creating a service"""
-        from apps.organizations.models import Organization
-        from apps.branches.models import Branch
-        
-        org = Organization.objects.create(name='Test Org', code='TO')
-        branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
-        
         service = Service.objects.create(
-            service_number='SVC001',
+            code='SVC001',
             name='Screen Repair',
             description='LCD screen replacement service',
-            duration=60,
+            estimated_duration=60,
             price=150.00,
-            organization=org,
-            branch=branch,
-            is_active=True
+            organization=self.organization,
+            branch=self.branch,
         )
         self.assertEqual(service.name, 'Screen Repair')
         self.assertEqual(service.price, 150.00)

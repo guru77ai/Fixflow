@@ -25,7 +25,7 @@ class RepairStatusViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = RepairStatus.objects.all()
     serializer_class = RepairStatusSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['is_default', 'is_final', 'is_active']
+    filterset_fields = ['is_initial', 'is_final']
     search_fields = ['name', 'code', 'description']
     ordering_fields = ['name', 'code', 'sequence']
     pagination_class = StandardResultsSetPagination
@@ -36,9 +36,8 @@ class RepairPriorityViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = RepairPriority.objects.all()
     serializer_class = RepairPrioritySerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['is_active']
     search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'level', 'sequence']
+    ordering_fields = ['name', 'code', 'level']
     pagination_class = StandardResultsSetPagination
 
 
@@ -60,7 +59,7 @@ class RepairTypeViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['category', 'is_active']
     search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'estimated_duration', 'base_price']
+    ordering_fields = ['name', 'code', 'estimated_duration']
     pagination_class = StandardResultsSetPagination
 
 
@@ -69,8 +68,8 @@ class RepairOrderViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = RepairOrder.objects.all()
     serializer_class = RepairOrderSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['status', 'priority', 'category', 'type', 'technician', 'payment_status', 'is_warranty']
-    search_fields = ['repair_number', 'customer__first_name', 'customer__last_name', 'device__name', 'device__serial_number', 'issue', 'diagnosis']
+    filterset_fields = ['status', 'priority', 'repair_category', 'repair_type', 'assigned_to', 'payment_status']
+    search_fields = ['order_number', 'customer__first_name', 'customer__last_name', 'device_name', 'issue_description', 'diagnosis']
     ordering_fields = ['repair_number', 'received_date', 'completed_date', 'total_cost']
     pagination_class = StandardResultsSetPagination
     
