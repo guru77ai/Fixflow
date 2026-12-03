@@ -7,9 +7,9 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.conf.urls.i18n import i18n_patterns
 from django.views.i18n import set_language
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
+from apps.core.throttling import (
+    ThrottledTokenObtainPairView,
+    ThrottledTokenRefreshView,
 )
 from apps.core.api_views import SchemaView, SwaggerView
 
@@ -24,9 +24,9 @@ urlpatterns = [
     path('api/schema/', SchemaView.as_view(), name='schema'),
     path('api/docs/', SwaggerView.as_view(url_name='schema'), name='swagger-ui'),
     
-    # JWT Authentication endpoints
-    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
-    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    # JWT Authentication endpoints (rate limited)
+    path('api/token/', ThrottledTokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/token/refresh/', ThrottledTokenRefreshView.as_view(), name='token_refresh'),
     
     # Language switch (this endpoint itself is not localized)
     path('i18n/setlang/', set_language, name='set_language'),

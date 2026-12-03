@@ -2,27 +2,36 @@
 Base Django settings for FixSoftRepair Pro project.
 """
 import os
+import warnings
 from pathlib import Path
 from datetime import timedelta
+
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
-# SECURITY WARNING: keep the secret key used in production secret!
-# In production, this MUST be set via environment variable
-SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
-if not SECRET_KEY:
-    # In development, use a fallback but warn
-    import warnings
-    warnings.warn(
-        "DJANGO_SECRET_KEY not set in environment. Using insecure fallback. "
-        "Generate a proper one with: python -c \"from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())\"",
-        RuntimeWarning
-    )
-    SECRET_KEY = 'django-insecure-change-this-in-production-to-a-strong-secret-key'
-
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DJANGO_DEBUG', 'False').lower() == 'true'
+
+# SECURITY WARNING: keep the secret key used in production secret!
+# In production, this MUST be set via environment variable. There is no
+# hardcoded fallback: development runs get an ephemeral random key (sessions
+# reset on restart), production deployments fail closed (see production.py).
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if os.environ.get('DJANGO_ENV', '').lower() in ('production', 'prod', 'staging'):
+        raise ImproperlyConfigured(
+            "DJANGO_SECRET_KEY must be set in the environment when DJANGO_ENV is production. "
+            "Generate one with: python -c \"from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())\""
+        )
+    warnings.warn(
+        "DJANGO_SECRET_KEY not set in environment. Using an ephemeral random secret key "
+        "(sessions and password-reset tokens will not survive restarts).",
+        RuntimeWarning
+    )
+    SECRET_KEY = get_random_secret_key()
 
 ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 # Ensure we have at least localhost
@@ -229,10 +238,9 @@ CSRF_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_HTTPONLY = True
 
 # Security settings
-SECURE_BROWSER_XSS_FILTER = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'DENY'
-REFERRER_POLICY = 'same-origin'
+SECURE_REFERRER_POLICY = 'same-origin'
 
 # CSRF trusted origins
 CSRF_TRUSTED_ORIGINS = os.environ.get('CSRF_TRUSTED_ORIGINS', 'http://localhost:8000,http://127.0.0.1:8000').split(',')
@@ -241,6 +249,19 @@ CSRF_TRUSTED_ORIGINS = os.environ.get('CSRF_TRUSTED_ORIGINS', 'http://localhost:
 CORS_ALLOWED_ORIGINS = os.environ.get('CORS_ALLOWED_ORIGINS', 'http://localhost:8000,http://127.0.0.1:8000').split(',')
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_ALL_ORIGINS = False
+
+# Rate limiting for authentication and other sensitive endpoints.
+# Scopes ending in '_user' are keyed per IP + submitted username; all other
+# scopes are keyed per IP. Enforced through the shared Django cache.
+RATELIMIT_RATES = {
+    'login_user': '10/min',
+    'login_ip': '30/min',
+    'password_reset': '10/hour',
+    'password_reset_confirm': '30/hour',
+    'registration': '10/hour',
+    'token': '30/min',
+    'token_refresh': '60/min',
+}
 
 # REST Framework settings
 REST_FRAMEWORK = {
@@ -263,13 +284,17 @@ REST_FRAMEWORK = {
 }
 
 # JWT Settings
+# JWT signing uses its own key so that leaking one secret does not expose the
+# other. Rotate by deploying a new DJANGO_JWT_SIGNING_KEY; previously issued
+# tokens become invalid immediately.
+JWT_SIGNING_KEY = os.environ.get('DJANGO_JWT_SIGNING_KEY') or SECRET_KEY
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
     'ROTATE_REFRESH_TOKENS': True,
     'BLACKLIST_AFTER_ROTATION': True,
     'ALGORITHM': 'HS256',
-    'SIGNING_KEY': SECRET_KEY,
+    'SIGNING_KEY': JWT_SIGNING_KEY,
     'VERIFYING_KEY': None,
     'AUTH_HEADER_TYPES': ('Bearer',),
     'USER_ID_FIELD': 'id',

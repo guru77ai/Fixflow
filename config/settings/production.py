@@ -10,6 +10,9 @@ DEBUG = False
 # Override SECRET_KEY - must be set in environment
 SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
 
+# JWT signing key must be separate from the Django secret key in production.
+JWT_SIGNING_KEY = os.environ['DJANGO_JWT_SIGNING_KEY']
+
 # Override ALLOWED_HOSTS
 ALLOWED_HOSTS = os.environ.get('DJANGO_ALLOWED_HOSTS', '').split(',')
 
@@ -44,9 +47,8 @@ SECURE_HSTS_SECONDS = 31536000  # 1 year
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
-SECURE_BROWSER_XSS_FILTER = True
 X_FRAME_OPTIONS = 'DENY'
-REFERRER_POLICY = 'same-origin'
+SECURE_REFERRER_POLICY = 'same-origin'
 
 # CORS settings for production
 CORS_ALLOW_ALL_ORIGINS = False

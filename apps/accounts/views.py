@@ -17,6 +17,7 @@ from rest_framework import status
 from .forms import UserLoginForm, UserRegistrationForm, UserProfileForm, UserSettingsForm
 from .services import AccountService
 from .selectors import AccountSelector
+from apps.core.throttling import rate_limit
 
 
 # Number of consecutive failed logins before the account locks.
@@ -49,6 +50,7 @@ def _safe_next_url(request):
     return settings.LOGIN_REDIRECT_URL
 
 
+@rate_limit('login_user', 'login_ip')
 def login_view(request):
     """
     User login view. Responses never disclose whether an account exists,
@@ -61,7 +63,11 @@ def login_view(request):
     
     if request.method == 'POST':
         form = UserLoginForm(request, data=request.POST)
-        username = form.cleaned_data.get('username') if form.is_bound else None
+        username = (
+            form.cleaned_data.get('username')
+            if form.is_valid()
+            else request.POST.get('username')
+        )
         if form.is_valid():
             user = form.get_user()
             
@@ -99,6 +105,7 @@ def logout_view(request):
     return redirect('accounts:login')
 
 
+@rate_limit('registration')
 def register_view(request):
     """
     User registration view.
@@ -132,6 +139,7 @@ def register_view(request):
     return render(request, 'accounts/register.html', context)
 
 
+@rate_limit('password_reset')
 def password_reset_view(request):
     """
     Password reset request view.
@@ -168,6 +176,7 @@ def password_reset_done_view(request):
     return render(request, 'accounts/password_reset_done.html', context)
 
 
+@rate_limit('password_reset_confirm')
 def password_reset_confirm_view(request, uidb64, token):
     """
     Password reset confirm view.
