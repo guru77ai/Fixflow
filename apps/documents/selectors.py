@@ -13,7 +13,7 @@ class DocumentSelector:
     def __init__(self, request):
         self.request = request
         self.user = request.user
-        self.organization = getattr(request, 'current_organization', None)
+        self.organization = getattr(request, 'organization', None)
     
     def get_document(self, pk):
         """
@@ -21,62 +21,69 @@ class DocumentSelector:
         """
         try:
             document = Document.objects.get(pk=pk)
-            
-            # Check organization access
-            if document.organization and not self.has_organization_access(document.organization):
-                return None
-            
-            return self.get_document_data(document)
         except Document.DoesNotExist:
             return None
+
+        if document.organization and not self.has_organization_access(document.organization):
+            return None
+
+        # The resolved tenant context wins: membership in another organization
+        # does not grant access to that organization's documents here.
+        if (
+            self.organization is not None
+            and document.organization is not None
+            and document.organization != self.organization
+            and not self.user.is_superuser
+        ):
+            return None
+
+        return self.get_document_data(document)
     
     def get_documents(self, **filters):
         """
-        Get a list of documents.
+        Get a list of documents, strictly scoped to the current organization.
+
+        Client-supplied organization_id filters are ignored: tenant scope comes
+        only from the server-resolved request context (or, for platform
+        superusers without an organization context, from active memberships).
         """
         queryset = Document.objects.all()
-        
-        # Apply organization filter based on user access
-        if self.user.is_authenticated:
-            if self.user.is_superuser:
-                # Superusers can see all documents
-                pass
-            else:
-                # Regular users can only see documents for their organizations
-                from apps.organizations.models import OrganizationMembership
-                org_ids = OrganizationMembership.objects.filter(
-                    user=self.user
-                ).values_list('organization', flat=True)
-                queryset = queryset.filter(organization_id__in=org_ids)
-        else:
-            # Anonymous users can't see any documents
-            queryset = queryset.none()
-        
+
+        if not self.user.is_authenticated:
+            return []
+
+        if self.organization is not None:
+            queryset = queryset.filter(organization=self.organization)
+        elif not self.user.is_superuser:
+            from apps.organizations.models import OrganizationMembership
+            org_ids = OrganizationMembership.objects.filter(
+                user=self.user,
+                is_active=True,
+            ).values_list('organization', flat=True)
+            queryset = queryset.filter(organization_id__in=org_ids)
+
         # Apply additional filters
         if 'document_type' in filters:
             queryset = queryset.filter(document_type=filters['document_type'])
-        
+
         if 'related_entity_type' in filters:
             queryset = queryset.filter(related_entity_type=filters['related_entity_type'])
-        
+
         if 'related_entity_id' in filters:
             queryset = queryset.filter(related_entity_id=filters['related_entity_id'])
-        
-        if 'organization_id' in filters:
-            queryset = queryset.filter(organization_id=filters['organization_id'])
-        
+
         if 'branch_id' in filters:
             queryset = queryset.filter(branch_id=filters['branch_id'])
-        
+
         if 'uploaded_by' in filters:
             queryset = queryset.filter(uploaded_by=filters['uploaded_by'])
-        
+
         if 'is_public' in filters:
             queryset = queryset.filter(is_public=filters['is_public'])
-        
+
         if 'is_approved' in filters:
             queryset = queryset.filter(is_approved=filters['is_approved'])
-        
+
         if 'search' in filters and filters['search']:
             search = filters['search']
             queryset = queryset.filter(
@@ -86,11 +93,11 @@ class DocumentSelector:
                 Q(reference_number__icontains=search) |
                 Q(tags__icontains=search)
             )
-        
+
         return [
             self.get_document_data(doc) for doc in queryset.order_by('-created_at')[:50]
         ]
-    
+
     def has_organization_access(self, organization):
         """
         Check if user has access to an organization.
@@ -104,7 +111,8 @@ class DocumentSelector:
         from apps.organizations.models import OrganizationMembership
         return OrganizationMembership.objects.filter(
             organization=organization,
-            user=self.user
+            user=self.user,
+            is_active=True,
         ).exists()
     
     def get_document_data(self, document):

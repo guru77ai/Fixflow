@@ -50,6 +50,7 @@ class UserManager(BaseUserManager):
     
     def get_by_natural_key(self, username):
         """
-        Get user by natural key (username).
+        Get user by the configured USERNAME_FIELD.
         """
-        return self.get(username=username)
+        natural_key_field = self.model.USERNAME_FIELD
+        return self.get(**{natural_key_field: username})

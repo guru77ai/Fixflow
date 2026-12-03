@@ -25,7 +25,7 @@ class RepairStatusViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = RepairStatus.objects.all()
     serializer_class = RepairStatusSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['is_default', 'is_final', 'is_active']
+    filterset_fields = ['is_initial', 'is_final']
     search_fields = ['name', 'code', 'description']
     ordering_fields = ['name', 'code', 'sequence']
     pagination_class = StandardResultsSetPagination
@@ -36,9 +36,8 @@ class RepairPriorityViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = RepairPriority.objects.all()
     serializer_class = RepairPrioritySerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['is_active']
-    search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'level', 'sequence']
+    search_fields = ['name', 'code']
+    ordering_fields = ['name', 'code', 'level']
     pagination_class = StandardResultsSetPagination
 
 
@@ -49,7 +48,7 @@ class RepairCategoryViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['parent', 'is_active']
     search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'sequence']
+    ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
 
 
@@ -60,7 +59,7 @@ class RepairTypeViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['category', 'is_active']
     search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'estimated_duration', 'base_price']
+    ordering_fields = ['name', 'code', 'estimated_duration']
     pagination_class = StandardResultsSetPagination
 
 
@@ -69,9 +68,9 @@ class RepairOrderViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = RepairOrder.objects.all()
     serializer_class = RepairOrderSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['status', 'priority', 'category', 'type', 'technician', 'payment_status', 'is_warranty']
-    search_fields = ['repair_number', 'customer__first_name', 'customer__last_name', 'device__name', 'device__serial_number', 'issue', 'diagnosis']
-    ordering_fields = ['repair_number', 'received_date', 'completed_date', 'total_cost']
+    filterset_fields = ['status', 'priority', 'repair_category', 'repair_type', 'assigned_to', 'payment_status']
+    search_fields = ['order_number', 'customer__first_name', 'customer__last_name', 'device_name', 'issue_description', 'diagnosis']
+    ordering_fields = ['received_date', 'completed_date', 'total_cost']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):
@@ -154,9 +153,9 @@ class RepairOrderHistoryViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = RepairOrderHistory.objects.all()
     serializer_class = RepairOrderHistorySerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['repair_order', 'action', 'performed_by']
-    search_fields = ['repair_order__repair_number', 'notes']
-    ordering_fields = ['performed_at', 'created_at']
+    filterset_fields = ['repair_order']
+    search_fields = ['repair_order__repair_number']
+    ordering_fields = ['created_at']
     pagination_class = StandardResultsSetPagination
     
     parent_field = 'repair_order'
@@ -170,9 +169,9 @@ class RepairPartViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = RepairPart.objects.all()
     serializer_class = RepairPartSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['category', 'repair_order']
-    search_fields = ['name', 'part_number', 'description']
-    ordering_fields = ['name', 'part_number', 'quantity', 'unit_cost']
+    filterset_fields = ['repair_order']
+    search_fields = []
+    ordering_fields = ['quantity', 'unit_cost']
     pagination_class = StandardResultsSetPagination
     
     parent_field = 'repair_order'
@@ -186,9 +185,9 @@ class RepairServiceViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = RepairService.objects.all()
     serializer_class = RepairServiceSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['category', 'is_active', 'repair_order']
-    search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'duration', 'price']
+    filterset_fields = ['repair_order']
+    search_fields = []
+    ordering_fields = []
     pagination_class = StandardResultsSetPagination
     
     parent_field = 'repair_order'
@@ -202,8 +201,8 @@ class RepairChecklistViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = RepairChecklist.objects.all()
     serializer_class = RepairChecklistSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['repair_order', 'is_complete', 'completed_by']
-    search_fields = ['repair_order__repair_number', 'notes']
+    filterset_fields = ['repair_order', 'completed_by']
+    search_fields = ['repair_order__repair_number']
     ordering_fields = ['completed_at', 'created_at']
     pagination_class = StandardResultsSetPagination
     
@@ -219,8 +218,8 @@ class RepairAttachmentViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     serializer_class = RepairAttachmentSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['repair_order', 'file_type']
-    search_fields = ['repair_order__repair_number', 'name', 'description']
-    ordering_fields = ['uploaded_at', 'name']
+    search_fields = ['repair_order__repair_number', 'description']
+    ordering_fields = []
     pagination_class = StandardResultsSetPagination
     
     parent_field = 'repair_order'
@@ -234,9 +233,9 @@ class RepairTemplateViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = RepairTemplate.objects.all()
     serializer_class = RepairTemplateSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['category', 'is_active']
+    filterset_fields = ['is_active']
     search_fields = ['name', 'code', 'description']
-    ordering_fields = ['name', 'code', 'estimated_duration', 'base_price']
+    ordering_fields = ['name', 'code', 'estimated_duration']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):

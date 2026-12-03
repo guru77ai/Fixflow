@@ -48,13 +48,10 @@
                             </td>
                             <td>
                                 <div class="btn-group btn-group-sm" role="group">
-                                    <a href="{% url 'inventory:unitofmeasure_detail' unit.pk %}" class="btn btn-sm btn-outline-info" title="{% trans 'View' %}">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
                                     <a href="{% url 'inventory:unitofmeasure_form' unit.pk %}" class="btn btn-sm btn-outline-primary" title="{% trans 'Edit' %}">
                                         <i class="bi bi-pencil"></i>
                                     </a>
-                                    <a href="{% url 'inventory:unitofmeasure_confirm_delete' unit.pk %}" class="btn btn-sm btn-outline-danger" title="{% trans 'Delete' %}">
+                                    <a href="{% url 'inventory:unitofmeasure_delete' unit.pk %}" class="btn btn-sm btn-outline-danger" title="{% trans 'Delete' %}">
                                         <i class="bi bi-trash"></i>
                                     </a>
                                 </div>

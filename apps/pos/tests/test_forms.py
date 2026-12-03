@@ -1,73 +1,67 @@
 """
-Tests for POS forms
+Tests for POS forms.
 """
 from django.test import TestCase
+
+from apps.core.tests.utils import TenantTestCaseMixin
 from apps.pos.forms import SaleForm, CashRegisterForm, PaymentMethodForm
-from apps.core.models import Organization, Branch
+from apps.pos.models import CashRegister
 
 
 class TestPaymentMethodForm(TestCase):
-    """Test PaymentMethodForm"""
-    
+
     def test_payment_method_form_valid_data(self):
-        """Test payment method form with valid data"""
         data = {
             'name': 'Cash',
             'code': 'CASH',
             'description': 'Cash payment',
-            'is_active': True
+            'is_active': True,
         }
         form = PaymentMethodForm(data=data)
         self.assertTrue(form.is_valid())
 
 
-class TestCashRegisterForm(TestCase):
-    """Test CashRegisterForm"""
-    
-    def setUp(self):
-        self.org = Organization.objects.create(name='Test Org', code='TO')
-        self.branch = Branch.objects.create(
-            name='Test Branch',
-            code='TB',
-            organization=self.org
-        )
-    
+class TestCashRegisterForm(TenantTestCaseMixin, TestCase):
+
     def test_cash_register_form_valid_data(self):
-        """Test cash register form with valid data"""
         data = {
             'name': 'Register 1',
             'code': 'REG001',
-            'description': 'Main cash register',
-            'initial_balance': 1000.00,
-            'daily_target': 5000.00,
-            'organization': self.org.uuid,
-            'branch': self.branch.uuid
+            'is_active': True,
         }
-        form = CashRegisterForm(data=data)
+        form = CashRegisterForm(data=data, organization=self.organization, branch=self.branch)
         self.assertTrue(form.is_valid())
 
+    def test_cash_register_form_saves_with_tenant_context(self):
+        data = {
+            'name': 'Register 1',
+            'code': 'REG001',
+        }
+        form = CashRegisterForm(data=data, organization=self.organization, branch=self.branch)
+        self.assertTrue(form.is_valid())
+        register = form.save()
+        self.assertEqual(register.organization, self.organization)
+        self.assertEqual(register.branch, self.branch)
 
-class TestSaleForm(TestCase):
-    """Test SaleForm"""
-    
-    def setUp(self):
-        self.org = Organization.objects.create(name='Test Org', code='TO')
-        self.branch = Branch.objects.create(
-            name='Test Branch',
-            code='TB',
-            organization=self.org
-        )
-    
+
+class TestSaleForm(TenantTestCaseMixin, TestCase):
+
     def test_sale_form_valid_data(self):
-        """Test sale form with valid data"""
+        register = CashRegister.objects.create(
+            name='Register 1', code='REG001',
+            organization=self.organization, branch=self.branch,
+        )
         data = {
             'sale_number': 'SALE001',
+            'cash_register': register.pk,
             'subtotal': 100.00,
             'tax_amount': 10.00,
             'discount': 0.00,
-            'total': 110.00,
-            'organization': self.org.uuid,
-            'branch': self.branch.uuid
+            'total_amount': 110.00,
         }
-        form = SaleForm(data=data)
+        form = SaleForm(data=data, organization=self.organization, branch=self.branch)
         self.assertTrue(form.is_valid())
+
+    def test_sale_form_excludes_server_controlled_fields(self):
+        form = SaleForm()
+        self.assertNotIn('sold_by', form.fields)

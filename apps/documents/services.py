@@ -1,12 +1,23 @@
 """
 Services for the documents application.
 """
-import os
-import re
-from django.core.files.base import ContentFile
-from django.utils import timezone
-from .models import Document, DocumentVersion, DocumentType, DocumentCategory
+import logging
+
+from django.core.exceptions import ValidationError as DjangoValidationError
+
+from apps.core.file_validation import validate_upload
+from .models import Document, DocumentVersion
 from rest_framework.exceptions import PermissionDenied, ValidationError
+
+logger = logging.getLogger('apps.security')
+
+# Mirrors the validator's magic-byte coverage; anything else is rejected.
+ALLOWED_UPLOAD_EXTENSIONS = {
+    '.pdf', '.doc', '.docx', '.txt', '.csv',
+    '.xls', '.xlsx', '.ods',
+    '.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp',
+    '.zip', '.gz',
+}
 
 
 class DocumentService:
@@ -17,7 +28,7 @@ class DocumentService:
     def __init__(self, request):
         self.request = request
         self.user = request.user
-        self.organization = getattr(request, 'current_organization', None)
+        self.organization = getattr(request, 'organization', None)
     
     def upload_document(self, file, data):
         """
@@ -34,104 +45,61 @@ class DocumentService:
         # Validate user authentication
         if not self.user.is_authenticated:
             raise PermissionDenied('Authentication required to upload documents')
-        
+
         # Validate organization context
         if not self.organization:
             raise ValidationError('Organization context required')
-        
+
         # Validate file exists
         if not file:
             raise ValidationError('No file provided')
-        
-        # Get file properties
-        file_name = file.name
+
+        # Centralized fail-closed validation: size, extension allow-list,
+        # basename sanitization, magic bytes, and full image decoding when
+        # applicable. Client-declared MIME type is never trusted.
+        safe_file_name = validate_upload(
+            file,
+            max_size_mb=10,
+            allowed_extensions=ALLOWED_UPLOAD_EXTENSIONS,
+        )
         file_size = file.size
-        file_type = file.content_type
-        
-        # Validate file size (max 10MB for demo, configurable in production)
-        MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB
-        if file_size > MAX_FILE_SIZE:
-            raise ValidationError(f'File size exceeds maximum limit of {MAX_FILE_SIZE / (1024*1024)}MB')
-        
-        # Validate file extension
-        allowed_extensions = {
-            # Documents
-            '.pdf', '.doc', '.docx', '.txt', '.rtf', '.odt',
-            # Spreadsheets
-            '.xls', '.xlsx', '.ods', '.csv',
-            # Images
-            '.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp',
-            # Archives
-            '.zip', '.rar', '.7z', '.tar', '.gz',
-        }
-        
-        # Extract extension from file name
-        ext = os.path.splitext(file_name)[1].lower()
-        if ext not in allowed_extensions:
-            raise ValidationError(f'File extension {ext} is not allowed. Allowed extensions: {sorted(allowed_extensions)}')
-        
-        # Validate file name for path traversal
-        # Remove any directory components from the file name
-        safe_file_name = os.path.basename(file_name)
-        if safe_file_name != file_name:
-            raise ValidationError('File name contains invalid characters (path traversal detected)')
-        
-        # Sanitize file name - remove special characters
-        # Keep only alphanumeric, spaces, dots, hyphens, underscores
-        safe_file_name = re.sub(r'[^\w\s.\-]', '_', safe_file_name)
-        
-        # Validate MIME type against extension
-        # This is a basic check - in production, use python-magic or similar
-        extension_mime_types = {
-            '.pdf': ['application/pdf'],
-            '.jpg': ['image/jpeg'],
-            '.jpeg': ['image/jpeg'],
-            '.png': ['image/png'],
-            '.gif': ['image/gif'],
-            '.txt': ['text/plain'],
-            '.csv': ['text/csv'],
-            '.zip': ['application/zip', 'application/x-zip-compressed'],
-        }
-        
-        if ext in extension_mime_types:
-            if file_type not in extension_mime_types[ext]:
-                # Log potential MIME type spoofing but don't block (some browsers send wrong types)
-                pass  # Could add a warning here
-        
+
         # Validate organization from data matches request organization
         if data.get('organization_id'):
-            from apps.organizations.models import Organization
-            try:
-                org = Organization.objects.get(pk=data['organization_id'])
-                if org.pk != self.organization.pk:
-                    raise PermissionDenied('Cannot upload document to another organization')
-            except Organization.DoesNotExist:
-                raise ValidationError('Invalid organization ID')
-        
-        # Validate branch belongs to organization if provided
+            if str(data['organization_id']) != str(self.organization.pk):
+                raise PermissionDenied('Cannot upload document to another organization')
+
+        # Validate branch belongs to organization if provided; pass the
+        # validated Branch instance to the model, never the raw client ID.
+        branch = None
         if data.get('branch_id'):
             from apps.branches.models import Branch
             try:
                 branch = Branch.objects.get(pk=data['branch_id'])
-                if branch.organization.pk != self.organization.pk:
-                    raise PermissionDenied('Cannot upload document to a branch of another organization')
-            except Branch.DoesNotExist:
+            except (
+                Branch.DoesNotExist,
+                DjangoValidationError,
+                ValueError,
+                TypeError,
+            ):
                 raise ValidationError('Invalid branch ID')
-        
+            if branch.organization_id != self.organization.pk:
+                raise PermissionDenied('Cannot upload document to a branch of another organization')
+
         # Create document record
         document = Document.objects.create(
             document_type=data.get('document_type', 'other'),
             file=file,
             file_name=safe_file_name,
             file_size=file_size,
-            file_type=file_type,
+            file_type=file.content_type,
             title=data.get('title', safe_file_name),
             description=data.get('description', ''),
             reference_number=data.get('reference_number', ''),
             related_entity_type=data.get('related_entity_type'),
             related_entity_id=data.get('related_entity_id'),
             organization=self.organization,
-            branch=data.get('branch_id'),
+            branch=branch,
             uploaded_by=self.user,
             document_date=data.get('document_date'),
             expiry_date=data.get('expiry_date'),
@@ -139,6 +107,7 @@ class DocumentService:
             is_approved=data.get('is_approved', False),
             tags=data.get('tags', '')
         )
+        self._record_upload_audit(document)
         
         return self.get_document_data(document)
     
@@ -146,32 +115,68 @@ class DocumentService:
         """
         Create a new version of a document.
         """
-        # Get next version number
+        if not self.user.is_authenticated:
+            raise PermissionDenied('Authentication required')
+
+        if document.organization and document.organization != self.organization:
+            raise PermissionDenied('Cannot modify documents of another organization')
+        if not self.organization:
+            raise ValidationError('Organization context required')
+
+        if not file:
+            raise ValidationError('No file provided')
+
+        safe_file_name = validate_upload(
+            file,
+            max_size_mb=10,
+            allowed_extensions=ALLOWED_UPLOAD_EXTENSIONS,
+        )
+
         last_version = DocumentVersion.objects.filter(
             document=document
         ).order_by('-version_number').first()
-        
+
         next_version = 1
         if last_version:
             next_version = last_version.version_number + 1
-        
-        # Save the file
-        file_name = file.name
-        file_size = file.size
-        
-        # Create version record
+
         version = DocumentVersion.objects.create(
             document=document,
             version_number=next_version,
             file=file,
-            file_name=file_name,
-            file_size=file_size,
+            file_name=safe_file_name,
+            file_size=file.size,
             description=data.get('description', ''),
-            uploaded_by=self.user if self.user.is_authenticated else None
+            uploaded_by=self.user
         )
-        
         return self.get_document_version_data(version)
-    
+
+    def _record_upload_audit(self, document):
+        """
+        Best-effort audit entry for uploads; never blocks the upload itself.
+        """
+        try:
+            from apps.audit_logs.services import AuditLogService
+            AuditLogService.record(
+                'create',
+                self.user,
+                entity=document,
+                entity_type='Document',
+                organization=self.organization,
+                branch=document.branch,
+                ip_address=self.request.META.get('REMOTE_ADDR'),
+                request_path=self.request.path[:255],
+                user_agent=(self.request.META.get('HTTP_USER_AGENT') or '')[:65535],
+                new_values={
+                    'file_name': document.file_name,
+                    'file_size': document.file_size,
+                    'document_type': document.document_type,
+                },
+                notes='Document uploaded',
+            )
+        except Exception:
+            logger.exception('Document upload audit logging failed')
+
     def get_document_data(self, document):
         """
         Get document data for API responses.

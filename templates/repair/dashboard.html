@@ -7,7 +7,7 @@
 <div class="page-header">
     <h1 class="page-title">{% trans "Repair Dashboard" %}</h1>
     <div class="page-tools">
-        <a href="{% url 'repair:repair_order_create' %}" class="btn btn-primary">
+        <a href="{% url 'repair:repairorder_create' %}" class="btn btn-primary">
             <i class="fas fa-plus"></i> {% trans "New Repair Order" %}
         </a>
         <button class="btn btn-secondary" id="refreshBtn">
@@ -250,14 +250,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-2 col-4 mb-3">
-                            <div class="card text-center quick-action-card" onclick="viewTechnicians()">
-                                <div class="card-body">
-                                    <i class="fas fa-users fa-2x text-info mb-2"></i>
-                                    <h6 class="mb-0">{% trans "Technicians" %}</h6>
-                                </div>
-                            </div>
-                        </div>
+                        
                         <div class="col-md-2 col-4 mb-3">
                             <div class="card text-center quick-action-card" onclick="viewRepairStatuses()">
                                 <div class="card-body">
@@ -295,7 +288,7 @@
                 <div class="card-header">
                     <h5 class="card-title">{% trans "Recent Repair Orders" %}</h5>
                     <div class="card-tools">
-                        <a href="{% url 'repair:repair_order_list' %}" class="btn btn-sm btn-primary">{% trans "View All" %}</a>
+                        <a href="{% url 'repair:repairorder_list' %}" class="btn btn-sm btn-primary">{% trans "View All" %}</a>
                     </div>
                 </div>
                 <div class="card-body">
@@ -317,7 +310,7 @@
                                 {% for repair in recent_repairs %}
                                 <tr class="{% if repair.is_overdue %}table-warning{% endif %}">
                                     <td>
-                                        <a href="{% url 'repair:repair_order_detail' repair.id %}" class="text-decoration-none">
+                                        <a href="{% url 'repair:repairorder_detail' repair.id %}" class="text-decoration-none">
                                             {{ repair.order_number|default:"-" }}
                                         </a>
                                     </td>
@@ -342,10 +335,10 @@
                                         {% endif %}
                                     </td>
                                     <td>
-                                        <a href="{% url 'repair:repair_order_detail' repair.id %}" class="btn btn-sm btn-info">
+                                        <a href="{% url 'repair:repairorder_detail' repair.id %}" class="btn btn-sm btn-info">
                                             <i class="fas fa-eye"></i>
                                         </a>
-                                        <a href="{% url 'repair:repair_order_update' repair.id %}" class="btn btn-sm btn-primary">
+                                        <a href="{% url 'repair:repairorder_update' repair.id %}" class="btn btn-sm btn-primary">
                                             <i class="fas fa-edit"></i>
                                         </a>
                                         {% if repair.status.code != 'completed' %}
@@ -393,7 +386,7 @@
                                 {% for repair in overdue_repairs %}
                                 <tr>
                                     <td>
-                                        <a href="{% url 'repair:repair_order_detail' repair.id %}" class="text-decoration-none">
+                                        <a href="{% url 'repair:repairorder_detail' repair.id %}" class="text-decoration-none">
                                             {{ repair.order_number|default:"-" }}
                                         </a>
                                     </td>
@@ -406,7 +399,7 @@
                                         </span>
                                     </td>
                                     <td>
-                                        <a href="{% url 'repair:repair_order_detail' repair.id %}" class="btn btn-sm btn-info">
+                                        <a href="{% url 'repair:repairorder_detail' repair.id %}" class="btn btn-sm btn-info">
                                             <i class="fas fa-eye"></i>
                                         </a>
                                         <button class="btn btn-sm btn-warning" onclick="contactCustomer('{{ repair.id }}')">
@@ -551,15 +544,11 @@ function initCharts() {
 
 // Quick action functions
 function newRepair() {
-    window.location.href = '{% url "repair:repair_order_create" %}';
+    window.location.href = '{% url "repair:repairorder_create" %}';
 }
 
 function viewAllRepairs() {
-    window.location.href = '{% url "repair:repair_order_list" %}';
-}
-
-function viewTechnicians() {
-    window.location.href = '{% url "repair:technician_list" %}';
+    window.location.href = '{% url "repair:repairorder_list" %}';
 }
 
 function viewRepairStatuses() {
@@ -567,15 +556,15 @@ function viewRepairStatuses() {
 }
 
 function viewReports() {
-    window.location.href = '{% url "reports:repair_report" %}';
+    window.location.href = '{% url "repair_report" %}';
 }
 
 function viewSettings() {
-    window.location.href = '{% url "settings:general" %}';
+    window.location.href = '{% url "general_settings" %}';
 }
 
 function updateStatus(repairId) {
-    window.location.href = '{% url "repair:repair_order_update" 0 %}'.replace('0', repairId);
+    window.location.href = '{% url "repair:repairorder_update" 0 %}'.replace('0', repairId);
 }
 
 function contactCustomer(repairId) {

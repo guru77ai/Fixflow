@@ -6,6 +6,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.conf import settings
 from apps.core.models import TimeStampedModel, UUIDModel
+from apps.core.storage import tenant_upload_path, versioned_upload_path
 
 
 class DocumentType(UUIDModel, TimeStampedModel):
@@ -66,7 +67,7 @@ class Document(UUIDModel, TimeStampedModel):
     # File information
     file = models.FileField(
         _('File'),
-        upload_to='documents/',
+        upload_to=tenant_upload_path,
     )
     file_name = models.CharField(
         _('File Name'),
@@ -211,7 +212,7 @@ class DocumentVersion(UUIDModel, TimeStampedModel):
     # File information
     file = models.FileField(
         _('File'),
-        upload_to='document_versions/',
+        upload_to=versioned_upload_path,
     )
     file_name = models.CharField(
         _('File Name'),

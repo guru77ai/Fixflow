@@ -10,7 +10,7 @@
         <p class="page-subtitle">{% trans "Manage inventory transfers between warehouses" %}</p>
     </div>
     <div>
-        <a href="{% url 'inventory:stocktransfer_create' %}" class="btn btn-primary">
+        <a href="{% url 'inventory:stocktransfer_form' %}" class="btn btn-primary">
             <i class="bi bi-plus-circle me-2"></i>{% trans "Create Transfer" %}
         </a>
     </div>
@@ -185,14 +185,6 @@
                                     <a href="{% url 'inventory:stocktransfer_detail' transfer.pk %}" 
                                        class="btn btn-sm btn-outline-info" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>
-                                    </a>
-                                    <a href="{% url 'inventory:stocktransfer_edit' transfer.pk %}" 
-                                       class="btn btn-sm btn-outline-primary" title="{% trans 'Edit' %}">
-                                        <i class="bi bi-pencil"></i>
-                                    </a>
-                                    <a href="{% url 'inventory:stocktransfer_delete' transfer.pk %}" 
-                                       class="btn btn-sm btn-outline-danger" title="{% trans 'Delete' %}">
-                                        <i class="bi bi-trash"></i>
                                     </a>
                                 </div>
                             </td>

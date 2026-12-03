@@ -48,13 +48,10 @@
                             </td>
                             <td>
                                 <div class="btn-group btn-group-sm" role="group">
-                                    <a href="{% url 'backups:detail' backup.pk %}" class="btn btn-sm btn-outline-info" title="{% trans 'View' %}">
-                                        <i class="bi bi-eye"></i>
-                                    </a>
-                                    <a href="{% url 'backups:download' backup.pk %}" class="btn btn-sm btn-outline-primary" title="{% trans 'Download' %}">
+                                    <a href="{% url 'backup_download' backup.pk %}" class="btn btn-sm btn-outline-primary" title="{% trans 'Download' %}">
                                         <i class="bi bi-download"></i>
                                     </a>
-                                    <a href="{% url 'backups:delete' backup.pk %}" class="btn btn-sm btn-outline-danger" title="{% trans 'Delete' %}">
+                                    <a href="{% url 'backup_delete' backup.pk %}" class="btn btn-sm btn-outline-danger" title="{% trans 'Delete' %}">
                                         <i class="bi bi-trash"></i>
                                     </a>
                                 </div>

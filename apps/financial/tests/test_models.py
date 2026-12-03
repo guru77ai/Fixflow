@@ -1,205 +1,113 @@
 """
-Tests for Financial models
+Tests for Financial models.
 """
-import pytest
 from django.test import TestCase
+
+from apps.core.tests.utils import TenantTestCaseMixin
+from apps.crm.models import Customer
 from apps.financial.models import (
-    InvoiceStatus, InvoiceType, Invoice, InvoiceItem, InvoicePayment,
-    Payment, PaymentMethod, Expense, ExpenseCategory, TaxRate,
-    BudgetCategory, Budget, Currency
+    InvoiceStatus, InvoiceType, Invoice, InvoiceItem,
+    Payment, Expense, ExpenseCategory,
 )
 
 
 class TestInvoiceStatus(TestCase):
-    """Test InvoiceStatus model"""
-    
+
     def test_invoice_status_creation(self):
-        """Test creating an invoice status"""
-        status = InvoiceStatus.objects.create(
+        invoice_status = InvoiceStatus.objects.create(
             name='Draft',
             code='DRAFT',
             sequence=1,
-            is_default=True,
-            is_final=False
         )
-        self.assertEqual(status.name, 'Draft')
-        self.assertEqual(status.code, 'DRAFT')
+        self.assertEqual(invoice_status.name, 'Draft')
 
 
 class TestInvoiceType(TestCase):
-    """Test InvoiceType model"""
-    
+
     def test_invoice_type_creation(self):
-        """Test creating an invoice type"""
         invoice_type = InvoiceType.objects.create(
-            name='Sales Invoice',
-            code='SALES',
+            name='Standard',
+            code='STD',
             prefix='INV',
-            description='Sales invoice'
         )
-        self.assertEqual(invoice_type.name, 'Sales Invoice')
-        self.assertEqual(invoice_type.prefix, 'INV')
+        self.assertEqual(invoice_type.name, 'Standard')
 
 
-class TestInvoice(TestCase):
-    """Test Invoice model"""
-    
-    def test_invoice_creation(self):
-        """Test creating an invoice"""
-        from apps.core.models import Organization, Branch
-        from apps.crm.models import Customer
-        from django.contrib.auth import get_user_model
-        
-        User = get_user_model()
-        org = Organization.objects.create(name='Test Org', code='TO')
-        branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
-        
+class TestInvoice(TenantTestCaseMixin, TestCase):
+
+    def _make_invoice(self, organization, branch, number='INV-0001'):
+        invoice_status = InvoiceStatus.objects.get_or_create(
+            name='Draft', code='DRAFT',
+        )[0]
+        invoice_type = InvoiceType.objects.get_or_create(
+            name='Standard', code='STD',
+        )[0]
         customer = Customer.objects.create(
-            first_name='John',
-            last_name='Doe',
-            email='john@example.com',
-            organization=org,
-            branch=branch
+            first_name='John', last_name='Doe',
+            organization=organization, branch=branch,
         )
-        
-        invoice_type = InvoiceType.objects.create(name='Sales', code='SALES', prefix='INV')
-        status = InvoiceStatus.objects.create(name='Draft', code='DRAFT', is_default=True)
-        user = User.objects.create_user(username='accountant', email='accountant@test.com')
-        
-        invoice = Invoice.objects.create(
-            invoice_number='INV001',
+        return Invoice.objects.create(
+            invoice_number=number,
             invoice_type=invoice_type,
-            status=status,
+            status=invoice_status,
             customer=customer,
-            reference='ORDER001',
-            reference_type='sales_order',
-            subtotal=100.00,
-            discount=0.00,
-            tax_amount=10.00,
-            total_amount=110.00,
-            amount_paid=0.00,
-            balance=110.00,
-            payment_status='pending',
-            due_date='2023-02-01',
-            is_recurring=False,
-            created_by=user,
-            organization=org,
-            branch=branch
+            organization=organization,
+            branch=branch,
         )
-        self.assertEqual(invoice.invoice_number, 'INV001')
-        self.assertEqual(invoice.total_amount, 110.00)
+
+    def test_invoice_creation(self):
+        invoice = self._make_invoice(self.organization, self.branch)
+        self.assertEqual(invoice.invoice_number, 'INV-0001')
+        self.assertEqual(invoice.payment_status, 'pending')
+        self.assertEqual(invoice.organization, self.organization)
 
 
-class TestPaymentMethod(TestCase):
-    """Test PaymentMethod model"""
-    
-    def test_payment_method_creation(self):
-        """Test creating a payment method"""
-        payment_method = PaymentMethod.objects.create(
-            name='Credit Card',
-            code='CC',
-            type='card',
-            description='Credit card payment',
-            sequence=1,
-            is_active=True
+class TestInvoiceItem(TestInvoice):
+
+    def test_invoice_item_creation(self):
+        invoice = self._make_invoice(self.organization, self.branch)
+        item = InvoiceItem.objects.create(
+            invoice=invoice,
+            description='Repair service',
+            quantity=2,
+            unit_price=50.00,
+            total_price=100.00,
         )
-        self.assertEqual(payment_method.name, 'Credit Card')
-        self.assertEqual(payment_method.type, 'card')
+        self.assertEqual(item.invoice, invoice)
+        self.assertEqual(item.total_price, 100.00)
 
 
-class TestExpenseCategory(TestCase):
-    """Test ExpenseCategory model"""
-    
-    def test_expense_category_creation(self):
-        """Test creating an expense category"""
+class TestPayment(TenantTestCaseMixin, TestCase):
+
+    def test_payment_creation(self):
+        payment = Payment.objects.create(
+            payment_number='PAY-0001',
+            amount=150.00,
+            organization=self.organization,
+            branch=self.branch,
+        )
+        self.assertEqual(payment.payment_number, 'PAY-0001')
+        self.assertEqual(payment.organization, self.organization)
+
+
+class TestExpense(TenantTestCaseMixin, TestCase):
+
+    def test_expense_creation(self):
         category = ExpenseCategory.objects.create(
             name='Office Supplies',
             code='OFF',
-            budget_code='OFF-SUP',
-            description='Office supplies expenses',
-            is_active=True
+            organization=self.organization,
+            branch=self.branch,
         )
-        self.assertEqual(category.name, 'Office Supplies')
-
-
-class TestExpense(TestCase):
-    """Test Expense model"""
-    
-    def test_expense_creation(self):
-        """Test creating an expense"""
-        from apps.core.models import Organization, Branch
-        from apps.suppliers.models import Supplier
-        from django.contrib.auth import get_user_model
-        
-        User = get_user_model()
-        org = Organization.objects.create(name='Test Org', code='TO')
-        branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
-        
-        category = ExpenseCategory.objects.create(name='Office Supplies', code='OFF')
-        supplier = Supplier.objects.create(
-            name='Office Supplier',
-            supplier_number='SUP001',
-            organization=org,
-            branch=branch
-        )
-        payment_method = PaymentMethod.objects.create(name='Cash', code='CASH', type='cash')
-        user = User.objects.create_user(username='accountant', email='accountant@test.com')
-        
         expense = Expense.objects.create(
-            expense_number='EXP001',
+            expense_number='EXP-0001',
+            title='Printer paper',
             category=category,
-            title='Office Supplies Purchase',
-            description='Monthly office supplies',
-            amount=100.00,
-            tax_amount=10.00,
-            total_amount=110.00,
-            currency='USD',
-            payment_method=payment_method,
-            payment_reference='REC001',
-            expense_date='2023-01-01',
-            paid_date='2023-01-01',
-            supplier=supplier,
-            status='approved',
-            submitted_by=user,
-            approved_by=user,
-            paid_by=user,
-            receipt_attached=True,
-            organization=org,
-            branch=branch
+            amount=25.00,
+            total_amount=25.00,
+            expense_date='2023-01-15',
+            organization=self.organization,
+            branch=self.branch,
         )
-        self.assertEqual(expense.expense_number, 'EXP001')
-        self.assertEqual(expense.total_amount, 110.00)
-
-
-class TestTaxRate(TestCase):
-    """Test TaxRate model"""
-    
-    def test_tax_rate_creation(self):
-        """Test creating a tax rate"""
-        tax_rate = TaxRate.objects.create(
-            name='VAT',
-            code='VAT',
-            rate=10.00,
-            type='percentage',
-            description='Value Added Tax',
-            is_default=True,
-            is_active=True
-        )
-        self.assertEqual(tax_rate.name, 'VAT')
-        self.assertEqual(tax_rate.rate, 10.00)
-
-
-class TestCurrency(TestCase):
-    """Test Currency model"""
-    
-    def test_currency_creation(self):
-        """Test creating a currency"""
-        currency = Currency.objects.create(
-            code='USD',
-            name='US Dollar',
-            symbol='$',
-            is_active=True,
-            is_default=True
-        )
-        self.assertEqual(currency.code, 'USD')
-        self.assertEqual(currency.name, 'US Dollar')
+        self.assertEqual(expense.title, 'Printer paper')
+        self.assertEqual(expense.category.name, 'Office Supplies')

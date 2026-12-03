@@ -17,10 +17,10 @@
         </p>
     </div>
     <div class="btn-group" role="group">
-        <a href="{% url 'branches:edit' branch.id %}" class="btn btn-primary">
+        <a href="{% url 'branch_edit' branch.id %}" class="btn btn-primary">
             <i class="bi bi-pencil me-2"></i>{% trans "Edit" %}
         </a>
-        <a href="{% url 'branches:list' %}" class="btn btn-outline-secondary">
+        <a href="{% url 'branch_list' %}" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left me-2"></i>{% trans "Back" %}
         </a>
     </div>

@@ -44,7 +44,7 @@
                     <form method="post">
                         {% csrf_token %}
                         <div class="d-flex justify-content-center gap-3">
-                            <a href="{% url 'branches:detail' branch.id %}" class="btn btn-outline-secondary px-4">
+                            <a href="{% url 'branch_detail' branch.id %}" class="btn btn-outline-secondary px-4">
                                 <i class="bi bi-arrow-left me-2"></i>{% trans "Cancel" %}
                             </a>
                             <button type="submit" class="btn btn-danger px-4">

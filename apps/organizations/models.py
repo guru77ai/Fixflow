@@ -269,6 +269,11 @@ class OrganizationMembership(UUIDModel, TimeStampedModel):
         _('Can Access All Branches'),
         default=False
     )
+    is_active = models.BooleanField(
+        _('Active'),
+        default=True,
+        help_text=_('Inactive memberships cannot establish tenant context or authorize access')
+    )
     
     class Meta:
         verbose_name = _('Organization Membership')

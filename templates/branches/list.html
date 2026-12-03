@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load i18n static %}
+{% load i18n static attr_stats %}
 
 {% block title %}{% trans "Branches" %}{% endblock %}
 
@@ -10,7 +10,7 @@
         <p class="page-subtitle">{% trans "Manage all branches and their settings" %}</p>
     </div>
     <div>
-        <a href="{% url 'branches:create' %}" class="btn btn-primary">
+        <a href="{% url 'branch_create' %}" class="btn btn-primary">
             <i class="bi bi-plus-circle me-2"></i>{% trans "Add Branch" %}
         </a>
     </div>
@@ -45,7 +45,7 @@
                         </div>
                         <div class="ms-3">
                             <h6 class="stat-label mb-1">{% trans "Active" %}</h6>
-                            <h3 class="stat-value mb-0">{{ branches|selectattr:"is_active"|list|length }}</h3>
+                            <h3 class="stat-value mb-0">{{ branches|selectattr:"is_active"|length }}</h3>
                         </div>
                     </div>
                 </div>
@@ -60,7 +60,7 @@
                         </div>
                         <div class="ms-3">
                             <h6 class="stat-label mb-1">{% trans "Main Branches" %}</h6>
-                            <h3 class="stat-value mb-0">{{ branches|selectattr:"is_main_branch"|list|length }}</h3>
+                            <h3 class="stat-value mb-0">{{ branches|selectattr:"is_main_branch"|length }}</h3>
                         </div>
                     </div>
                 </div>
@@ -117,7 +117,7 @@
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">&nbsp;</label>
-                    <a href="{% url 'branches:list' %}" class="btn btn-outline-secondary w-100">
+                    <a href="{% url 'branch_list' %}" class="btn btn-outline-secondary w-100">
                         <i class="bi bi-x-circle me-2"></i>{% trans "Clear" %}
                     </a>
                 </div>
@@ -156,7 +156,7 @@
                             <td>{{ branch.organization.name }} ({{ branch.organization.code }})</td>
                             <td>{{ branch.code }}</td>
                             <td>
-                                <a href="{% url 'branches:detail' branch.id %}" class="text-decoration-none">
+                                <a href="{% url 'branch_detail' branch.id %}" class="text-decoration-none">
                                     {{ branch.name }}
                                 </a>
                             </td>
@@ -174,16 +174,16 @@
                             <td>{{ branch.created_at|date:"Y-m-d" }}</td>
                             <td>
                                 <div class="btn-group btn-group-sm" role="group">
-                                    <a href="{% url 'branches:detail' branch.id %}" 
+                                    <a href="{% url 'branch_detail' branch.id %}" 
                                        class="btn btn-sm btn-outline-info" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>
                                     </a>
-                                    <a href="{% url 'branches:edit' branch.id %}" 
+                                    <a href="{% url 'branch_edit' branch.id %}" 
                                        class="btn btn-sm btn-outline-primary" title="{% trans 'Edit' %}">
                                         <i class="bi bi-pencil"></i>
                                     </a>
                                     {% if branch.is_active %}
-                                    <a href="{% url 'branches:delete' branch.id %}" 
+                                    <a href="{% url 'branch_delete' branch.id %}" 
                                        class="btn btn-sm btn-outline-danger" title="{% trans 'Delete' %}">
                                         <i class="bi bi-trash"></i>
                                     </a>

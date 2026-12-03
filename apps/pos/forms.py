@@ -6,6 +6,13 @@ from .models import Sale, CashRegister, PaymentMethod, POSSettings
 
 
 class SaleForm(forms.ModelForm):
+    sale_type = forms.CharField(required=False)
+    status = forms.CharField(required=False)
+    amount_paid = forms.DecimalField(required=False)
+    balance = forms.DecimalField(required=False)
+    payment_status = forms.CharField(required=False)
+    credit_days = forms.IntegerField(required=False)
+
     class Meta:
         model = Sale
         fields = [
@@ -14,7 +21,7 @@ class SaleForm(forms.ModelForm):
             'amount_paid', 'balance', 'payment_method',
             'payment_reference', 'payment_status',
             'is_credit', 'credit_days', 'due_date',
-            'is_invoice', 'invoice_number', 'sold_by', 'notes'
+            'is_invoice', 'invoice_number', 'notes'
         ]
         widgets = {
             'due_date': forms.DateInput(attrs={'type': 'date'}),
@@ -29,13 +36,12 @@ class SaleForm(forms.ModelForm):
         if organization:
             self.fields['customer'].queryset = self.fields['customer'].queryset.filter(organization=organization)
             self.fields['cash_register'].queryset = self.fields['cash_register'].queryset.filter(organization=organization)
-            self.fields['sold_by'].queryset = self.fields['sold_by'].queryset.filter(organization=organization)
 
 
 class CashRegisterForm(forms.ModelForm):
     class Meta:
         model = CashRegister
-        fields = ['name', 'code', 'initial_amount', 'is_active']
+        fields = ['name', 'code', 'is_active']
     
     def __init__(self, *args, **kwargs):
         organization = kwargs.pop('organization', None)
@@ -43,11 +49,9 @@ class CashRegisterForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         
         if organization:
-            self.fields['organization'].initial = organization
-            self.fields['organization'].disabled = True
+            self.instance.organization = organization
         if branch:
-            self.fields['branch'].initial = branch
-            self.fields['branch'].disabled = True
+            self.instance.branch = branch
 
 
 class PaymentMethodForm(forms.ModelForm):

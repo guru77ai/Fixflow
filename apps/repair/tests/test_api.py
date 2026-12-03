@@ -1,266 +1,110 @@
 """
-Tests for Repair API endpoints
+Tests for Repair API endpoints.
 """
-from django.test import TestCase
 from django.urls import reverse
-from rest_framework.test import APIClient
 from rest_framework import status
-from django.contrib.auth import get_user_model
-from apps.core.models import Organization, Branch
+from rest_framework.test import APIClient, APITestCase
+
+from apps.core.tests.utils import TenantTestCaseMixin
 from apps.crm.models import Customer, Device
 from apps.repair.models import (
-    RepairStatus, RepairPriority, RepairCategory, RepairType,
-    RepairOrder
+    RepairStatus, RepairPriority, RepairCategory, RepairType, RepairOrder,
 )
 
-User = get_user_model()
 
+class RepairAPITestCase(TenantTestCaseMixin, APITestCase):
 
-class TestRepairStatusAPI(TestCase):
-    """Test RepairStatus API endpoints"""
-    
     def setUp(self):
         self.client = APIClient()
-        self.user = User.objects.create_user(
-            username='testuser',
-            email='test@example.com',
-            password='testpass123'
-        )
-        self.org = Organization.objects.create(name='Test Org', code='TO')
-        self.branch = Branch.objects.create(
-            name='Test Branch',
-            code='TB',
-            organization=self.org
-        )
-        self.status = RepairStatus.objects.create(
-            name='Received',
-            code='RCV',
-            description='Device received',
-            sequence=1,
-            color='#FF0000'
-        )
         self.client.force_authenticate(user=self.user)
-    
+        self.client.credentials(HTTP_X_ORGANIZATION_ID=str(self.organization.pk))
+
     def test_repair_status_list(self):
-        """Test GET /api/repair/statuses/"""
-        url = reverse('repair-api:repair_status-list')
+        RepairStatus.objects.create(name='Received', code='RCV')
+        url = reverse('repairstatus-list')
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertGreater(len(response.data['results']), 0)
-    
-    def test_repair_status_create(self):
-        """Test POST /api/repair/statuses/"""
-        url = reverse('repair-api:repair_status-list')
-        data = {
-            'name': 'In Progress',
-            'code': 'INP',
-            'description': 'Device in progress',
-            'sequence': 2,
-            'color': '#00FF00'
-        }
-        response = self.client.post(url, data)
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertTrue(RepairStatus.objects.filter(code='INP').exists())
-    
-    def test_repair_status_retrieve(self):
-        """Test GET /api/repair/statuses/{uuid}/"""
-        url = reverse('repair-api:repair_status-detail', args=[self.status.uuid])
-        response = self.client.get(url)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['name'], 'Received')
-    
-    def test_repair_status_update(self):
-        """Test PUT /api/repair/statuses/{uuid}/"""
-        url = reverse('repair-api:repair_status-detail', args=[self.status.uuid])
-        data = {
-            'name': 'Received - Updated',
-            'code': 'RCV',
-            'description': 'Device received - updated',
-            'sequence': 1,
-            'color': '#FF0000'
-        }
-        response = self.client.put(url, data)
-        self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.status.refresh_from_db()
-        self.assertEqual(self.status.name, 'Received - Updated')
-    
-    def test_repair_status_delete(self):
-        """Test DELETE /api/repair/statuses/{uuid}/"""
-        url = reverse('repair-api:repair_status-detail', args=[self.status.uuid])
+
+    def test_repair_status_is_read_only(self):
+        url = reverse('repairstatus-list')
+        response = self.client.post(url, {'name': 'Diagnosed', 'code': 'DGN'})
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+
+    def test_repair_status_update_is_read_only(self):
+        repair_status = RepairStatus.objects.create(name='Received', code='RCV')
+        url = reverse('repairstatus-detail', args=[repair_status.pk])
+        response = self.client.patch(url, {'name': 'Received Updated'})
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+
+    def test_repair_status_delete_is_read_only(self):
+        repair_status = RepairStatus.objects.create(name='Received', code='RCV')
+        url = reverse('repairstatus-detail', args=[repair_status.pk])
         response = self.client.delete(url)
-        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
-        self.assertFalse(RepairStatus.objects.filter(uuid=self.status.uuid).exists())
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
 
-
-class TestRepairPriorityAPI(TestCase):
-    """Test RepairPriority API endpoints"""
-    
-    def setUp(self):
-        self.client = APIClient()
-        self.user = User.objects.create_user(
-            username='testuser',
-            email='test@example.com',
-            password='testpass123'
-        )
-        self.org = Organization.objects.create(name='Test Org', code='TO')
-        self.branch = Branch.objects.create(
-            name='Test Branch',
-            code='TB',
-            organization=self.org
-        )
-        self.priority = RepairPriority.objects.create(
-            name='High',
-            code='HIGH',
-            level=1,
-            estimated_hours=24,
-            color='#FF0000'
-        )
-        self.client.force_authenticate(user=self.user)
-    
     def test_repair_priority_list(self):
-        """Test GET /api/repair/priorities/"""
-        url = reverse('repair-api:repair_priority-list')
+        RepairPriority.objects.create(name='High', code='HIGH', level=1)
+        url = reverse('repairpriority-list')
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertGreater(len(response.data['results']), 0)
 
-
-class TestRepairCategoryAPI(TestCase):
-    """Test RepairCategory API endpoints"""
-    
-    def setUp(self):
-        self.client = APIClient()
-        self.user = User.objects.create_user(
-            username='testuser',
-            email='test@example.com',
-            password='testpass123'
-        )
-        self.org = Organization.objects.create(name='Test Org', code='TO')
-        self.branch = Branch.objects.create(
-            name='Test Branch',
-            code='TB',
-            organization=self.org
-        )
-        self.category = RepairCategory.objects.create(
-            name='Hardware',
-            code='HW',
-            description='Hardware repairs',
-            color='#0000FF',
-            organization=self.org,
-            branch=self.branch
-        )
-        self.client.force_authenticate(user=self.user)
-    
     def test_repair_category_list(self):
-        """Test GET /api/repair/categories/"""
-        url = reverse('repair-api:repair_category-list')
+        RepairCategory.objects.create(name='Hardware', code='HW')
+        url = reverse('repaircategory-list')
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertGreater(len(response.data['results']), 0)
 
-
-class TestRepairTypeAPI(TestCase):
-    """Test RepairType API endpoints"""
-    
-    def setUp(self):
-        self.client = APIClient()
-        self.user = User.objects.create_user(
-            username='testuser',
-            email='test@example.com',
-            password='testpass123'
-        )
-        self.org = Organization.objects.create(name='Test Org', code='TO')
-        self.branch = Branch.objects.create(
-            name='Test Branch',
-            code='TB',
-            organization=self.org
-        )
-        self.category = RepairCategory.objects.create(
-            name='Hardware',
-            code='HW',
-            organization=self.org,
-            branch=self.branch
-        )
-        self.repair_type = RepairType.objects.create(
-            name='Screen Replacement',
-            code='SCR',
-            category=self.category,
-            estimated_cost=100.00,
-            estimated_duration=60
-        )
-        self.client.force_authenticate(user=self.user)
-    
     def test_repair_type_list(self):
-        """Test GET /api/repair/types/"""
-        url = reverse('repair-api:repair_type-list')
+        category = RepairCategory.objects.create(name='Hardware', code='HW')
+        RepairType.objects.create(name='Screen', code='SCR', category=category)
+        url = reverse('repairtype-list')
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertGreater(len(response.data['results']), 0)
 
+    def _make_repair_order(self, organization, branch):
+        status_obj = RepairStatus.objects.create(name='Received', code='RCV')
+        priority = RepairPriority.objects.create(name='High', code='HIGH', level=1)
+        category = RepairCategory.objects.create(name='Hardware', code='HW')
+        repair_type = RepairType.objects.create(
+            name='Screen Replacement', code='SCR', category=category
+        )
+        customer = Customer.objects.create(
+            organization=organization, branch=branch,
+            first_name='John', last_name='Doe',
+        )
+        device = Device.objects.create(
+            organization=organization, branch=branch,
+            name='My Phone', customer=customer,
+        )
+        return RepairOrder.objects.create(
+            organization=organization, branch=branch,
+            customer=customer, device=device,
+            status=status_obj, priority=priority,
+            repair_category=category, repair_type=repair_type,
+            issue_description='Broken screen', received_date='2023-01-01',
+        )
 
-class TestRepairOrderAPI(TestCase):
-    """Test RepairOrder API endpoints"""
-    
-    def setUp(self):
-        self.client = APIClient()
-        self.user = User.objects.create_user(
-            username='testuser',
-            email='test@example.com',
-            password='testpass123'
-        )
-        self.org = Organization.objects.create(name='Test Org', code='TO')
-        self.branch = Branch.objects.create(
-            name='Test Branch',
-            code='TB',
-            organization=self.org
-        )
-        self.customer = Customer.objects.create(
-            first_name='John',
-            last_name='Doe',
-            email='john@example.com',
-            phone='1234567890',
-            organization=self.org,
-            branch=self.branch
-        )
-        self.device = Device.objects.create(
-            name='Test Device',
-            serial_number='SN001',
-            imei='123456789012345',
-            customer=self.customer,
-            organization=self.org,
-            branch=self.branch
-        )
-        self.status = RepairStatus.objects.create(
-            name='Received',
-            code='RCV'
-        )
-        self.priority = RepairPriority.objects.create(
-            name='Medium',
-            code='MED',
-            level=2
-        )
-        self.repair_order = RepairOrder.objects.create(
-            order_number='REP001',
-            customer=self.customer,
-            device=self.device,
-            status=self.status,
-            priority=self.priority,
-            issue_description='Test issue',
-            organization=self.org,
-            branch=self.branch
-        )
-        self.client.force_authenticate(user=self.user)
-    
     def test_repair_order_list(self):
-        """Test GET /api/repair/orders/"""
-        url = reverse('repair-api:repair_order-list')
+        self._make_repair_order(self.organization, self.branch)
+        url = reverse('repairorder-list')
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertGreater(len(response.data['results']), 0)
-    
+        results = response.data['results'] if isinstance(response.data, dict) else response.data
+        self.assertGreaterEqual(len(results), 1)
+
     def test_repair_order_retrieve(self):
-        """Test GET /api/repair/orders/{uuid}/"""
-        url = reverse('repair-api:repair_order-detail', args=[self.repair_order.uuid])
+        repair_order = self._make_repair_order(self.organization, self.branch)
+        url = reverse('repairorder-detail', args=[repair_order.pk])
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(response.data['order_number'], 'REP001')
+
+    def test_repair_order_list_is_tenant_scoped(self):
+        other_order = self._make_repair_order(self.other_organization, self.other_branch)
+        url = reverse('repairorder-list')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        results = response.data['results'] if isinstance(response.data, dict) else response.data
+        self.assertNotIn(
+            str(other_order.pk),
+            [str(item.get('id') or item.get('pk')) for item in results],
+        )

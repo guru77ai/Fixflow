@@ -1,91 +1,72 @@
 """
-Tests for accounting API endpoints
+Tests for accounting API endpoints.
 """
-from django.test import TestCase
 from django.urls import reverse
-from rest_framework.test import APIClient
 from rest_framework import status
-from django.contrib.auth import get_user_model
-from apps.core.models import Organization, Branch
+from rest_framework.test import APIClient, APITestCase
 
-User = get_user_model()
+from apps.core.tests.utils import TenantTestCaseMixin
+from apps.accounting.models import Account, AccountType, ChartOfAccounts
 
 
-class TestAccountingListAPI(TestCase):
-    """Test accounting list API endpoint"""
-    
+class AccountingAPITestCase(TenantTestCaseMixin, APITestCase):
+
     def setUp(self):
         self.client = APIClient()
-        self.user = User.objects.create_user(
-            username='testuser',
-            email='test@example.com',
-            password='testpass123'
-        )
-        self.org = Organization.objects.create(name='Test Org', code='TO')
-        self.branch = Branch.objects.create(
-            name='Test Branch',
-            code='TB',
-            organization=self.org
-        )
-        
-        # Set up organization membership and branch access
-        OrganizationMembership.objects.create(
-            user=self.user,
-            organization=self.org,
-            is_active=True
-        )
-        BranchUserAccess.objects.create(
-            user=self.user,
-            branch=self.branch,
-            is_active=True
-        )
-        
         self.client.force_authenticate(user=self.user)
-        # Set organization and branch on the request
-        self.client.credentials(HTTP_X_ORGANIZATION_ID=str(self.org.pk))
-        self.client.credentials(HTTP_X_BRANCH_ID=str(self.branch.pk))
-    
-    def test_list(self):
-        """Test GET /api/accounting/"""
+        self.client.credentials(HTTP_X_ORGANIZATION_ID=str(self.organization.pk))
+
+    def _make_account(self, organization, branch, code='1000'):
+        account_type = AccountType.objects.get_or_create(
+            name='Asset', code='ASSET',
+        )[0]
+        chart = ChartOfAccounts.objects.get_or_create(
+            name='Standard', code='STD',
+            defaults={'organization': organization, 'branch': branch},
+        )[0]
+        return Account.objects.create(
+            code=code,
+            name='Cash',
+            chart_of_accounts=chart,
+            account_type=account_type,
+            organization=organization,
+            branch=branch,
+        )
+
+
+class AccountAPITest(AccountingAPITestCase):
+
+    def test_account_list(self):
+        self._make_account(self.organization, self.branch)
         url = reverse('account-list')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        results = response.data['results'] if isinstance(response.data, dict) else response.data
+        self.assertGreaterEqual(len(results), 1)
+
+    def test_account_list_is_tenant_scoped(self):
+        other = self._make_account(
+            self.other_organization, self.other_branch, code='OTHER'
+        )
+        url = reverse('account-list')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        results = response.data['results'] if isinstance(response.data, dict) else response.data
+        ids = [str(item.get('id') or item.get('pk')) for item in results]
+        self.assertNotIn(str(other.pk), ids)
+
+    def test_account_detail(self):
+        account = self._make_account(self.organization, self.branch)
+        url = reverse('account-detail', args=[account.pk])
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
 
 
-class TestAccountingDetailAPI(TestCase):
-    """Test accounting detail API endpoint"""
-    
-    def setUp(self):
-        self.client = APIClient()
-        self.user = User.objects.create_user(
-            username='testuser',
-            email='test@example.com',
-            password='testpass123'
-        )
-        self.org = Organization.objects.create(name='Test Org', code='TO')
-        self.branch = Branch.objects.create(
-            name='Test Branch',
-            code='TB',
-            organization=self.org
-        )
-        
-        # Set up organization membership and branch access
-        OrganizationMembership.objects.create(
-            user=self.user,
-            organization=self.org,
-            is_active=True
-        )
-        BranchUserAccess.objects.create(
-            user=self.user,
-            branch=self.branch,
-            is_active=True
-        )
-        
-        self.client.force_authenticate(user=self.user)
-        # Set organization and branch on the request
-        self.client.credentials(HTTP_X_ORGANIZATION_ID=str(self.org.pk))
-        self.client.credentials(HTTP_X_BRANCH_ID=str(self.branch.pk))
-    
-    def test_list(self):
-        """Test API endpoint access"""
-        self.assertTrue(True)
+class AccountTypeAPITest(AccountingAPITestCase):
+
+    def test_account_type_list_is_read_only(self):
+        url = reverse('accounttype-list')
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        response = self.client.post(url, {'name': 'Asset', 'code': 'ASSET'})
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)

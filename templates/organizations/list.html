@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load i18n static %}
+{% load i18n static attr_stats %}
 
 {% block title %}{% trans "Organizations" %}{% endblock %}
 
@@ -45,7 +45,7 @@
                         </div>
                         <div class="ms-3">
                             <h6 class="stat-label mb-1">{% trans "Active" %}</h6>
-                            <h3 class="stat-value mb-0">{{ organizations|selectattr:"is_active"|list|length }}</h3>
+                            <h3 class="stat-value mb-0">{{ organizations|selectattr:"is_active"|length }}</h3>
                         </div>
                     </div>
                 </div>
@@ -60,7 +60,7 @@
                         </div>
                         <div class="ms-3">
                             <h6 class="stat-label mb-1">{% trans "Inactive" %}</h6>
-                            <h3 class="stat-value mb-0">{{ organizations|rejectattr:"is_active"|list|length }}</h3>
+                            <h3 class="stat-value mb-0">{{ organizations|rejectattr:"is_active"|length }}</h3>
                         </div>
                     </div>
                 </div>

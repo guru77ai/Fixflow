@@ -39,8 +39,8 @@ class SupplierSelector:
             queryset = queryset.filter(branch=self.request.branch)
         
         # Apply filters
-        if 'is_active' in filters:
-            queryset = queryset.filter(is_active=filters['is_active'])
+        if 'status' in filters:
+            queryset = queryset.filter(status=filters['status'])
         
         if 'category_id' in filters:
             queryset = queryset.filter(category_id=filters['category_id'])
@@ -65,7 +65,6 @@ class SupplierSelector:
             'code': supplier.code,
             'name': supplier.name,
             'category': self.get_supplier_category_data(supplier.category) if supplier.category else None,
-            'contact_person': supplier.contact_person,
             'phone': supplier.phone,
             'mobile': supplier.mobile,
             'email': supplier.email,
@@ -74,9 +73,9 @@ class SupplierSelector:
             'state': supplier.state,
             'postal_code': supplier.postal_code,
             'country': supplier.country,
-            'tax_identification_number': supplier.tax_identification_number,
+            'tax_id': supplier.tax_id,
             'notes': supplier.notes,
-            'is_active': supplier.is_active,
+            'status': supplier.status,
             'created_at': supplier.created_at,
             'updated_at': supplier.updated_at,
         }

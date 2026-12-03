@@ -12,6 +12,7 @@ from apps.notifications import views as notification_views
 from apps.zakat import views as zakat_views
 from apps.settings import views as settings_views
 from apps.reports import views as report_views
+from apps.barcode import views as barcode_views
 from . import views as dashboard_views
 
 urlpatterns = [
@@ -63,6 +64,10 @@ urlpatterns = [
     # Settings
     path('settings/general/', settings_views.general_settings_view, name='general_settings'),
     
+    # Barcode tools
+    path('barcode/', barcode_views.barcode_generator_view, name='barcode_generator'),
+    path('barcode/print/', barcode_views.barcode_print_view, name='barcode_print'),
+
     # Reports
     path('reports/', report_views.report_dashboard_view, name='report_dashboard'),
     path('reports/sales/', report_views.sales_report_view, name='sales_report'),

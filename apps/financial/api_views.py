@@ -57,13 +57,13 @@ class InvoiceViewSet(TenantScopedMixin, viewsets.ModelViewSet):
 
 class InvoiceItemViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     """Tenant-scoped through invoice parent"""
+    queryset = InvoiceItem.objects.all()
 
     parent_field = 'invoice'
 
     def get_queryset(self):
         return self.filter_by_tenant(super().get_queryset())
 
-        queryset = InvoiceItem.objects.all()
     serializer_class = InvoiceItemSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['invoice']
@@ -74,13 +74,13 @@ class InvoiceItemViewSet(TenantScopedMixin, viewsets.ModelViewSet):
 
 class InvoicePaymentViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     """Tenant-scoped through invoice parent"""
+    queryset = InvoicePayment.objects.all()
 
     parent_field = 'invoice'
 
     def get_queryset(self):
         return self.filter_by_tenant(super().get_queryset())
 
-        queryset = InvoicePayment.objects.all()
     serializer_class = InvoicePaymentSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['invoice']
@@ -133,13 +133,13 @@ class ExpenseViewSet(TenantScopedMixin, viewsets.ModelViewSet):
 
 class ExpenseAttachmentViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     """Tenant-scoped through expense parent"""
+    queryset = ExpenseAttachment.objects.all()
 
     parent_field = 'expense'
 
     def get_queryset(self):
         return self.filter_by_tenant(super().get_queryset())
 
-        queryset = ExpenseAttachment.objects.all()
     serializer_class = ExpenseAttachmentSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['expense']
@@ -155,7 +155,7 @@ class FinancialReportViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ['report_type', 'generated_by']
     search_fields = ['name', 'report_type']
-    ordering_fields = ['name', 'start_date', 'end_date', 'generated_at']
+    ordering_fields = ['name', 'start_date', 'end_date']
     pagination_class = StandardResultsSetPagination
     
     def get_queryset(self):

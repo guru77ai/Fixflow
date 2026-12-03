@@ -7,11 +7,11 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.conf.urls.i18n import i18n_patterns
 from django.views.i18n import set_language
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
+from apps.core.throttling import (
+    ThrottledTokenObtainPairView,
+    ThrottledTokenRefreshView,
 )
-from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from apps.core.api_views import HealthView, SchemaView, SwaggerView
 
 
 # Non-localized URLs (API, admin, auth, static/media)
@@ -20,13 +20,16 @@ urlpatterns = [
     # Admin
     path('admin/', admin.site.urls),
     
+    # Health/readiness probe (no auth, no tenant context)
+    path('health/', HealthView.as_view(), name='health'),
+
     # API Documentation
-    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
-    path('api/docs/', SpectacularSwaggerView.as_view(url_name='schema'), name='swagger-ui'),
+    path('api/schema/', SchemaView.as_view(), name='schema'),
+    path('api/docs/', SwaggerView.as_view(url_name='schema'), name='swagger-ui'),
     
-    # JWT Authentication endpoints
-    path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
-    path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    # JWT Authentication endpoints (rate limited)
+    path('api/token/', ThrottledTokenObtainPairView.as_view(), name='token_obtain_pair'),
+    path('api/token/refresh/', ThrottledTokenRefreshView.as_view(), name='token_refresh'),
     
     # Language switch (this endpoint itself is not localized)
     path('i18n/setlang/', set_language, name='set_language'),
@@ -36,6 +39,7 @@ urlpatterns = [
 urlpatterns += [
     path('api/v1/', include([
         # System modules API endpoints
+        path('accounts/', include('apps.accounts.urls')),
         path('organizations/', include('apps.organizations.urls')),
         path('branches/', include('apps.branches.urls')),
         path('audit-logs/', include('apps.audit_logs.urls')),
@@ -67,8 +71,13 @@ urlpatterns += [
 # These will be wrapped in i18n_patterns below
 frontend_urlpatterns = [
     path('', include('apps.dashboard.urls_frontend')),
-    
+
+    # Authentication, profile, and account management (not localized:
+    # mounted outside i18n_patterns so auth routes resolve under one path)
+    path('accounts/', include('apps.accounts.urls_frontend')),
+
     # Business module frontend URLs
+    path('organizations/', include('apps.organizations.urls_frontend')),
     path('crm/', include('apps.crm.urls')),
     path('repair/', include('apps.repair.urls')),
     path('inventory/', include('apps.inventory.urls')),
