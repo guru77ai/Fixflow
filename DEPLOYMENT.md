@@ -62,7 +62,21 @@ Production settings are selected explicitly: `DJANGO_ENV=production` and
 | `DEFAULT_FROM_EMAIL`    | `noreply@fixsoftrepair.com` | From address for password reset. |
 
 Secrets must come from the environment or a secret manager — never from
-committed files. Verify with:
+committed files.
+
+To generate a complete `.env` interactively (secrets auto-generated, input
+validation, production fail-closed prompts, file written with mode 600):
+
+```bash
+./scripts/create_env.sh            # writes ./.env
+./scripts/create_env.sh --file /etc/fixflow/.env --force
+```
+
+The app loads `.env` automatically via python-dotenv (`config/settings/base.py`,
+`override=False`), so variables already present in the real environment (systemd,
+container, shell) always take precedence.
+
+Verify with:
 
 ```bash
 DJANGO_ENV=production \
