@@ -123,10 +123,11 @@ class InvoiceItem(UUIDModel, TimeStampedModel):
     
     def save(self, *args, **kwargs):
         from decimal import Decimal
-        
-        self.total_price = self.quantity * self.unit_price
-        # Use Decimal for precise tax calculation to avoid floating point errors
-        tax_rate_decimal = Decimal(self.tax_rate) / Decimal('100')
+
+        quantity = Decimal(str(self.quantity))
+        unit_price = Decimal(str(self.unit_price))
+        self.total_price = quantity * unit_price
+        tax_rate_decimal = Decimal(str(self.tax_rate)) / Decimal('100')
         self.tax_amount = self.total_price * tax_rate_decimal
         super().save(*args, **kwargs)
 
