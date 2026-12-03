@@ -164,3 +164,25 @@ coverage gates, 5 health-endpoint tests, 2 production-settings tests). `manage.p
 - `inventory:stocktransfer_form` / `stockadjustment_form` routes currently point at the List views (pre-existing placeholder); creating transfers/adjustments happens via the DRF API. Noted for future UI work.
 - `accounts:user_form` currently renders the same users list as `user_list` (pre-existing placeholder).
 - Whole-codebase flake8 cleanliness (whitespace/unused imports in files untouched by this remediation) remains a follow-up; all files changed in phases 0–7 are clean.
+
+## Session log — Post-release maintenance (env bootstrap + translations, verified)
+
+Scope: interactive `.env` generator (user request), translation catalog
+infrastructure (user request). Executed after the Phase 7 release verification.
+
+| ID | Phase | Severity | Finding | Status | Files | Evidence |
+|----|-------|----------|---------|--------|-------|----------|
+| S-48 | post | Medium | No reproducible way to produce a deployment environment file: `.env` was gitignored and documented only by example, `python-dotenv` was pinned but never loaded, and production secret entry was error-prone by hand | fixed — added an interactive generator (`scripts/create_env.sh`, executable) with dev/production modes, auto-generated 64-char `DJANGO_SECRET_KEY` and dedicated `DJANGO_JWT_SIGNING_KEY` (manual entry length-checked ≥50 and rejected if equal to `SECRET_KEY`), hidden input for secrets, validation loops (non-empty hosts, `https://`-only CORS/CSRF origins, `redis://` URL), SQLite-in-production warning, overwrite confirmation (`--force`), `umask 077` + `chmod 600`, and a summary that never echoes secret values. Wired `load_dotenv(BASE_DIR / '.env', override=False)` into `config/settings/base.py` so real environment variables keep precedence and all fail-closed semantics are unchanged | `scripts/create_env.sh` (new), `config/settings/base.py`, `DEPLOYMENT.md` §2 | end-to-end pty-driven runs of both modes; production `check --deploy` under `env -i` (clean environment) using only the generated `.env` → rc=0; full suite green |
+| S-49 | post | Medium | Translation infrastructure was broken: `locale/fr/.../django.po` and `locale/ar/.../django.po` were 0 bytes, `locale/en/.../django.po` held only 30 identity translations, no `.mo` files existed anywhere, and nothing in the toolchain could regenerate catalogs (`xgettext`/`msgfmt` not installable in the deployment environment). Meanwhile the project carries ~3273 `{% trans %}` tags in templates plus ~53 `gettext_lazy` usages in Python | fixed — added `scripts/update_translations.py`, a pure-Python extractor (AST walk over Python `gettext*`/`ngettext*` calls with import-alias tracking, plus Django template `Lexer` extraction of `trans`/`translate` string literals; variable-tag translations are skipped and reported) that merges into existing catalogs without clobbering `msgstr`s and compiles `.mo` via `polib`. Regenerated all three catalogs: 2009 unique msgids per locale, sorted, with `#: file:lineno` occurrences and per-locale `Plural-Forms`. The 30 existing English identity translations are preserved; French/Arabic `msgstr`s are left empty for translators (untranslated strings fall back to the msgid, matching the previous behavior of an empty fr catalog). Regression tests added: compiled catalog per configured language, en translations load through `gettext`, untranslated strings fall back to msgid, and every catalog is non-empty and loadable | `scripts/update_translations.py` (new), `locale/{fr,ar,en}/LC_MESSAGES/django.po`, `locale/{fr,ar,en}/LC_MESSAGES/django.mo` (new), `apps/core/tests/test_translations.py` (new), `requirements-dev.txt` (+`polib==1.2.0`), `DEPLOYMENT.md` §11 | extractor run → "Extracted 2009 unique msgids from 250 Python and 157 template files"; `.mo` files verified Django-loadable at runtime; `manage.py test apps.core.tests.test_translations` → 4 OK; full suite 265 OK (1 skip) |
+
+### Residual risks / release notes (post-release maintenance)
+
+- French and Arabic catalogs carry 2009 untranslated msgids each; the UI will
+  show English source strings until translators fill in the `msgstr`s. Run
+  `python scripts/update_translations.py -l fr ar en` after adding strings, then
+  commit the refreshed `.po`/`.mo`.
+- Django's `makemessages` remains unavailable (no gettext binaries in the
+  environment); `scripts/update_translations.py` is the supported replacement.
+  It covers `gettext*`/`ngettext*` calls and `trans`/`translate` string-literal
+  tags; `{% trans variable %}` (~24 occurrences) cannot be cataloged statically
+  and will surface at translation time via the msgid fallback.
