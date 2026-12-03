@@ -36,11 +36,6 @@ class SupplierCategoryCreateView(LoginRequiredMixin, OrganizationContextMixin, B
     form_class = SupplierCategoryForm
     template_name = 'suppliers/suppliercategory_form.html'
     
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs['organization'] = self.request.organization
-        return kwargs
-    
     def form_valid(self, form):
         form.instance.organization = self.request.organization
         return super().form_valid(form)
@@ -136,11 +131,6 @@ class SupplierCreateView(LoginRequiredMixin, OrganizationContextMixin, BranchCon
     model = Supplier
     form_class = SupplierForm
     template_name = 'suppliers/supplier_form.html'
-    
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs['organization'] = self.request.organization
-        return kwargs
     
     def form_valid(self, form):
         form.instance.organization = self.request.organization

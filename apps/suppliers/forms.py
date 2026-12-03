@@ -23,6 +23,12 @@ class SupplierCategoryForm(forms.ModelForm):
 class SupplierForm(forms.ModelForm):
     """Form for creating and updating suppliers."""
     
+    country = forms.CharField(required=False)
+    credit_limit = forms.DecimalField(required=False)
+    status = forms.CharField(required=False)
+    quality_rating = forms.IntegerField(required=False)
+    delivery_rating = forms.IntegerField(required=False)
+    
     class Meta:
         model = Supplier
         fields = [
@@ -30,11 +36,10 @@ class SupplierForm(forms.ModelForm):
             'category', 'email', 'phone', 'mobile', 'website',
             'address_line_1', 'address_line_2', 'city', 'state', 'postal_code', 'country',
             'tax_id',
-            'payment_terms', 'credit_limit', 'credit_balance',
+            'payment_terms', 'credit_limit',
             'status', 'quality_rating', 'delivery_rating',
             'account_manager', 'is_verified', 'is_preferred',
             'notes',
-            'organization', 'branch'
         ]
         widgets = {
             'address_line_1': forms.Textarea(attrs={'rows': 3}),
@@ -67,7 +72,6 @@ class SupplierDocumentForm(forms.ModelForm):
             'supplier', 'document_type',
             'file', 'title', 'description',
             'expiry_date',
-            'organization', 'branch'
         ]
         widgets = {
             'description': forms.Textarea(attrs={'rows': 3}),

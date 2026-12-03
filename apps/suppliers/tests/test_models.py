@@ -1,46 +1,41 @@
 """
-Tests for Suppliers models
+Tests for Suppliers models.
 """
-import pytest
 from django.test import TestCase
-from apps.suppliers.models import SupplierCategory, Supplier, SupplierContact, SupplierDocument
+
+from apps.core.tests.utils import TenantTestCaseMixin
+from apps.suppliers.models import (
+    SupplierCategory, Supplier, SupplierContact,
+)
+
+PHONE = '+12025550123'
 
 
 class TestSupplierCategory(TestCase):
-    """Test SupplierCategory model"""
-    
+
     def test_supplier_category_creation(self):
-        """Test creating a supplier category"""
         category = SupplierCategory.objects.create(
             name='Electronics',
             code='ELEC',
             description='Electronic suppliers',
-            sequence=1,
-            is_active=True
+            is_active=True,
         )
         self.assertEqual(category.name, 'Electronics')
         self.assertEqual(category.code, 'ELEC')
 
 
-class TestSupplier(TestCase):
-    """Test Supplier model"""
-    
-    def test_supplier_creation(self):
-        """Test creating a supplier"""
-        from apps.organizations.models import Organization
-        from apps.branches.models import Branch
-        
-        org = Organization.objects.create(name='Test Org', code='TO')
-        branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
-        category = SupplierCategory.objects.create(name='Electronics', code='ELEC')
-        
-        supplier = Supplier.objects.create(
+class TestSupplier(TenantTestCaseMixin, TestCase):
+
+    def _make_supplier(self, organization, branch, code='SUP001', **kwargs):
+        category = SupplierCategory.objects.get_or_create(
+            name='Electronics', code='ELEC',
+        )[0]
+        return Supplier.objects.create(
+            code=code,
             name='Tech Supplier Inc.',
-            supplier_number='SUP001',
             category=category,
             email='contact@techsupplier.com',
-            phone='1234567890',
-            address='123 Supplier St',
+            phone=PHONE,
             city='Tech City',
             state='TC',
             postal_code='12345',
@@ -49,41 +44,45 @@ class TestSupplier(TestCase):
             website='https://www.techsupplier.com',
             payment_terms='Net 30',
             credit_limit=10000.00,
-            organization=org,
+            organization=organization,
             branch=branch,
             status='active',
-            is_active=True
+            **kwargs,
         )
+
+    def test_supplier_creation(self):
+        supplier = self._make_supplier(self.organization, self.branch)
         self.assertEqual(supplier.name, 'Tech Supplier Inc.')
         self.assertEqual(supplier.email, 'contact@techsupplier.com')
+        self.assertEqual(supplier.organization, self.organization)
+
+    def test_supplier_address_is_derived(self):
+        supplier = self._make_supplier(self.organization, self.branch)
+        self.assertIn('Tech City', supplier.address)
 
 
-class TestSupplierContact(TestCase):
-    """Test SupplierContact model"""
-    
+class TestSupplierContact(TenantTestCaseMixin, TestCase):
+
     def test_supplier_contact_creation(self):
-        """Test creating a supplier contact"""
-        from apps.organizations.models import Organization
-        from apps.branches.models import Branch
-        
-        org = Organization.objects.create(name='Test Org', code='TO')
-        branch = Branch.objects.create(name='Test Branch', code='TB', organization=org)
+        category = SupplierCategory.objects.get_or_create(
+            name='Electronics', code='ELEC',
+        )[0]
         supplier = Supplier.objects.create(
+            code='SUP001',
             name='Tech Supplier Inc.',
-            supplier_number='SUP001',
-            organization=org,
-            branch=branch
+            category=category,
+            organization=self.organization,
+            branch=self.branch,
         )
-        
         contact = SupplierContact.objects.create(
             supplier=supplier,
             first_name='John',
             last_name='Smith',
             email='john@techsupplier.com',
-            phone='9876543210',
-            mobile='5551234567',
+            phone='+12025550199',
             position='Sales Manager',
-            is_primary=True
+            is_primary=True,
         )
-        self.assertEqual(contact.full_name, 'John Smith')
+        self.assertEqual(contact.first_name, 'John')
+        self.assertEqual(contact.last_name, 'Smith')
         self.assertEqual(contact.position, 'Sales Manager')

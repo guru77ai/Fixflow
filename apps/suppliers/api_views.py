@@ -17,7 +17,7 @@ class SupplierCategoryViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = SupplierCategory.objects.all()
     serializer_class = SupplierCategorySerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['parent', 'is_active']
+    filterset_fields = ['is_active']
     search_fields = ['name', 'code', 'description']
     ordering_fields = ['name', 'code', 'sequence']
     pagination_class = StandardResultsSetPagination
@@ -28,7 +28,7 @@ class SupplierViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = Supplier.objects.all()
     serializer_class = SupplierSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['category', 'status', 'is_active']
+    filterset_fields = ['category', 'status']
     search_fields = ['supplier_number', 'name', 'email', 'phone', 'tax_id', 'website']
     ordering_fields = ['supplier_number', 'name', 'created_at']
     pagination_class = StandardResultsSetPagination
