@@ -97,8 +97,7 @@ class TestAccount(TestCase):
             is_bank=False,
             is_cash=True,
             organization=org,
-            branch=branch,
-            is_active=True
+            branch=branch
         )
         self.assertEqual(account.code, '1000')
         self.assertEqual(account.name, 'Cash')

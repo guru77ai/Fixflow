@@ -64,7 +64,7 @@ class AccountViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     queryset = Account.objects.all()
     serializer_class = AccountSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ['account_type', 'category', 'status', 'is_active', 'is_bank', 'is_cash']
+    filterset_fields = ['account_type', 'category', 'status', 'is_bank', 'is_cash']
     search_fields = ['code', 'name', 'description']
     ordering_fields = ['code', 'name', 'current_balance']
     pagination_class = StandardResultsSetPagination
