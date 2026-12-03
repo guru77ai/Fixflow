@@ -1,18 +1,26 @@
 """
 Views for POS module
 """
+import json
+import logging
+
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.core.exceptions import ObjectDoesNotExist
 from django.shortcuts import render, get_object_or_404
 from django.views.generic import ListView, DetailView, CreateView, UpdateView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.http import JsonResponse
 from django.contrib import messages
+from rest_framework.exceptions import ValidationError
+
 from .models import Sale, CashRegister, POSSession, PaymentMethod
 from .forms import SaleForm, CashRegisterForm
 from .selectors import SaleSelector, CashRegisterSelector
 from .services import SaleService, CashRegisterService
 from apps.core.mixins import OrganizationContextMixin, BranchContextMixin
-import json
+
+logger = logging.getLogger('apps.pos')
 
 
 class SaleListView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin, ListView):
@@ -119,8 +127,20 @@ class SaleAPIView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMix
                 'sale_id': str(sale.id),
                 'sale_number': sale.sale_number
             })
-        except Exception as e:
-            return JsonResponse({'success': False, 'error': str(e)}, status=400)
+        except (ValidationError, DjangoValidationError) as exc:
+            return JsonResponse(
+                {'success': False, 'error': getattr(exc, 'message', 'Invalid sale data.')},
+                status=400,
+            )
+        except (json.JSONDecodeError, ValueError, ObjectDoesNotExist):
+            logger.exception('Invalid POS sale creation request')
+            return JsonResponse({'success': False, 'error': 'Invalid sale data.'}, status=400)
+        except Exception:
+            logger.exception('Unexpected error while creating a sale')
+            return JsonResponse(
+                {'success': False, 'error': 'Unable to create the sale. Please try again.'},
+                status=500,
+            )
 
 
 class POSDashboardView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin, ListView):
