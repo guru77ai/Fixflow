@@ -62,7 +62,21 @@ Production settings are selected explicitly: `DJANGO_ENV=production` and
 | `DEFAULT_FROM_EMAIL`    | `noreply@fixsoftrepair.com` | From address for password reset. |
 
 Secrets must come from the environment or a secret manager — never from
-committed files. Verify with:
+committed files.
+
+To generate a complete `.env` interactively (secrets auto-generated, input
+validation, production fail-closed prompts, file written with mode 600):
+
+```bash
+./scripts/create_env.sh            # writes ./.env
+./scripts/create_env.sh --file /etc/fixflow/.env --force
+```
+
+The app loads `.env` automatically via python-dotenv (`config/settings/base.py`,
+`override=False`), so variables already present in the real environment (systemd,
+container, shell) always take precedence.
+
+Verify with:
 
 ```bash
 DJANGO_ENV=production \
@@ -172,3 +186,27 @@ dev dependencies passed `pip-audit` as of the Phase 6 remediation.
   `requirements.txt` install available for a one-command rollback.
 - Rotating `DJANGO_JWT_SIGNING_KEY` invalidates sessions/tokens; during
   rollback, restore the prior key to re-enable existing tokens.
+
+## 11. Translations
+
+The UI ships with French, Arabic, and English catalogs under `locale/`. The
+project does not rely on Django's `makemessages` (gettext binaries are not part
+of the deployment toolchain); use the committed pure-Python extractor instead:
+
+```bash
+.venv/bin/python scripts/update_translations.py -l fr ar en
+```
+
+This re-scans all Python (`gettext*`/`ngettext*` calls) and templates
+(`{% trans %}` string literals), merges new msgids into the existing `.po`
+files without overwriting existing translations, rewrites the `#: file:lineno`
+occurrence comments, and compiles the `.mo` files. Commit the refreshed
+`.po`/`.mo` together with the code change that introduced the strings.
+
+Notes:
+
+- `LANGUAGE_CODE` is `fr`; configured languages are `fr`, `ar`, `en`.
+- Untranslated strings fall back to the English msgid, so an incomplete
+  catalog never renders placeholder text.
+- `{% trans variable %}` usages cannot be extracted statically; they resolve
+  through the msgid fallback at runtime.

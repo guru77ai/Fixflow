@@ -47,7 +47,9 @@ coverage.xml
 .pytest_cache/
 
 # Translations
-*.mo
+# Compiled catalogs are committed: production installs only requirements.txt
+# (no polib) and has no gettext toolchain, so .mo files must ship in the repo.
+!locale/**/LC_MESSAGES/*.mo
 *.pot
 
 # Environments
