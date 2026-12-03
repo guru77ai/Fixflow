@@ -1,6 +1,7 @@
 """
 User model and related models for authentication.
 """
+import json
 import uuid
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
@@ -330,6 +331,25 @@ class User(AbstractBaseUser, PermissionsMixin, UUIDModel, TimeStampedModel):
             return f"{self.first_name} {self.last_name} ({self.email})"
         return f"{self.username} ({self.email})"
     
+    def save(self, *args, **kwargs):
+        from apps.core import crypto
+
+        if self.mfa_secret:
+            if not crypto.decrypt_secret(self.mfa_secret):
+                self.mfa_secret = crypto.encrypt_secret(self.mfa_secret)
+        if self.mfa_backup_codes:
+            try:
+                codes = json.loads(self.mfa_backup_codes)
+            except (ValueError, TypeError):
+                codes = None
+            if isinstance(codes, list) and codes and all(
+                not str(code).startswith('pbkdf2_sha256$') for code in codes
+            ):
+                self.mfa_backup_codes = json.dumps(
+                    [crypto.hash_backup_code(str(code)) for code in codes]
+                )
+        super().save(*args, **kwargs)
+
     def get_full_name(self):
         """Return the first_name plus the last_name, with a space in between."""
         full_name = f"{self.first_name} {self.last_name}"

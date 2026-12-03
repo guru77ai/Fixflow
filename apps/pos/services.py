@@ -389,6 +389,13 @@ class SaleService:
             SaleService.record_stock_out(sale, performed_by=performed_by)
             sale.status = 'confirmed'
             sale.save(update_fields=['status', 'updated_at'])
+
+        SaleService._record_financial_audit(
+            sale,
+            performed_by,
+            operation='sale',
+            notes='Sale confirmed; stock movements recorded',
+        )
         return sale
 
     @staticmethod
@@ -436,7 +443,48 @@ class SaleService:
                     total_cost=product.cost_price * item.quantity,
                     performed_by=performed_by,
                 )
+                SaleService._record_audit(
+                    'stock_movement',
+                    performed_by,
+                    entity=None,
+                    entity_type='StockMovement',
+                    organization=sale.organization,
+                    branch=sale.branch,
+                    new_values={
+                        'product': str(product.pk),
+                        'quantity': str(item.quantity),
+                        'reference_number': sale.sale_number,
+                    },
+                    notes=f'Stock out for sale {sale.sale_number}',
+                )
         return sale
+
+    @staticmethod
+    def _record_audit(action, user, **kwargs):
+        try:
+            from apps.audit_logs.services import AuditLogService
+            AuditLogService.record(action, user, **kwargs)
+        except Exception:
+            logger.exception('POS audit logging failed (action=%s)', action)
+
+    @staticmethod
+    def _record_financial_audit(sale, user, *, operation, notes):
+        try:
+            from apps.audit_logs.services import AuditLogService
+            AuditLogService.record_financial(
+                operation,
+                user,
+                amount=sale.total_amount,
+                currency=getattr(sale, 'currency', 'DZD'),
+                reference=sale.sale_number,
+                related_entity_type='Sale',
+                related_entity_id=sale.pk,
+                organization=sale.organization,
+                branch=sale.branch,
+                notes=notes,
+            )
+        except Exception:
+            logger.exception('POS financial audit logging failed (%s)', operation)
 
     @staticmethod
     def get_sales_by_date(organization, branch=None, start_date=None, end_date=None):

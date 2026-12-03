@@ -1,6 +1,10 @@
 """
 Services for the backups application.
 """
+import logging
+
+logger = logging.getLogger('apps.security')
+
 import os
 import shutil
 import hashlib
@@ -19,6 +23,34 @@ class BackupService:
     def __init__(self, request):
         self.request = request
         self.user = request.user
+
+    def _record_audit(self, action, notes, backup=None, is_successful=True, error=None):
+        """
+        Best-effort audit entry for backup operations (platform-critical).
+        Never blocks or rolls back the backup operation itself.
+        """
+        try:
+            from apps.audit_logs.services import AuditLogService
+            organization = getattr(self.request, 'organization', None)
+            AuditLogService.record(
+                action,
+                self.user if self.user.is_authenticated else None,
+                entity=backup,
+                entity_type='Backup',
+                organization=organization if backup is None else backup.organization,
+                ip_address=self.request.META.get('REMOTE_ADDR'),
+                request_path=self.request.path[:255],
+                user_agent=(self.request.META.get('HTTP_USER_AGENT') or '')[:65535],
+                new_values={
+                    'file_name': getattr(backup, 'file_name', None),
+                    'backup_type': getattr(backup, 'backup_type', None),
+                },
+                notes=notes,
+                is_successful=is_successful,
+                error_message=error,
+            )
+        except Exception:
+            logger.exception('Backup audit logging failed (action=%s)', action)
     
     def create_backup(self, description='', backup_type='manual'):
         """
@@ -97,8 +129,15 @@ class BackupService:
                 checksum=file_hash
             )
             
+            self._record_audit('backup', 'Backup created', backup=backup)
             return self.get_backup_data(backup)
         except Exception as e:
+            self._record_audit(
+                'backup',
+                'Backup creation failed',
+                is_successful=False,
+                error=str(e),
+            )
             # Create failed backup record
             Backup.objects.create(
                 backup_type=backup_type,
@@ -125,6 +164,13 @@ class BackupService:
                 backup.is_verified = False
                 backup.error_message = 'Backup file not found'
                 backup.save()
+                self._record_audit(
+                    'read',
+                    'Backup verification failed: file not found',
+                    backup=backup,
+                    is_successful=False,
+                    error='Backup file not found',
+                )
                 return False
             
             # Verify checksum
@@ -135,13 +181,21 @@ class BackupService:
                 backup.is_verified = False
                 backup.error_message = 'Checksum mismatch'
                 backup.save()
+                self._record_audit(
+                    'read',
+                    'Backup verification failed: checksum mismatch',
+                    backup=backup,
+                    is_successful=False,
+                    error='Checksum mismatch',
+                )
                 return False
             
             # Mark as verified
             backup.is_verified = True
             backup.verified_at = timezone.now()
             backup.save()
-            
+
+            self._record_audit('read', 'Backup verified', backup=backup)
             return True
         except Backup.DoesNotExist:
             return False
@@ -219,9 +273,17 @@ class BackupService:
                 completed_at=timezone.now(),
                 notes=f'Previous database backed up to: {current_backup_path}'
             )
-            
+
+            self._record_audit('restore', f'Backup restored: {backup.file_name}', backup=backup)
             return True
         except Exception as e:
+            self._record_audit(
+                'restore',
+                'Backup restore failed',
+                backup=backup,
+                is_successful=False,
+                error=str(e),
+            )
             RestoreLog.objects.create(
                 backup=backup,
                 user=self.user if self.user.is_authenticated else None,
@@ -244,9 +306,10 @@ class BackupService:
             if os.path.exists(backup.file_path):
                 os.remove(backup.file_path)
             
-            # Delete record
+            file_name = backup.file_name
             backup.delete()
-            
+
+            self._record_audit('delete', f'Backup deleted: {file_name}')
             return True
         except Backup.DoesNotExist:
             return False

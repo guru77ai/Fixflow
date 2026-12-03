@@ -1,6 +1,10 @@
 """
 Services for the audit_logs application.
 """
+import logging
+
+logger = logging.getLogger('apps.security')
+
 from .models import AuditLog, FinancialAuditLog
 
 
@@ -35,6 +39,41 @@ class AuditLogService:
         )
         return log
     
+    @staticmethod
+    def record(action, user, entity=None, **kwargs):
+        """
+        Best-effort audit entry that must never break the business action.
+
+        Audit failures are logged internally (apps.security logger) instead of
+        propagating, so a broken audit sink cannot roll back a sale or block a
+        download. Callers pass request-derived context via kwargs
+        (organization, branch, ip_address, request_path, user_agent).
+        """
+        try:
+            return AuditLogService.create_audit_log(action, user, entity, **kwargs)
+        except Exception:
+            logger.exception(
+                'Failed to write audit log (action=%s, user=%s, entity=%s)',
+                action,
+                getattr(user, 'pk', None),
+                getattr(entity, 'pk', None),
+            )
+            return None
+
+    @staticmethod
+    def record_financial(operation, user, amount, currency='DZD', **kwargs):
+        try:
+            return AuditLogService.create_financial_audit_log(
+                operation, user, amount, currency, **kwargs
+            )
+        except Exception:
+            logger.exception(
+                'Failed to write financial audit log (operation=%s, user=%s)',
+                operation,
+                getattr(user, 'pk', None),
+            )
+            return None
+
     @staticmethod
     def create_financial_audit_log(operation, user, amount, currency='DZD', **kwargs):
         """
