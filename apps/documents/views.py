@@ -8,14 +8,12 @@ from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _
 from rest_framework import status
 from rest_framework.parsers import FormParser, MultiPartParser
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from apps.audit_logs.services import AuditLogService
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from . import access
-from .models import Document, DocumentVersion
+from .models import DocumentVersion
 from .selectors import DocumentSelector
 from .services import DocumentService
 from apps.core.api_base import TenantAPIView
@@ -60,7 +58,7 @@ class DocumentListAPIView(TenantAPIView):
     """
     API endpoint for listing documents.
     """
-    
+
     def get(self, request):
         selector = DocumentSelector(request)
         documents = selector.get_documents()
@@ -71,7 +69,7 @@ class DocumentDetailAPIView(TenantAPIView):
     """
     API endpoint for document details.
     """
-    
+
     def get(self, request, pk):
         selector = DocumentSelector(request)
         document = selector.get_document(pk)

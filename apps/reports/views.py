@@ -1,14 +1,10 @@
 """
 Views for the reports application.
 """
-from django.shortcuts import render, redirect
+from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.utils.translation import gettext_lazy as _
-from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
-from rest_framework import status
-from .services import ReportService
 from .selectors import ReportSelector
 from apps.core.api_base import TenantAPIView
 
@@ -22,12 +18,12 @@ def report_dashboard_view(request):
     """
     selector = ReportSelector(request)
     report_data = selector.get_report_dashboard()
-    
+
     context = {
         'page_title': _('Reports Dashboard'),
         'report_data': report_data,
     }
-    
+
     return render(request, 'reports/dashboard.html', context)
 
 
@@ -38,12 +34,12 @@ def sales_report_view(request):
     """
     selector = ReportSelector(request)
     sales_data = selector.get_sales_report()
-    
+
     context = {
         'page_title': _('Sales Report'),
         'sales_data': sales_data,
     }
-    
+
     return render(request, 'reports/sales.html', context)
 
 
@@ -54,12 +50,12 @@ def repair_report_view(request):
     """
     selector = ReportSelector(request)
     repair_data = selector.get_repair_report()
-    
+
     context = {
         'page_title': _('Repair Report'),
         'repair_data': repair_data,
     }
-    
+
     return render(request, 'reports/repairs.html', context)
 
 
@@ -70,12 +66,12 @@ def inventory_report_view(request):
     """
     selector = ReportSelector(request)
     inventory_data = selector.get_inventory_report()
-    
+
     context = {
         'page_title': _('Inventory Report'),
         'inventory_data': inventory_data,
     }
-    
+
     return render(request, 'reports/inventory.html', context)
 
 
@@ -86,12 +82,12 @@ def financial_report_view(request):
     """
     selector = ReportSelector(request)
     financial_data = selector.get_financial_report()
-    
+
     context = {
         'page_title': _('Financial Report'),
         'financial_data': financial_data,
     }
-    
+
     return render(request, 'reports/financial.html', context)
 
 
@@ -101,7 +97,7 @@ class ReportDashboardAPIView(TenantAPIView):
     """
     API endpoint for reports dashboard.
     """
-    
+
     def get(self, request):
         selector = ReportSelector(request)
         report_data = selector.get_report_dashboard()
@@ -112,7 +108,7 @@ class SalesReportAPIView(TenantAPIView):
     """
     API endpoint for sales report.
     """
-    
+
     def get(self, request):
         selector = ReportSelector(request)
         sales_data = selector.get_sales_report()
@@ -123,7 +119,7 @@ class RepairReportAPIView(TenantAPIView):
     """
     API endpoint for repair report.
     """
-    
+
     def get(self, request):
         selector = ReportSelector(request)
         repair_data = selector.get_repair_report()
@@ -134,7 +130,7 @@ class InventoryReportAPIView(TenantAPIView):
     """
     API endpoint for inventory report.
     """
-    
+
     def get(self, request):
         selector = ReportSelector(request)
         inventory_data = selector.get_inventory_report()
@@ -145,7 +141,7 @@ class FinancialReportAPIView(TenantAPIView):
     """
     API endpoint for financial report.
     """
-    
+
     def get(self, request):
         selector = ReportSelector(request)
         financial_data = selector.get_financial_report()

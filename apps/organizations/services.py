@@ -11,18 +11,18 @@ class OrganizationService:
     """
     Service for organization-related operations.
     """
-    
+
     def __init__(self, request):
         self.request = request
         self.user = request.user
-    
+
     def create_organization(self, data):
         """
         Create a new organization and make the creator its owner atomically.
         """
         with transaction.atomic():
             return self._create_organization(data)
-    
+
     def _create_organization(self, data):
         organization = Organization.objects.create(
             name=data.get('name'),
@@ -52,7 +52,7 @@ class OrganizationService:
             notes=data.get('notes', ''),
             is_active=True,
         )
-        
+
         # Create membership for current user
         OrganizationMembership.objects.create(
             organization=organization,
@@ -63,21 +63,21 @@ class OrganizationService:
             can_manage_settings=True,
             can_access_all_branches=True
         )
-        
+
         return self.get_organization_data(organization)
-    
+
     def update_organization(self, pk, data, partial=False):
         """
         Update an organization.
         """
         try:
             organization = Organization.objects.get(pk=pk)
-            
+
             # Only owners and admins may modify organization settings,
             # identifiers, numbering prefixes, and status.
             if not self.has_organization_admin_access(organization):
                 return None
-            
+
             # Update fields
             if 'name' in data:
                 organization.name = data['name']
@@ -131,32 +131,32 @@ class OrganizationService:
                 organization.notes = data['notes']
             if 'is_active' in data:
                 organization.is_active = data['is_active']
-            
+
             organization.save()
-            
+
             return self.get_organization_data(organization)
         except Organization.DoesNotExist:
             return None
-    
+
     def delete_organization(self, pk):
         """
         Delete an organization.
         """
         try:
             organization = Organization.objects.get(pk=pk)
-            
+
             # Check permissions (must be an active owner)
             if not tenant.is_organization_owner(self.user, organization):
                 return False
-            
+
             # Soft delete
             organization.is_active = False
             organization.save()
-            
+
             return True
         except Organization.DoesNotExist:
             return False
-    
+
     def has_organization_access(self, organization):
         """
         Check if user has access to an organization.
@@ -165,16 +165,16 @@ class OrganizationService:
         """
         if not self.user.is_authenticated:
             return False
-        
+
         if self.user.is_superuser:
             return True
-        
+
         return OrganizationMembership.objects.filter(
             organization=organization,
             user=self.user,
             is_active=True,
         ).exists()
-    
+
     def has_organization_admin_access(self, organization):
         """
         Check if user may modify organization settings.
@@ -185,10 +185,10 @@ class OrganizationService:
         """
         if not self.user.is_authenticated:
             return False
-        
+
         if self.user.is_superuser:
             return True
-        
+
         return OrganizationMembership.objects.filter(
             organization=organization,
             user=self.user,
@@ -196,7 +196,7 @@ class OrganizationService:
         ).filter(
             models.Q(is_owner=True) | models.Q(is_admin=True)
         ).exists()
-    
+
     def get_organization_data(self, organization):
         """
         Get organization data for API responses.
@@ -230,7 +230,9 @@ class OrganizationService:
             'accounting_method': organization.accounting_method,
             'fiscal_year_start': organization.fiscal_year_start,
             'license_id': organization.license_id,
-            'license_expiry': organization.license_expiry.isoformat() if organization.license_expiry else None,
+            'license_expiry': (
+                organization.license_expiry.isoformat() if organization.license_expiry else None
+            ),
             'notes': organization.notes,
             'is_active': organization.is_active,
             'created_at': organization.created_at.isoformat(),

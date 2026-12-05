@@ -230,7 +230,6 @@ class BranchServicePolicyTest(TestCase):
         self.membership = create_membership(self.admin, self.organization, is_admin=True)
 
     def test_service_denies_ordinary_member(self):
-        from apps.core.tests.utils import create_organization
         member = create_user(email='svc-m@example.com', username='svc-m')
         create_membership(member, self.organization, is_admin=False)
         request = self.factory.post('/')

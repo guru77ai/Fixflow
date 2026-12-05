@@ -13,7 +13,6 @@ from django.test import TestCase
 from django.urls import reverse
 
 from apps.core.tests.utils import TenantTestCaseMixin
-from apps.crm.models import Customer, Device
 from apps.inventory.models import Product, ProductCategory
 from apps.repair.models import RepairStatus
 
@@ -169,7 +168,6 @@ class DeadReportTemplatesRemovedTest(TestCase):
 
     def test_dead_report_templates_are_not_renderable(self):
         import os
-        import django.apps
         from django.conf import settings
         template_dir = os.path.join(settings.BASE_DIR, 'templates', 'reports')
         for name in (

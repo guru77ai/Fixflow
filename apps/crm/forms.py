@@ -2,7 +2,6 @@
 Forms for CRM module
 """
 from django import forms
-from django.utils.translation import gettext_lazy as _
 from apps.core.forms import UploadPolicyMixin
 from .models import (
     Customer, Device, CustomerType, CustomerSource,
@@ -13,7 +12,7 @@ from .models import (
 
 class CustomerForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating customers."""
-    
+
     class Meta:
         model = Customer
         fields = [
@@ -35,34 +34,34 @@ class CustomerForm(UploadPolicyMixin, forms.ModelForm):
             'address_line_1': forms.TextInput(attrs={'class': 'form-control'}),
             'address_line_2': forms.TextInput(attrs={'class': 'form-control'}),
         }
-    
+
     def __init__(self, *args, **kwargs):
         organization = kwargs.pop('organization', None)
-        branch = kwargs.pop('branch', None)
+        kwargs.pop('branch', None)
         super().__init__(*args, **kwargs)
-        
+
         if organization:
             self.fields['customer_group'].queryset = CustomerGroup.objects.filter(
                 organization=organization
             )
-        
+
         if organization:
             self.fields['referred_by'].queryset = Customer.objects.filter(
                 organization=organization
             )
-    
+
     def clean_code(self):
         code = self.cleaned_data.get('code')
         if code:
             code = code.upper().strip()
         return code
-    
+
     def clean_phone(self):
         phone = self.cleaned_data.get('phone')
         if phone:
             return str(phone).strip()
         return phone
-    
+
     def clean_email(self):
         email = self.cleaned_data.get('email')
         if email:
@@ -72,7 +71,7 @@ class CustomerForm(UploadPolicyMixin, forms.ModelForm):
 
 class DeviceForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating devices."""
-    
+
     class Meta:
         model = Device
         fields = [
@@ -88,12 +87,12 @@ class DeviceForm(UploadPolicyMixin, forms.ModelForm):
             'warranty_expiry': forms.DateInput(attrs={'type': 'date'}),
             'notes': forms.Textarea(attrs={'rows': 3}),
         }
-    
+
     def __init__(self, *args, **kwargs):
         organization = kwargs.pop('organization', None)
-        branch = kwargs.pop('branch', None)
+        kwargs.pop('branch', None)
         super().__init__(*args, **kwargs)
-        
+
         if organization:
             self.fields['customer'].queryset = Customer.objects.filter(
                 organization=organization
@@ -102,7 +101,7 @@ class DeviceForm(UploadPolicyMixin, forms.ModelForm):
 
 class CustomerTypeForm(forms.ModelForm):
     """Form for creating and updating customer types."""
-    
+
     class Meta:
         model = CustomerType
         fields = ['name', 'code', 'description', 'is_active', 'color']
@@ -110,7 +109,7 @@ class CustomerTypeForm(forms.ModelForm):
 
 class CustomerSourceForm(forms.ModelForm):
     """Form for creating and updating customer sources."""
-    
+
     class Meta:
         model = CustomerSource
         fields = ['name', 'code', 'description', 'is_active']
@@ -118,19 +117,19 @@ class CustomerSourceForm(forms.ModelForm):
 
 class CustomerGroupForm(forms.ModelForm):
     """Form for creating and updating customer groups."""
-    
+
     class Meta:
         model = CustomerGroup
         fields = [
             'name', 'code', 'description',
             'discount_percentage', 'credit_limit', 'is_active'
         ]
-    
+
     def __init__(self, *args, **kwargs):
         organization = kwargs.pop('organization', None)
         branch = kwargs.pop('branch', None)
         super().__init__(*args, **kwargs)
-        
+
         if organization:
             self.fields['organization'].initial = organization
             self.fields['organization'].disabled = True
@@ -141,7 +140,7 @@ class CustomerGroupForm(forms.ModelForm):
 
 class DeviceBrandForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating device brands."""
-    
+
     class Meta:
         model = DeviceBrand
         fields = ['name', 'code', 'logo', 'website', 'description', 'is_active']
@@ -149,7 +148,7 @@ class DeviceBrandForm(UploadPolicyMixin, forms.ModelForm):
 
 class DeviceModelForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating device models."""
-    
+
     class Meta:
         model = DeviceModel
         fields = ['brand', 'name', 'code', 'image', 'specifications', 'is_active']
@@ -160,7 +159,7 @@ class DeviceModelForm(UploadPolicyMixin, forms.ModelForm):
 
 class DeviceCategoryForm(forms.ModelForm):
     """Form for creating and updating device categories."""
-    
+
     class Meta:
         model = DeviceCategory
         fields = ['name', 'code', 'icon', 'description', 'is_active']
@@ -168,7 +167,7 @@ class DeviceCategoryForm(forms.ModelForm):
 
 class CustomerCommunicationForm(forms.ModelForm):
     """Form for creating and updating customer communications."""
-    
+
     class Meta:
         model = CustomerCommunication
         fields = [
@@ -182,12 +181,12 @@ class CustomerCommunicationForm(forms.ModelForm):
             'message': forms.Textarea(attrs={'rows': 5}),
             'response': forms.Textarea(attrs={'rows': 5}),
         }
-    
+
     def __init__(self, *args, **kwargs):
         organization = kwargs.pop('organization', None)
-        branch = kwargs.pop('branch', None)
+        kwargs.pop('branch', None)
         super().__init__(*args, **kwargs)
-        
+
         if organization:
             self.fields['customer'].queryset = Customer.objects.filter(
                 organization=organization
@@ -199,7 +198,7 @@ class CustomerCommunicationForm(forms.ModelForm):
 
 class CustomerDocumentForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating customer documents."""
-    
+
     class Meta:
         model = CustomerDocument
         fields = [
@@ -210,12 +209,12 @@ class CustomerDocumentForm(UploadPolicyMixin, forms.ModelForm):
             'expiry_date': forms.DateInput(attrs={'type': 'date'}),
             'description': forms.Textarea(attrs={'rows': 3}),
         }
-    
+
     def __init__(self, *args, **kwargs):
         organization = kwargs.pop('organization', None)
-        branch = kwargs.pop('branch', None)
+        kwargs.pop('branch', None)
         super().__init__(*args, **kwargs)
-        
+
         if organization:
             self.fields['customer'].queryset = Customer.objects.filter(
                 organization=organization
@@ -225,7 +224,7 @@ class CustomerDocumentForm(UploadPolicyMixin, forms.ModelForm):
 # Quick forms for inline creation
 class QuickCustomerForm(forms.ModelForm):
     """Simplified form for quick customer creation."""
-    
+
     class Meta:
         model = Customer
         fields = ['code', 'first_name', 'last_name', 'phone', 'mobile', 'email', 'address_line_1']
@@ -236,7 +235,7 @@ class QuickCustomerForm(forms.ModelForm):
 
 class QuickDeviceForm(forms.ModelForm):
     """Simplified form for quick device creation."""
-    
+
     class Meta:
         model = Device
         fields = ['name', 'imei_1', 'imei_2', 'serial_number', 'model', 'brand']

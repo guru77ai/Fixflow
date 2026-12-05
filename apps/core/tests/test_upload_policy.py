@@ -122,12 +122,14 @@ class ValidateUploadTestCase(SimpleTestCase):
             validate_upload(file, allowed_extensions={'.pdf'})
 
     def test_malformed_image_rejected(self):
-        file = SimpleUploadedFile('broken.png', b'\x89PNG\r\n\x1a\n' + b'garbage', content_type='image/png')
+        file = SimpleUploadedFile('broken.png', b'\x89PNG\r\n\x1a\n' +
+                                  b'garbage', content_type='image/png')
         with self.assertRaises(Exception):
             validate_upload(file, allowed_extensions={'.png'})
 
     def test_oversized_image_dimensions_rejected(self):
-        with_image = SimpleUploadedFile('huge.png', _png_bytes(size=(12000, 12000)), content_type='image/png')
+        with_image = SimpleUploadedFile('huge.png', _png_bytes(
+            size=(12000, 12000)), content_type='image/png')
         with self.assertRaises(Exception):
             validate_upload(with_image, allowed_extensions={'.png'}, max_megapixels=24)
 
@@ -161,7 +163,8 @@ class ArchiveAndFormatValidationTestCase(SimpleTestCase):
             ('[Content_Types].xml', b'<?xml version="1.0"?><Types/>'),
             ('word/document.xml', b'<doc/>'),
         ])
-        file = SimpleUploadedFile('real.docx', content, content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+        content_type = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+        file = SimpleUploadedFile('real.docx', content, content_type=content_type)
         self.assertEqual(validate_upload(file, allowed_extensions={'.docx'}), 'real.docx')
 
     def test_generic_zip_rejected_as_docx(self):
@@ -171,7 +174,8 @@ class ArchiveAndFormatValidationTestCase(SimpleTestCase):
             validate_upload(file, allowed_extensions={'.docx'})
 
     def test_corrupt_docx_rejected(self):
-        file = SimpleUploadedFile('corrupt.docx', b'PK\x03\x04broken', content_type='application/octet-stream')
+        file = SimpleUploadedFile('corrupt.docx', b'PK\x03\x04broken',
+                                  content_type='application/octet-stream')
         with self.assertRaises(Exception):
             validate_upload(file, allowed_extensions={'.docx'})
 
@@ -184,14 +188,17 @@ class ArchiveAndFormatValidationTestCase(SimpleTestCase):
         self.assertEqual(validate_upload(file, allowed_extensions={'.gz'}), 'data.gz')
 
     def test_corrupt_gz_rejected(self):
-        file = SimpleUploadedFile('bad.gz', b'\x1f\x8bnot-really-gzip-data', content_type='application/gzip')
+        file = SimpleUploadedFile('bad.gz', b'\x1f\x8bnot-really-gzip-data',
+                                  content_type='application/gzip')
         with self.assertRaises(Exception):
             validate_upload(file, allowed_extensions={'.gz'})
 
     def test_legacy_doc_requires_ole2_signature(self):
-        file = SimpleUploadedFile('legacy.doc', b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1' + b'\x00' * 512, content_type='application/msword')
+        file = SimpleUploadedFile('legacy.doc', b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1' +
+                                  b'\x00' * 512, content_type='application/msword')
         validate_upload(file, allowed_extensions={'.doc'})
-        fake = SimpleUploadedFile('fake.doc', b'MZfake executable', content_type='application/msword')
+        fake = SimpleUploadedFile('fake.doc', b'MZfake executable',
+                                  content_type='application/msword')
         with self.assertRaises(Exception):
             validate_upload(fake, allowed_extensions={'.doc'})
 
@@ -211,7 +218,8 @@ class ArchiveAndFormatValidationTestCase(SimpleTestCase):
             validate_upload(file, allowed_extensions={'.txt'})
 
     def test_ods_requires_structure(self):
-        file = SimpleUploadedFile('fake.ods', _zip_bytes([('junk.txt', b'x')]), content_type='application/vnd.oasis.opendocument.spreadsheet')
+        file = SimpleUploadedFile('fake.ods', _zip_bytes(
+            [('junk.txt', b'x')]), content_type='application/vnd.oasis.opendocument.spreadsheet')
         with self.assertRaises(Exception):
             validate_upload(file, allowed_extensions={'.ods'})
         real = SimpleUploadedFile('real.ods', _zip_bytes([

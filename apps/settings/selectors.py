@@ -8,7 +8,7 @@ sensitive. This keeps private values out of list, detail, and HTML responses.
 """
 from apps.core import tenant
 
-from .models import SystemSetting, OrganizationSetting, BranchSetting, UserSetting
+from .models import SystemSetting, OrganizationSetting
 from .services import is_sensitive_key
 
 
@@ -75,7 +75,8 @@ class SettingsSelector:
             )
 
         return [
-            self.get_system_setting_data(setting) for setting in queryset.order_by('category__order', 'key')
+            self.get_system_setting_data(setting)
+            for setting in queryset.order_by('category__order', 'key')
         ]
 
     def get_system_setting_data(self, setting):
@@ -150,7 +151,8 @@ class SettingsSelector:
             )
 
         return [
-            self.get_organization_setting_data(setting) for setting in queryset.order_by('category__order', 'key')
+            self.get_organization_setting_data(setting)
+            for setting in queryset.order_by('category__order', 'key')
         ]
 
     def get_organization_setting_data(self, setting):

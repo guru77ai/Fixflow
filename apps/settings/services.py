@@ -22,7 +22,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from apps.audit_logs.services import AuditLogService
 from apps.core import tenant
 
-from .models import SystemSetting, OrganizationSetting, BranchSetting, UserSetting
+from .models import SystemSetting, OrganizationSetting
 
 # Keys matching this pattern are treated as sensitive: their values must never
 # be serialized to non-operators or exposed through public read paths.

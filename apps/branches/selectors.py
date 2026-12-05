@@ -4,34 +4,33 @@ Selectors for the branches application.
 from django.db.models import Q
 from apps.core import tenant
 from .models import Branch, BranchUserAccess
-from apps.organizations.models import Organization
 
 
 class BranchSelector:
     """
     Selector for branch-related queries.
     """
-    
+
     def __init__(self, request):
         self.request = request
         self.user = request.user
         self.organization = getattr(request, 'organization', None)
-    
+
     def get_branch(self, pk):
         """
         Get a branch by ID.
         """
         try:
             branch = Branch.objects.get(pk=pk)
-            
+
             # Check access
             if not self.has_branch_access(branch):
                 return None
-            
+
             return self.get_branch_data(branch)
         except Branch.DoesNotExist:
             return None
-    
+
     def get_user_branches(self):
         """
         Get branches that the current user has access to in the current organization.
@@ -39,15 +38,15 @@ class BranchSelector:
         """
         if not self.user.is_authenticated:
             return []
-        
+
         # Get current organization from request
         organization = None
         if hasattr(self.request, 'organization') and self.request.organization:
             organization = self.request.organization
-        
+
         if not organization:
             return []
-        
+
         if self.user.is_superuser:
             queryset = Branch.objects.filter(organization=organization, is_active=True)
         else:
@@ -59,7 +58,7 @@ class BranchSelector:
                 self.get_branch_data(branch)
                 for branch in tenant.get_accessible_branches(self.user, organization)
             ]
-        
+
         return [
             {
                 'id': str(branch.id),
@@ -70,13 +69,13 @@ class BranchSelector:
             }
             for branch in queryset.order_by('code', 'name')
         ]
-    
+
     def get_branches(self, **filters):
         """
         Get a list of branches.
         """
         queryset = Branch.objects.all()
-        
+
         # Apply organization filter based on user access
         if self.user.is_authenticated:
             if self.user.is_superuser:
@@ -97,17 +96,17 @@ class BranchSelector:
         else:
             # Anonymous users can't see any branches
             queryset = queryset.none()
-        
+
         # Apply additional filters
         if 'organization_id' in filters:
             queryset = queryset.filter(organization_id=filters['organization_id'])
-        
+
         if 'is_active' in filters:
             queryset = queryset.filter(is_active=filters['is_active'])
-        
+
         if 'is_main_branch' in filters:
             queryset = queryset.filter(is_main_branch=filters['is_main_branch'])
-        
+
         if 'search' in filters and filters['search']:
             search = filters['search']
             queryset = queryset.filter(
@@ -115,11 +114,12 @@ class BranchSelector:
                 Q(code__icontains=search) |
                 Q(organization__name__icontains=search)
             )
-        
+
         return [
-            self.get_branch_data(branch) for branch in queryset.order_by('organization__name', 'code')
+            self.get_branch_data(branch)
+            for branch in queryset.order_by('organization__name', 'code')
         ]
-    
+
     def has_branch_access(self, branch):
         """
         Check if user has access to a branch.
@@ -134,7 +134,7 @@ class BranchSelector:
         # active organization, and either an active branch grant or the
         # organization-wide visibility capability.
         return tenant.has_branch_access(self.user, branch.organization, branch)
-    
+
     def get_branch_data(self, branch):
         """
         Get branch data for responses.
@@ -169,7 +169,7 @@ class BranchSelector:
             'created_at': branch.created_at,
             'updated_at': branch.updated_at,
         }
-    
+
     def get_branch_access(self, branch):
         """
         Get user access information for a branch.

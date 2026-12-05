@@ -3,39 +3,39 @@ Selectors for the backups application.
 """
 from django.db.models import Q
 from apps.core import tenant
-from .models import Backup, BackupSchedule, RestoreLog
+from .models import Backup, BackupSchedule
 
 
 class BackupSelector:
     """
     Selector for backup queries.
     """
-    
+
     def __init__(self, request):
         self.request = request
         self.user = request.user
-    
+
     def get_backup(self, pk):
         """
         Get a backup by ID.
         """
         try:
             backup = Backup.objects.get(pk=pk)
-            
+
             # Check access
             if not self.has_backup_access(backup):
                 return None
-            
+
             return self.get_backup_data(backup)
         except Backup.DoesNotExist:
             return None
-    
+
     def get_backups(self, **filters):
         """
         Get a list of backups.
         """
         queryset = Backup.objects.all()
-        
+
         # Apply organization filter based on user access
         if self.user.is_authenticated:
             if self.user.is_superuser:
@@ -48,54 +48,54 @@ class BackupSelector:
         else:
             # Anonymous users can't see any backups
             queryset = queryset.none()
-        
+
         # Apply additional filters
         if 'backup_type' in filters:
             queryset = queryset.filter(backup_type=filters['backup_type'])
-        
+
         if 'is_successful' in filters:
             queryset = queryset.filter(is_successful=filters['is_successful'])
-        
+
         if 'is_verified' in filters:
             queryset = queryset.filter(is_verified=filters['is_verified'])
-        
+
         if 'organization_id' in filters:
             queryset = queryset.filter(organization_id=filters['organization_id'])
-        
+
         if 'start_date' in filters:
             queryset = queryset.filter(created_at__gte=filters['start_date'])
-        
+
         if 'end_date' in filters:
             queryset = queryset.filter(created_at__lte=filters['end_date'])
-        
+
         if 'search' in filters and filters['search']:
             search = filters['search']
             queryset = queryset.filter(
                 Q(file_name__icontains=search) |
                 Q(description__icontains=search)
             )
-        
+
         return [
             self.get_backup_data(backup) for backup in queryset.order_by('-created_at')[:50]
         ]
-    
+
     def has_backup_access(self, backup):
         """
         Check if user has access to a backup.
         """
         if not self.user.is_authenticated:
             return False
-        
+
         if self.user.is_superuser:
             return True
-        
+
         # Check if backup is for user's organization
         if backup.organization:
             return tenant.has_organization_access(self.user, backup.organization)
-        
+
         # If no organization, check if user created it
         return backup.user == self.user
-    
+
     def get_backup_data(self, backup):
         """
         Get backup data for responses.
@@ -121,13 +121,13 @@ class BackupSelector:
             'is_verified': backup.is_verified,
             'created_at': backup.created_at,
         }
-    
+
     def get_backup_schedules(self, **filters):
         """
         Get a list of backup schedules.
         """
         queryset = BackupSchedule.objects.all()
-        
+
         # Apply organization filter based on user access
         if self.user.is_authenticated:
             if self.user.is_superuser:
@@ -140,18 +140,18 @@ class BackupSelector:
         else:
             # Anonymous users can't see any schedules
             queryset = queryset.none()
-        
+
         # Apply additional filters
         if 'is_active' in filters:
             queryset = queryset.filter(is_active=filters['is_active'])
-        
+
         if 'organization_id' in filters:
             queryset = queryset.filter(organization_id=filters['organization_id'])
-        
+
         return [
             self.get_backup_schedule_data(schedule) for schedule in queryset.order_by('name')
         ]
-    
+
     def get_backup_schedule_data(self, schedule):
         """
         Get backup schedule data for responses.

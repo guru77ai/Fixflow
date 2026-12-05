@@ -3,8 +3,7 @@ Forms for the accounts application.
 """
 from django import forms
 from apps.core.forms import UploadPolicyMixin
-from django.contrib.auth.forms import AuthenticationForm, UserCreationForm, UserChangeForm
-from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.utils.translation import gettext_lazy as _
 from .models import User
 
@@ -35,11 +34,11 @@ class UserLoginForm(AuthenticationForm):
             'class': 'form-check-input',
         })
     )
-    
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields.pop('remember_me', None)
-    
+
     def clean_username(self):
         username = self.cleaned_data.get('username')
         if username and '@' in username:
@@ -108,7 +107,7 @@ class UserRegistrationForm(UserCreationForm):
             'placeholder': _('Confirm Password'),
         })
     )
-    
+
     class Meta:
         model = User
         fields = ('email', 'username', 'first_name', 'last_name', 'phone', 'password1', 'password2')
@@ -190,11 +189,11 @@ class UserProfileForm(UploadPolicyMixin, forms.ModelForm):
             'placeholder': _('Timezone'),
         })
     )
-    
+
     class Meta:
         model = User
         fields = (
-            'avatar', 'first_name', 'last_name', 'phone', 
+            'avatar', 'first_name', 'last_name', 'phone',
             'date_of_birth', 'gender', 'language', 'timezone'
         )
 
@@ -214,7 +213,7 @@ class UserSettingsForm(forms.ModelForm):
             'class': 'form-select',
         })
     )
-    
+
     class Meta:
         model = User
         fields = ('theme',)
@@ -245,17 +244,17 @@ class PasswordChangeForm(forms.Form):
             'placeholder': _('Confirm New Password'),
         })
     )
-    
+
     def __init__(self, user, *args, **kwargs):
         self.user = user
         super().__init__(*args, **kwargs)
-    
+
     def clean_current_password(self):
         current_password = self.cleaned_data.get('current_password')
         if not self.user.check_password(current_password):
             raise forms.ValidationError(_('Your current password is incorrect.'))
         return current_password
-    
+
     def clean_new_password2(self):
         new_password1 = self.cleaned_data.get('new_password1')
         new_password2 = self.cleaned_data.get('new_password2')

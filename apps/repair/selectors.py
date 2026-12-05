@@ -1,7 +1,7 @@
 """
 Selectors for Repair module
 """
-from django.db.models import Q, Count, Sum, Avg, F, DurationField, ExpressionWrapper
+from django.db.models import Q, Sum, Avg, F, DurationField, ExpressionWrapper
 from django.utils import timezone
 from .models import (
     RepairOrder, RepairPart, RepairService, RepairChecklist,
@@ -12,32 +12,32 @@ from .models import (
 
 class RepairOrderSelector:
     """Selector for repair order queries."""
-    
+
     @staticmethod
-    def get_all_orders(organization, branch=None, status=None, priority=None, 
-                      technician=None, search=None, start_date=None, end_date=None,
-                      ordering='-created_at'):
+    def get_all_orders(organization, branch=None, status=None, priority=None,
+                       technician=None, search=None, start_date=None, end_date=None,
+                       ordering='-created_at'):
         """Get all repair orders with optional filters."""
         queryset = RepairOrder.objects.filter(organization=organization)
-        
+
         if branch:
             queryset = queryset.filter(branch=branch)
-        
+
         if status:
             queryset = queryset.filter(status=status)
-        
+
         if priority:
             queryset = queryset.filter(priority=priority)
-        
+
         if technician:
             queryset = queryset.filter(assigned_to=technician)
-        
+
         if start_date:
             queryset = queryset.filter(created_at__gte=start_date)
-        
+
         if end_date:
             queryset = queryset.filter(created_at__lte=end_date)
-        
+
         if search:
             queryset = queryset.filter(
                 Q(order_number__icontains=search) |
@@ -51,9 +51,9 @@ class RepairOrderSelector:
                 Q(device_serial__icontains=search) |
                 Q(issue_description__icontains=search)
             )
-        
+
         return queryset.order_by(ordering)
-    
+
     @staticmethod
     def get_recent_orders(organization, branch=None, limit=10):
         """Get recent repair orders."""
@@ -61,12 +61,12 @@ class RepairOrderSelector:
         if branch:
             queryset = queryset.filter(branch=branch)
         return queryset.order_by('-created_at')[:limit]
-    
+
     @staticmethod
     def get_orders_by_customer(customer):
         """Get all repair orders for a customer."""
         return RepairOrder.objects.filter(customer=customer).order_by('-created_at')
-    
+
     @staticmethod
     def get_orders_by_device(device):
         """Get all repair orders for a device."""
@@ -76,7 +76,7 @@ class RepairOrderSelector:
             Q(device_imei=device.imei_2) |
             Q(device_serial=device.serial_number)
         ).order_by('-created_at')
-    
+
     @staticmethod
     def get_orders_by_status(status, organization, branch=None):
         """Get repair orders by status."""
@@ -87,7 +87,7 @@ class RepairOrderSelector:
         if branch:
             queryset = queryset.filter(branch=branch)
         return queryset.order_by('-created_at')
-    
+
     @staticmethod
     def get_orders_by_priority(priority, organization, branch=None):
         """Get repair orders by priority."""
@@ -98,7 +98,7 @@ class RepairOrderSelector:
         if branch:
             queryset = queryset.filter(branch=branch)
         return queryset.order_by('-created_at')
-    
+
     @staticmethod
     def get_overdue_orders(organization, branch=None):
         """Get overdue repair orders."""
@@ -110,7 +110,7 @@ class RepairOrderSelector:
         if branch:
             queryset = queryset.filter(branch=branch)
         return queryset.order_by('promised_date')
-    
+
     @staticmethod
     def get_orders_by_technician(technician, organization, branch=None, status=None):
         """Get repair orders assigned to a technician."""
@@ -123,7 +123,7 @@ class RepairOrderSelector:
         if status:
             queryset = queryset.filter(status=status)
         return queryset.order_by('-created_at')
-    
+
     @staticmethod
     def get_unassigned_orders(organization, branch=None):
         """Get repair orders without a technician assigned."""
@@ -134,7 +134,7 @@ class RepairOrderSelector:
         if branch:
             queryset = queryset.filter(branch=branch)
         return queryset.order_by('-created_at')
-    
+
     @staticmethod
     def get_urgent_orders(organization, branch=None):
         """Get urgent repair orders."""
@@ -145,7 +145,7 @@ class RepairOrderSelector:
         if branch:
             queryset = queryset.filter(branch=branch)
         return queryset.order_by('-created_at')
-    
+
     @staticmethod
     def get_warranty_claims(organization, branch=None):
         """Get warranty repair orders."""
@@ -156,7 +156,7 @@ class RepairOrderSelector:
         if branch:
             queryset = queryset.filter(branch=branch)
         return queryset.order_by('-created_at')
-    
+
     @staticmethod
     def get_orders_with_balance(organization, branch=None):
         """Get repair orders with outstanding balance."""
@@ -167,14 +167,14 @@ class RepairOrderSelector:
         if branch:
             queryset = queryset.filter(branch=branch)
         return queryset.order_by('-created_at')
-    
+
     @staticmethod
     def get_statistics(organization, branch=None):
         """Get repair order statistics."""
         queryset = RepairOrder.objects.filter(organization=organization)
         if branch:
             queryset = queryset.filter(branch=branch)
-        
+
         stats = {
             'total': queryset.count(),
             'completed': queryset.filter(status__code='completed').count(),
@@ -203,13 +203,13 @@ class RepairOrderSelector:
                 )
             )['avg'] or 0,
         }
-        
+
         return stats
 
 
 class RepairPartSelector:
     """Selector for repair part queries."""
-    
+
     @staticmethod
     def get_all_parts(repair_order=None, organization=None):
         """Get all repair parts with optional filters."""
@@ -219,12 +219,12 @@ class RepairPartSelector:
         if organization:
             queryset = queryset.filter(repair_order__organization=organization)
         return queryset.order_by('-created_at')
-    
+
     @staticmethod
     def get_parts_by_repair_order(repair_order):
         """Get all parts for a repair order."""
         return RepairPart.objects.filter(repair_order=repair_order).order_by('-created_at')
-    
+
     @staticmethod
     def get_parts_by_product(product, organization=None):
         """Get all repair parts by product."""
@@ -236,7 +236,7 @@ class RepairPartSelector:
 
 class RepairServiceSelector:
     """Selector for repair service queries."""
-    
+
     @staticmethod
     def get_all_services(repair_order=None, organization=None):
         """Get all repair services with optional filters."""
@@ -246,12 +246,12 @@ class RepairServiceSelector:
         if organization:
             queryset = queryset.filter(repair_order__organization=organization)
         return queryset.order_by('-created_at')
-    
+
     @staticmethod
     def get_services_by_repair_order(repair_order):
         """Get all services for a repair order."""
         return RepairService.objects.filter(repair_order=repair_order).order_by('-created_at')
-    
+
     @staticmethod
     def get_services_by_technician(technician, organization=None):
         """Get all services performed by a technician."""
@@ -263,7 +263,7 @@ class RepairServiceSelector:
 
 class RepairChecklistSelector:
     """Selector for repair checklist queries."""
-    
+
     @staticmethod
     def get_all_checklists(repair_order=None, organization=None):
         """Get all checklist items with optional filters."""
@@ -273,12 +273,12 @@ class RepairChecklistSelector:
         if organization:
             queryset = queryset.filter(repair_order__organization=organization)
         return queryset.order_by('sequence')
-    
+
     @staticmethod
     def get_checklists_by_repair_order(repair_order):
         """Get all checklist items for a repair order."""
         return RepairChecklist.objects.filter(repair_order=repair_order).order_by('sequence')
-    
+
     @staticmethod
     def get_incomplete_checklists(repair_order):
         """Get incomplete checklist items for a repair order."""
@@ -290,7 +290,7 @@ class RepairChecklistSelector:
 
 class RepairAttachmentSelector:
     """Selector for repair attachment queries."""
-    
+
     @staticmethod
     def get_all_attachments(repair_order=None, organization=None):
         """Get all attachments with optional filters."""
@@ -300,7 +300,7 @@ class RepairAttachmentSelector:
         if organization:
             queryset = queryset.filter(repair_order__organization=organization)
         return queryset.order_by('-created_at')
-    
+
     @staticmethod
     def get_attachments_by_repair_order(repair_order):
         """Get all attachments for a repair order."""
@@ -309,7 +309,7 @@ class RepairAttachmentSelector:
 
 class RepairHistorySelector:
     """Selector for repair history queries."""
-    
+
     @staticmethod
     def get_all_history(repair_order=None, organization=None):
         """Get all history records with optional filters."""
@@ -319,7 +319,7 @@ class RepairHistorySelector:
         if organization:
             queryset = queryset.filter(repair_order__organization=organization)
         return queryset.order_by('-created_at')
-    
+
     @staticmethod
     def get_history_by_repair_order(repair_order):
         """Get all history for a repair order."""
@@ -328,7 +328,7 @@ class RepairHistorySelector:
 
 class RepairTemplateSelector:
     """Selector for repair template queries."""
-    
+
     @staticmethod
     def get_all_templates(organization, branch=None, active_only=True):
         """Get all repair templates."""
@@ -338,7 +338,7 @@ class RepairTemplateSelector:
         if active_only:
             queryset = queryset.filter(is_active=True)
         return queryset.order_by('name')
-    
+
     @staticmethod
     def get_template_by_code(code, organization):
         """Get a template by code."""
@@ -350,7 +350,7 @@ class RepairTemplateSelector:
 
 class RepairStatusSelector:
     """Selector for repair status queries."""
-    
+
     @staticmethod
     def get_all_statuses(initial_only=False, final_only=False):
         """Get all repair statuses."""
@@ -360,7 +360,7 @@ class RepairStatusSelector:
         if final_only:
             queryset = queryset.filter(is_final=True)
         return queryset.order_by('sequence')
-    
+
     @staticmethod
     def get_status_by_code(code):
         """Get a status by code."""
@@ -369,12 +369,12 @@ class RepairStatusSelector:
 
 class RepairPrioritySelector:
     """Selector for repair priority queries."""
-    
+
     @staticmethod
     def get_all_priorities():
         """Get all repair priorities."""
         return RepairPriority.objects.all().order_by('-level')
-    
+
     @staticmethod
     def get_priority_by_code(code):
         """Get a priority by code."""
@@ -383,7 +383,7 @@ class RepairPrioritySelector:
 
 class RepairCategorySelector:
     """Selector for repair category queries."""
-    
+
     @staticmethod
     def get_all_categories(parent=None, active_only=True):
         """Get all repair categories."""
@@ -393,12 +393,12 @@ class RepairCategorySelector:
         if active_only:
             queryset = queryset.filter(is_active=True)
         return queryset.order_by('name')
-    
+
     @staticmethod
     def get_category_by_code(code):
         """Get a category by code."""
         return RepairCategory.objects.filter(code=code).first()
-    
+
     @staticmethod
     def get_root_categories(active_only=True):
         """Get root categories (no parent)."""
@@ -410,7 +410,7 @@ class RepairCategorySelector:
 
 class RepairTypeSelector:
     """Selector for repair type queries."""
-    
+
     @staticmethod
     def get_all_types(category=None, active_only=True):
         """Get all repair types."""
@@ -420,7 +420,7 @@ class RepairTypeSelector:
         if active_only:
             queryset = queryset.filter(is_active=True)
         return queryset.order_by('name')
-    
+
     @staticmethod
     def get_type_by_code(code):
         """Get a repair type by code."""

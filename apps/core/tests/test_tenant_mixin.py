@@ -13,9 +13,8 @@ from apps.core.api_mixins import TenantScopedMixin
 from apps.core.tests.utils import (
     TenantTestCaseMixin,
     create_branch,
-    create_user,
 )
-from apps.inventory.models import Product, StockMovement, Warehouse
+from apps.inventory.models import Product, Warehouse
 
 User = get_user_model()
 
@@ -33,7 +32,7 @@ class _MisconfiguredViewSet(TenantScopedMixin):
 
 class FilterFailClosedTest(TenantTestCaseMixin, APITestCase):
     def test_filter_fails_closed_without_tenant_relation(self):
-        from django.db import models as dj
+        pass
 
         class NoTenantModel:
             pass
@@ -84,7 +83,7 @@ class TenantIsolationTest(TenantTestCaseMixin, APITestCase):
 
     def test_cross_tenant_object_cannot_be_moved_via_update(self):
         self._login(self.user)
-        response = self.client.patch(
+        self.client.patch(
             f'/api/v1/inventory/products/{self.product.pk}/',
             {'organization': str(self.other_organization.pk)},
             format='json',

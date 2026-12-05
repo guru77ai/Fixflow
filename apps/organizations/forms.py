@@ -215,7 +215,7 @@ class OrganizationForm(UploadPolicyMixin, forms.ModelForm):
             'class': 'form-check-input',
         })
     )
-    
+
     class Meta:
         model = Organization
         fields = [
@@ -277,7 +277,7 @@ class OrganizationMembershipForm(forms.ModelForm):
             'class': 'form-check-input',
         })
     )
-    
+
     class Meta:
         model = OrganizationMembership
         fields = [

@@ -1,12 +1,10 @@
 """
 Views for the dashboard application.
 """
-from django.shortcuts import render, redirect
+from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.utils.translation import gettext_lazy as _
-from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
 from .services import DashboardService
 from .selectors import DashboardSelector
 from apps.core.api_base import TenantAPIView
@@ -20,12 +18,12 @@ def dashboard_view(request):
     # Get dashboard data
     service = DashboardService(request)
     data = service.get_dashboard_data()
-    
+
     # Breadcrumbs
     breadcrumbs = [
         {'name': _('Dashboard'), 'url': None}
     ]
-    
+
     context = {
         'page_title': _('Dashboard'),
         'breadcrumbs': breadcrumbs,
@@ -33,7 +31,7 @@ def dashboard_view(request):
         'recent_activity': data.get('recent_activity', []),
         'charts': data.get('charts', {}),
     }
-    
+
     return render(request, 'dashboard/dashboard.html', context)
 
 
@@ -41,7 +39,7 @@ class DashboardStatsAPIView(TenantAPIView):
     """
     API endpoint for dashboard statistics.
     """
-    
+
     def get(self, request):
         selector = DashboardSelector(request)
         stats = selector.get_stats()
@@ -52,7 +50,7 @@ class RecentActivityAPIView(TenantAPIView):
     """
     API endpoint for recent activity.
     """
-    
+
     def get(self, request):
         selector = DashboardSelector(request)
         activity = selector.get_recent_activity()

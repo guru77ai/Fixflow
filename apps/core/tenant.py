@@ -12,7 +12,7 @@ memberships and branch grants.
 """
 import logging
 
-from apps.branches.models import Branch, BranchUserAccess
+from apps.branches.models import Branch
 from apps.organizations.models import Organization, OrganizationMembership
 
 logger = logging.getLogger(__name__)
@@ -191,12 +191,10 @@ def resolve_organization_detailed(request):
         return None, 'none'
 
     requested_id = request.META.get('HTTP_X_ORGANIZATION_ID')
-    source = 'header'
     if not requested_id:
         session = getattr(request, 'session', None)
         if session is not None:
             requested_id = session.get('organization_id')
-            source = 'session'
 
     if requested_id:
         organization = _get_organization_for_user(user, requested_id)

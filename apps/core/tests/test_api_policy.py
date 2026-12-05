@@ -89,7 +89,8 @@ class APIPermissionPolicyTest(TestCase):
                     # Inherits the global defaults (IsAuthenticated +
                     # TenantContextPermission).
                     continue
-                if any(issubclass(p, (TenantContextPermission, PlatformOperatorPermission)) for p in perms):
+                if any(issubclass(p, (TenantContextPermission, PlatformOperatorPermission))
+                       for p in perms):
                     continue
                 if any(issubclass(p, AllowAny) for p in perms):
                     # AllowAny views must be whitelisted explicitly.

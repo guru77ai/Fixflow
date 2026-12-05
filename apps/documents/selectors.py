@@ -8,19 +8,19 @@ always bound to the authorized queryset, never by bare primary key.
 from django.db.models import Q
 from apps.core import tenant
 from . import access
-from .models import Document, DocumentVersion, DocumentType, DocumentCategory
+from .models import Document, DocumentVersion, DocumentCategory
 
 
 class DocumentSelector:
     """
     Selector for document queries.
     """
-    
+
     def __init__(self, request):
         self.request = request
         self.user = request.user
         self.organization = getattr(request, 'organization', None)
-    
+
     def _authorized_queryset(self):
         return access.get_authorized_documents(self.user, self.organization)
 
@@ -35,7 +35,7 @@ class DocumentSelector:
         if document is None:
             return None
         return self.get_document_data(document)
-    
+
     def get_documents(self, **filters):
         """
         Get a list of documents through the shared authorization policy.
@@ -91,7 +91,7 @@ class DocumentSelector:
         tenant policy (active membership, active organization).
         """
         return tenant.has_organization_access(self.user, organization)
-    
+
     def get_document_data(self, document):
         """
         Get document data for responses.
@@ -109,7 +109,9 @@ class DocumentSelector:
             'description': document.description,
             'reference_number': document.reference_number,
             'related_entity_type': document.related_entity_type,
-            'related_entity_id': str(document.related_entity_id) if document.related_entity_id else None,
+            'related_entity_id': (
+                str(document.related_entity_id) if document.related_entity_id else None
+            ),
             'organization': {
                 'id': str(document.organization.id),
                 'name': document.organization.name,
@@ -130,7 +132,7 @@ class DocumentSelector:
             'created_at': document.created_at.isoformat(),
             'updated_at': document.updated_at.isoformat(),
         }
-    
+
     def get_document_versions(self, document_id, **filters):
         """
         Get versions of a document through the authorized queryset.
@@ -149,9 +151,10 @@ class DocumentSelector:
             versions = versions.filter(version_number=filters['version_number'])
 
         return [
-            self.get_document_version_data(version) for version in versions.order_by('-version_number')
+            self.get_document_version_data(version)
+            for version in versions.order_by('-version_number')
         ]
-    
+
     def get_document_version_data(self, version):
         """
         Get document version data for responses.
@@ -168,7 +171,7 @@ class DocumentSelector:
             } if version.uploaded_by else None,
             'created_at': version.created_at.isoformat(),
         }
-    
+
     def get_document_types(self):
         """
         Get a list of document types.
@@ -180,7 +183,7 @@ class DocumentSelector:
             }
             for choice in Document.DOCUMENT_TYPES
         ]
-    
+
     def get_document_categories(self):
         """
         Get a list of document categories.

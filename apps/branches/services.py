@@ -11,13 +11,12 @@ The service re-checks the policy even though the views also enforce it, so
 direct service callers cannot bypass authorization. All mutations are
 recorded in the audit log.
 """
-from django.utils.translation import gettext_lazy as _
 from rest_framework.exceptions import PermissionDenied
 
 from apps.audit_logs.services import AuditLogService
 from apps.core import tenant
 
-from .models import Branch, BranchUserAccess
+from .models import Branch
 from apps.organizations.models import Organization
 
 
@@ -25,11 +24,11 @@ class BranchService:
     """
     Service for branch-related operations.
     """
-    
+
     def __init__(self, request):
         self.request = request
         self.user = request.user
-    
+
     def _require_branch_manager(self, organization):
         if not tenant.can_manage_branches(self.user, organization):
             raise PermissionDenied('Branch administration privileges required.')

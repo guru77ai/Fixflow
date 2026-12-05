@@ -6,7 +6,6 @@ versions, and downloads. Default deny applies: no organization context,
 cross-tenant IDs, inactive memberships, and branch-unauthorized members
 must never reach a document or its file.
 """
-import io
 import tempfile
 from uuid import uuid4
 

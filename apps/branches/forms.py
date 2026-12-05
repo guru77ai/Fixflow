@@ -5,7 +5,7 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 from .models import Branch
 from apps.core import tenant
-from apps.organizations.models import Organization, OrganizationMembership
+from apps.organizations.models import Organization
 
 
 class BranchForm(forms.ModelForm):
@@ -146,7 +146,7 @@ class BranchForm(forms.ModelForm):
             'class': 'form-check-input',
         })
     )
-    
+
     class Meta:
         model = Branch
         fields = [
@@ -160,7 +160,6 @@ class BranchForm(forms.ModelForm):
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.user = user
-
 
         if user and user.is_authenticated:
             # Only organizations the user may actively administer; inactive
@@ -209,7 +208,7 @@ class BranchForm(forms.ModelForm):
                 Branch.objects.only('organization_id').get(pk=branch.pk).organization_id
             )
         elif not branch.organization and self.user:
-            from apps.organizations.models import Organization, OrganizationMembership
+            from apps.organizations.models import OrganizationMembership
             membership = OrganizationMembership.objects.filter(
                 user=self.user, is_active=True
             ).select_related('organization').first()

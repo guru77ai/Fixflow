@@ -9,13 +9,12 @@ from django.db import IntegrityError
 from django.db.models import Sum as models_sum
 from django.test import TestCase
 from django.urls import reverse
-from rest_framework import status
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.test import APITestCase
 
 from apps.core.tests.utils import TenantTestCaseMixin
 from apps.inventory.models import Product, StockMovement
-from apps.pos.models import Sale, SaleItem, SalePayment
+from apps.pos.models import Sale, SaleItem
 from apps.pos.services import SaleService
 
 
