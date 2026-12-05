@@ -15,6 +15,20 @@ from rest_framework.exceptions import ValidationError
 # Hard default; callers may lower it via max_size_mb.
 DEFAULT_MAX_SIZE_MB = 10
 
+# Shared per-purpose extension profiles. Callers with stricter workflows
+# should pass narrower allow-lists, never broader ones.
+IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp'}
+DOCUMENT_EXTENSIONS = {
+    '.pdf', '.doc', '.docx', '.txt', '.csv',
+    '.xls', '.xlsx', '.ods',
+    '.jpg', '.jpeg', '.png', '.gif', '.bmp', '.webp',
+    '.zip', '.gz',
+}
+
+# Upper bound on accepted image dimensions (megapixels). Guards against
+# decompression bombs beyond Pillow's own conservative threshold.
+DEFAULT_MAX_MEGAPIXELS = 24
+
 # Extension → list of accepted magic-byte signatures (prefix match).
 _MAGIC_BYTES = {
     '.pdf': [b'%PDF-'],
@@ -55,7 +69,7 @@ def get_extension(name):
 
 
 def validate_upload(file, *, max_size_mb=DEFAULT_MAX_SIZE_MB, allowed_extensions=None,
-                    allow_images=True):
+                    allow_images=True, max_megapixels=DEFAULT_MAX_MEGAPIXELS):
     """
     Validate an uploaded file. Raises rest_framework ValidationError on any
     failure. Returns the sanitized basename.
@@ -116,6 +130,16 @@ def validate_upload(file, *, max_size_mb=DEFAULT_MAX_SIZE_MB, allowed_extensions
             Image.DecompressionBombError,
         ):
             raise ValidationError('Invalid or corrupted image file.')
+
+        try:
+            file.seek(0)
+            with Image.open(file) as img:
+                width, height = img.size
+            file.seek(0)
+        except (UnidentifiedImageError, OSError, ValueError, AttributeError):
+            raise ValidationError('Invalid or corrupted image file.')
+        if width * height > max_megapixels * 1_000_000:
+            raise ValidationError('Image dimensions exceed the allowed maximum.')
 
     return sanitize_basename(original_name)
 

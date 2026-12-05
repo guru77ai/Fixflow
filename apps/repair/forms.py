@@ -2,6 +2,7 @@
 Forms for Repair module
 """
 from django import forms
+from apps.core.forms import UploadPolicyMixin
 from django.utils.translation import gettext_lazy as _
 from .models import (
     RepairOrder, RepairPart, RepairService, RepairChecklist,
@@ -123,7 +124,7 @@ class RepairChecklistForm(forms.ModelForm):
         }
 
 
-class RepairAttachmentForm(forms.ModelForm):
+class RepairAttachmentForm(UploadPolicyMixin, forms.ModelForm):
     """Form for adding attachments to a repair order."""
     
     class Meta:

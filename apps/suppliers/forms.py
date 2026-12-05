@@ -2,6 +2,7 @@
 Forms for Suppliers module
 """
 from django import forms
+from apps.core.forms import UploadPolicyMixin
 from django.utils.translation import gettext_lazy as _
 from .models import SupplierCategory, Supplier, SupplierContact, SupplierDocument
 
@@ -63,7 +64,7 @@ class SupplierContactForm(forms.ModelForm):
         }
 
 
-class SupplierDocumentForm(forms.ModelForm):
+class SupplierDocumentForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating supplier documents."""
     
     class Meta:

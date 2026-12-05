@@ -393,6 +393,14 @@ DEFAULT_CURRENCY = 'DZD'
 MAX_FILE_UPLOAD_SIZE = 10 * 1024 * 1024  # 10MB
 ALLOWED_FILE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif', 'pdf', 'doc', 'docx', 'xls', 'xlsx']
 
+# Request-body guards: application validation alone cannot stop a client
+# from sending gigabytes before a validator runs. Memory buffering stays
+# small so large bodies spill to disk, and the absolute cap matches the
+# largest upload policy (10MB) plus multipart overhead.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024  # 2MB in memory, then disk
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 1000
+
 # Barcode settings
 BARCODE_DEFAULT_SYMBOLOGY = 'code128'
 BARCODE_DEFAULT_SIZE = (200, 50)

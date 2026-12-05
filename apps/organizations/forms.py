@@ -2,11 +2,12 @@
 Forms for the organizations application.
 """
 from django import forms
+from apps.core.forms import UploadPolicyMixin
 from django.utils.translation import gettext_lazy as _
 from .models import Organization, OrganizationMembership
 
 
-class OrganizationForm(forms.ModelForm):
+class OrganizationForm(UploadPolicyMixin, forms.ModelForm):
     """
     Form for creating and editing organizations.
     """

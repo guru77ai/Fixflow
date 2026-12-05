@@ -2,6 +2,7 @@
 Forms for the accounts application.
 """
 from django import forms
+from apps.core.forms import UploadPolicyMixin
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm, UserChangeForm
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
@@ -113,7 +114,7 @@ class UserRegistrationForm(UserCreationForm):
         fields = ('email', 'username', 'first_name', 'last_name', 'phone', 'password1', 'password2')
 
 
-class UserProfileForm(forms.ModelForm):
+class UserProfileForm(UploadPolicyMixin, forms.ModelForm):
     """
     User profile form.
     """

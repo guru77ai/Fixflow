@@ -2,6 +2,7 @@
 Forms for Inventory module
 """
 from django import forms
+from apps.core.forms import UploadPolicyMixin
 from django.utils.translation import gettext_lazy as _
 from .models import (
     Warehouse, ProductCategory, ProductBrand, UnitOfMeasure,
@@ -10,7 +11,7 @@ from .models import (
 )
 
 
-class WarehouseForm(forms.ModelForm):
+class WarehouseForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating warehouses."""
     
     class Meta:
@@ -41,7 +42,7 @@ class ProductCategoryForm(forms.ModelForm):
         }
 
 
-class ProductBrandForm(forms.ModelForm):
+class ProductBrandForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating product brands."""
     
     class Meta:
@@ -68,7 +69,7 @@ class UnitOfMeasureForm(forms.ModelForm):
         }
 
 
-class ProductForm(forms.ModelForm):
+class ProductForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating products."""
     
     class Meta:

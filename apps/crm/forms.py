@@ -3,6 +3,7 @@ Forms for CRM module
 """
 from django import forms
 from django.utils.translation import gettext_lazy as _
+from apps.core.forms import UploadPolicyMixin
 from .models import (
     Customer, Device, CustomerType, CustomerSource,
     CustomerGroup, DeviceBrand, DeviceModel, DeviceCategory,
@@ -10,7 +11,7 @@ from .models import (
 )
 
 
-class CustomerForm(forms.ModelForm):
+class CustomerForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating customers."""
     
     class Meta:
@@ -69,7 +70,7 @@ class CustomerForm(forms.ModelForm):
         return email
 
 
-class DeviceForm(forms.ModelForm):
+class DeviceForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating devices."""
     
     class Meta:
@@ -138,7 +139,7 @@ class CustomerGroupForm(forms.ModelForm):
             self.fields['branch'].disabled = True
 
 
-class DeviceBrandForm(forms.ModelForm):
+class DeviceBrandForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating device brands."""
     
     class Meta:
@@ -146,7 +147,7 @@ class DeviceBrandForm(forms.ModelForm):
         fields = ['name', 'code', 'logo', 'website', 'description', 'is_active']
 
 
-class DeviceModelForm(forms.ModelForm):
+class DeviceModelForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating device models."""
     
     class Meta:
@@ -196,7 +197,7 @@ class CustomerCommunicationForm(forms.ModelForm):
             )
 
 
-class CustomerDocumentForm(forms.ModelForm):
+class CustomerDocumentForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating customer documents."""
     
     class Meta:
