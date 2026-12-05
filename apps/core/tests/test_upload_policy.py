@@ -142,3 +142,80 @@ class ValidateUploadTestCase(SimpleTestCase):
         file = SimpleUploadedFile('evil.svg', b'<svg/>', content_type='image/svg+xml')
         with self.assertRaises(DjangoValidationError):
             validate_upload_django(file, allowed_extensions={'.png'})
+
+
+def _zip_bytes(members):
+    import zipfile
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as zf:
+        for name, data in members:
+            zf.writestr(name, data)
+    return buf.getvalue()
+
+
+class ArchiveAndFormatValidationTestCase(SimpleTestCase):
+    """Phase 8: content-structure validation for container formats."""
+
+    def test_valid_docx_accepted(self):
+        content = _zip_bytes([
+            ('[Content_Types].xml', b'<?xml version="1.0"?><Types/>'),
+            ('word/document.xml', b'<doc/>'),
+        ])
+        file = SimpleUploadedFile('real.docx', content, content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document')
+        self.assertEqual(validate_upload(file, allowed_extensions={'.docx'}), 'real.docx')
+
+    def test_generic_zip_rejected_as_docx(self):
+        content = _zip_bytes([('random.txt', b'just a zip')])
+        file = SimpleUploadedFile('fake.docx', content, content_type='application/octet-stream')
+        with self.assertRaises(Exception):
+            validate_upload(file, allowed_extensions={'.docx'})
+
+    def test_corrupt_docx_rejected(self):
+        file = SimpleUploadedFile('corrupt.docx', b'PK\x03\x04broken', content_type='application/octet-stream')
+        with self.assertRaises(Exception):
+            validate_upload(file, allowed_extensions={'.docx'})
+
+    def test_valid_gz_accepted(self):
+        import gzip
+        buf = io.BytesIO()
+        with gzip.GzipFile(fileobj=buf, mode='wb') as gz:
+            gz.write(b'hello compressed world' * 10)
+        file = SimpleUploadedFile('data.gz', buf.getvalue(), content_type='application/gzip')
+        self.assertEqual(validate_upload(file, allowed_extensions={'.gz'}), 'data.gz')
+
+    def test_corrupt_gz_rejected(self):
+        file = SimpleUploadedFile('bad.gz', b'\x1f\x8bnot-really-gzip-data', content_type='application/gzip')
+        with self.assertRaises(Exception):
+            validate_upload(file, allowed_extensions={'.gz'})
+
+    def test_legacy_doc_requires_ole2_signature(self):
+        file = SimpleUploadedFile('legacy.doc', b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1' + b'\x00' * 512, content_type='application/msword')
+        validate_upload(file, allowed_extensions={'.doc'})
+        fake = SimpleUploadedFile('fake.doc', b'MZfake executable', content_type='application/msword')
+        with self.assertRaises(Exception):
+            validate_upload(fake, allowed_extensions={'.doc'})
+
+    def test_valid_csv_accepted(self):
+        file = SimpleUploadedFile('data.csv', b'a,b,c\n1,2,3\n', content_type='text/csv')
+        self.assertEqual(validate_upload(file, allowed_extensions={'.csv'}), 'data.csv')
+
+    def test_binary_csv_rejected(self):
+        payload = bytes(range(256)) * 4
+        file = SimpleUploadedFile('binary.csv', payload, content_type='text/csv')
+        with self.assertRaises(Exception):
+            validate_upload(file, allowed_extensions={'.csv'})
+
+    def test_non_utf8_text_rejected(self):
+        file = SimpleUploadedFile('latin.txt', b'caf\xe9 \xff\xfe', content_type='text/plain')
+        with self.assertRaises(Exception):
+            validate_upload(file, allowed_extensions={'.txt'})
+
+    def test_ods_requires_structure(self):
+        file = SimpleUploadedFile('fake.ods', _zip_bytes([('junk.txt', b'x')]), content_type='application/vnd.oasis.opendocument.spreadsheet')
+        with self.assertRaises(Exception):
+            validate_upload(file, allowed_extensions={'.ods'})
+        real = SimpleUploadedFile('real.ods', _zip_bytes([
+            ('mimetype', b'application/vnd.oasis.opendocument.spreadsheet'),
+            ('content.xml', b'<?xml version="1.0"?><office/>'),
+        ]), content_type='application/vnd.oasis.opendocument.spreadsheet')
+        self.assertEqual(validate_upload(real, allowed_extensions={'.ods'}), 'real.ods')
