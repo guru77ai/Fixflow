@@ -2,6 +2,7 @@
 Selectors for the barcode application.
 """
 from django.db.models import Q
+from apps.core import tenant
 from .models import Barcode, BarcodeTemplate, BarcodeSymbology
 
 
@@ -43,10 +44,7 @@ class BarcodeSelector:
                 pass
             else:
                 # Regular users can only see barcodes for their organizations
-                from apps.organizations.models import OrganizationMembership
-                org_ids = OrganizationMembership.objects.filter(
-                    user=self.user
-                ).values_list('organization', flat=True)
+                org_ids = tenant.get_user_organizations(self.user).values_list('id', flat=True)
                 queryset = queryset.filter(organization_id__in=org_ids)
         else:
             # Anonymous users can't see any barcodes
@@ -89,11 +87,7 @@ class BarcodeSelector:
         if self.user.is_superuser:
             return True
         
-        from apps.organizations.models import OrganizationMembership
-        return OrganizationMembership.objects.filter(
-            organization=organization,
-            user=self.user
-        ).exists()
+        return tenant.has_organization_access(self.user, organization)
     
     def get_barcode_data(self, barcode):
         """
@@ -135,10 +129,7 @@ class BarcodeSelector:
                 pass
             else:
                 # Regular users can only see templates for their organizations
-                from apps.organizations.models import OrganizationMembership
-                org_ids = OrganizationMembership.objects.filter(
-                    user=self.user
-                ).values_list('organization', flat=True)
+                org_ids = tenant.get_user_organizations(self.user).values_list('id', flat=True)
                 queryset = queryset.filter(organization_id__in=org_ids)
         else:
             # Anonymous users can't see any templates

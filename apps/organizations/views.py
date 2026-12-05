@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
+from apps.core import tenant
 from .models import Organization, OrganizationMembership
 from .forms import OrganizationForm, OrganizationMembershipForm
 from .services import OrganizationService
@@ -160,14 +161,8 @@ def organization_delete_view(request, pk):
     organization = get_object_or_404(Organization, pk=pk)
     
     if request.method == 'POST':
-        # Check if user can delete this organization
-        membership = OrganizationMembership.objects.filter(
-            organization=organization,
-            user=request.user,
-            is_owner=True
-        ).exists()
-        
-        if not membership:
+        # Check if user can delete this organization (active owner only)
+        if not tenant.is_organization_owner(request.user, organization):
             messages.error(request, _('You do not have permission to delete this organization.'))
             return redirect('organizations:detail', pk=organization.id)
         

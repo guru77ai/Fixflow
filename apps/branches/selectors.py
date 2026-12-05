@@ -15,6 +15,7 @@ class BranchSelector:
     def __init__(self, request):
         self.request = request
         self.user = request.user
+        self.organization = getattr(request, 'organization', None)
     
     def get_branch(self, pk):
         """
@@ -50,24 +51,14 @@ class BranchSelector:
         if self.user.is_superuser:
             queryset = Branch.objects.filter(organization=organization, is_active=True)
         else:
-            # Check if user has all branch access in this organization
-            from apps.organizations.models import OrganizationMembership
-            is_org_admin = OrganizationMembership.objects.filter(
-                organization=organization,
-                user=self.user,
-                can_access_all_branches=True
-            ).exists()
-            
-            if is_org_admin:
-                queryset = Branch.objects.filter(organization=organization, is_active=True)
-            else:
-                # Get branches with direct access
-                branch_ids = BranchUserAccess.objects.filter(
-                    user=self.user,
-                    branch__organization=organization,
-                    can_access=True
-                ).values_list('branch', flat=True)
-                queryset = Branch.objects.filter(id__in=branch_ids, is_active=True)
+            # Branch visibility follows the shared tenant policy: active
+            # membership plus active grants (or org-wide visibility).
+            if not tenant.has_organization_access(self.user, organization):
+                return []
+            return [
+                self.get_branch_data(branch)
+                for branch in tenant.get_accessible_branches(self.user, organization)
+            ]
         
         return [
             {
@@ -92,23 +83,17 @@ class BranchSelector:
                 # Superusers can see all branches
                 pass
             else:
-                # Regular users can only see branches they have access to
-                # Get organizations the user has access to
-                from apps.organizations.models import OrganizationMembership
-                org_ids = OrganizationMembership.objects.filter(
-                    user=self.user
-                ).values_list('organization', flat=True)
-                
-                # Filter branches by those organizations
+                # Regular users only see branches of their active
+                # organizations that the shared tenant policy grants them.
+                org_ids = tenant.get_user_organizations(self.user).values_list('id', flat=True)
                 queryset = queryset.filter(organization_id__in=org_ids)
-                
-                # Also filter by direct branch access
-                branch_ids = BranchUserAccess.objects.filter(
-                    user=self.user,
-                    can_access=True
-                ).values_list('branch', flat=True)
-                
-                queryset = queryset.filter(Q(id__in=branch_ids) | Q(organization_id__in=org_ids))
+                accessible = tenant.get_accessible_branches(self.user, self.organization)
+                if self.organization is not None:
+                    queryset = queryset.filter(
+                        id__in=accessible.values_list('id', flat=True)
+                    )
+                else:
+                    queryset = queryset.filter(is_active=True)
         else:
             # Anonymous users can't see any branches
             queryset = queryset.none()

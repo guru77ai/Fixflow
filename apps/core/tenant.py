@@ -47,6 +47,24 @@ def get_active_membership(user, organization):
     ).select_related('role').first()
 
 
+def is_organization_owner(user, organization):
+    """
+    True when the user holds an active owner membership in the active
+    organization. Owner-only operations (e.g. deleting an organization)
+    must never be authorized by a deactivated historical membership.
+    """
+    if not getattr(user, 'is_authenticated', False) or organization is None:
+        return False
+    if not organization.is_active:
+        return False
+    return OrganizationMembership.objects.filter(
+        organization=organization,
+        user=user,
+        is_active=True,
+        is_owner=True,
+    ).exists()
+
+
 def is_organization_owner_or_admin(user, organization):
     """
     Strict administrative capability: organization owner/admin (is_owner,

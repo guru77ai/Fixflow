@@ -3,6 +3,7 @@ Services for the organizations application.
 """
 from django.db import models, transaction
 
+from apps.core import tenant
 from .models import Organization, OrganizationMembership
 
 
@@ -144,14 +145,8 @@ class OrganizationService:
         try:
             organization = Organization.objects.get(pk=pk)
             
-            # Check permissions (must be owner)
-            membership = OrganizationMembership.objects.filter(
-                organization=organization,
-                user=self.user,
-                is_owner=True
-            ).exists()
-            
-            if not membership:
+            # Check permissions (must be an active owner)
+            if not tenant.is_organization_owner(self.user, organization):
                 return False
             
             # Soft delete
