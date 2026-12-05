@@ -11,7 +11,7 @@ from rest_framework import status
 from .models import AuditLog, FinancialAuditLog
 from .services import AuditLogService
 from .selectors import AuditLogSelector
-from apps.core.api_base import TenantAPIView
+from apps.core.api_base import PlatformAPIView, TenantAPIView
 
 
 # Frontend Views
@@ -56,3 +56,49 @@ class AuditLogDetailAPIView(TenantAPIView):
         if audit_log:
             return Response(audit_log)
         return Response({'error': 'Audit log not found'}, status=status.HTTP_404_NOT_FOUND)
+
+
+class FinancialAuditLogListAPIView(TenantAPIView):
+    """
+    API endpoint for listing financial audit logs (tenant-scoped).
+    """
+    
+    def get(self, request):
+        selector = AuditLogSelector(request)
+        return Response(selector.get_financial_audit_logs())
+
+
+class FinancialAuditLogDetailAPIView(TenantAPIView):
+    """
+    API endpoint for financial audit log details (tenant-scoped).
+    """
+    
+    def get(self, request, pk):
+        selector = AuditLogSelector(request)
+        audit_log = selector.get_financial_audit_log(pk)
+        if audit_log:
+            return Response(audit_log)
+        return Response({'error': 'Audit log not found'}, status=status.HTTP_404_NOT_FOUND)
+
+
+class PlatformAuditLogListAPIView(PlatformAPIView):
+    """
+    Platform-wide audit log list (platform operators only).
+
+    Tenant audit access is separate: organization members use the tenant
+    endpoints above, which are scoped to their resolved organization.
+    """
+    
+    def get(self, request):
+        selector = AuditLogSelector(request)
+        return Response(selector.get_all_audit_logs())
+
+
+class PlatformFinancialAuditLogListAPIView(PlatformAPIView):
+    """
+    Platform-wide financial audit log list (platform operators only).
+    """
+    
+    def get(self, request):
+        selector = AuditLogSelector(request)
+        return Response(selector.get_all_financial_audit_logs())
