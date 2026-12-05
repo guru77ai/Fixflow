@@ -605,3 +605,23 @@ window.FixSoftRepair = {
     printDocument,
     getCSRFToken
 };
+
+// ===== Safe JSON data bridge =====
+// Reads a Django json_script payload by element id and returns the parsed
+// value, or the provided fallback when the element is missing, empty, or
+// malformed. Never use innerHTML/|safe serialization for dynamic data.
+function readJsonData(elementId, fallback) {
+    var element = document.getElementById(elementId);
+    if (!element) {
+        return fallback;
+    }
+    try {
+        var parsed = JSON.parse(element.textContent);
+        return parsed === null ? fallback : parsed;
+    } catch (error) {
+        return fallback;
+    }
+}
+window.FixSoftRepair = Object.assign(window.FixSoftRepair || {}, {
+    readJsonData: readJsonData
+});

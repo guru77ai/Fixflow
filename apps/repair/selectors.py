@@ -1,7 +1,7 @@
 """
 Selectors for Repair module
 """
-from django.db.models import Q, Count, Sum, Avg
+from django.db.models import Q, Count, Sum, Avg, F, DurationField, ExpressionWrapper
 from django.utils import timezone
 from .models import (
     RepairOrder, RepairPart, RepairService, RepairChecklist,
@@ -195,7 +195,12 @@ class RepairOrderSelector:
                 completed_date__isnull=False,
                 started_date__isnull=False
             ).aggregate(
-                avg=Avg('completed_date') - Avg('started_date')
+                avg=Avg(
+                    ExpressionWrapper(
+                        F('completed_date') - F('started_date'),
+                        output_field=DurationField(),
+                    )
+                )
             )['avg'] or 0,
         }
         

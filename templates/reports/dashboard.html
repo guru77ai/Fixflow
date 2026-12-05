@@ -256,10 +256,14 @@
 
 {% block extra_js %}
 <script src="{% static 'js/chart.min.js' %}"></script>
+{% if report_data.charts.sales_by_day %}{{ report_data.charts.sales_by_day|json_script:"salesByDayDataJson" }}{% endif %}
+{% if report_data.charts.repairs_by_status %}{{ report_data.charts.repairs_by_status|json_script:"repairsByStatusDataJson" }}{% endif %}
+{% if report_data.charts.top_products %}{{ report_data.charts.top_products|json_script:"topProductsDataJson" }}{% endif %}
+{% if report_data.charts.revenue_by_category %}{{ report_data.charts.revenue_by_category|json_script:"revenueByCategoryDataJson" }}{% endif %}
 <script>
 // Sales by Day Chart
 var salesByDayCtx = document.getElementById('salesByDayChart').getContext('2d');
-var salesByDayData = {{ report_data.charts.sales_by_day|safe }};
+var salesByDayData = (window.FixSoftRepair && FixSoftRepair.readJsonData("salesByDayDataJson", [])) || [];
 new Chart(salesByDayCtx, {
     type: 'line',
     data: {
@@ -300,7 +304,7 @@ new Chart(salesByDayCtx, {
 
 // Repairs by Status Chart
 var repairsByStatusCtx = document.getElementById('repairsByStatusChart').getContext('2d');
-var repairsByStatusData = {{ report_data.charts.repairs_by_status|safe }};
+var repairsByStatusData = (window.FixSoftRepair && FixSoftRepair.readJsonData("repairsByStatusDataJson", [])) || [];
 new Chart(repairsByStatusCtx, {
     type: 'doughnut',
     data: {
@@ -322,7 +326,7 @@ new Chart(repairsByStatusCtx, {
 
 // Top Products Chart
 var topProductsCtx = document.getElementById('topProductsChart').getContext('2d');
-var topProductsData = {{ report_data.charts.top_products|safe }};
+var topProductsData = (window.FixSoftRepair && FixSoftRepair.readJsonData("topProductsDataJson", [])) || [];
 new Chart(topProductsCtx, {
     type: 'bar',
     data: {
@@ -344,7 +348,7 @@ new Chart(topProductsCtx, {
 
 // Revenue by Category Chart
 var revenueByCategoryCtx = document.getElementById('revenueByCategoryChart').getContext('2d');
-var revenueByCategoryData = {{ report_data.charts.revenue_by_category|safe }};
+var revenueByCategoryData = (window.FixSoftRepair && FixSoftRepair.readJsonData("revenueByCategoryDataJson", [])) || [];
 new Chart(revenueByCategoryCtx, {
     type: 'pie',
     data: {
