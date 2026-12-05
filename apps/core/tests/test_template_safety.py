@@ -122,6 +122,31 @@ class BarcodePrintXSSTest(TenantTestCaseMixin, TestCase):
         response = self.client.get(reverse('barcode_generator'))
         self.assertEqual(response.status_code, 200)
 
+    def test_print_view_scopes_products_to_tenant(self):
+        from apps.inventory.models import Product
+        Product.objects.create(
+            organization=self.organization,
+            name='Labelled Widget',
+            code='LW1',
+            branch=self.branch,
+        )
+        Product.objects.create(
+            organization=self.other_organization,
+            name='Foreign Widget',
+            code='FW1',
+            branch=self.other_branch,
+        )
+        response = self.client.get(reverse('barcode_print'))
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertIn('Labelled Widget', content)
+        self.assertNotIn('Foreign Widget', content)
+
+    def test_print_view_without_products_shows_empty_state(self):
+        response = self.client.get(reverse('barcode_print'))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('No products available', response.content.decode())
+
 
 class LanguageAndProfileTemplatesTest(TestCase):
     """Language form and profile preview must build DOM nodes safely."""

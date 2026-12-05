@@ -35,6 +35,8 @@
                                     <option value="">{% trans "Select a product" %}</option>
                                     {% for product in products %}
                                     <option value="{{ product.pk }}">{{ product.name }} ({{ product.code }})</option>
+                                    {% empty %}
+                                    <option value="" disabled>{% trans "No products available for your organization" %}</option>
                                     {% endfor %}
                                 </select>
                             </div>

@@ -47,11 +47,27 @@ def barcode_generator_view(request):
 def barcode_print_view(request):
     """
     Barcode print view.
+
+    Products are strictly scoped to the resolved organization; without a
+    tenant context the list stays empty (default deny).
     """
+    from apps.inventory.models import Product
+
+    organization = getattr(request, 'organization', None)
+    products = []
+    if organization is not None:
+        products = list(
+            Product.objects.filter(
+                organization=organization,
+                is_active=True,
+            ).order_by('name').values('pk', 'name', 'code')
+        )
+
     context = {
         'page_title': _('Print Barcodes'),
+        'products': products,
     }
-    
+
     return render(request, 'barcode/print.html', context)
 
 
