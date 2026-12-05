@@ -2,7 +2,8 @@
 User model and related models for authentication.
 """
 import json
-import uuid
+from datetime import timedelta
+
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.utils.translation import gettext_lazy as _
@@ -43,15 +44,15 @@ class Role(UUIDModel, TimeStampedModel):
         default=0,
         help_text=_('Higher level roles have more permissions')
     )
-    
+
     class Meta:
         verbose_name = _('Role')
         verbose_name_plural = _('Roles')
         ordering = ['level', 'name']
-    
+
     def __str__(self):
         return self.name
-    
+
     def get_permissions(self):
         """Get all permissions for this role."""
         return self.permissions.all()
@@ -104,7 +105,7 @@ class Permission(UUIDModel, TimeStampedModel):
         blank=True,
         null=True
     )
-    
+
     class Meta:
         verbose_name = _('Permission')
         verbose_name_plural = _('Permissions')
@@ -115,7 +116,7 @@ class Permission(UUIDModel, TimeStampedModel):
                 name='unique_permission_action_per_model'
             )
         ]
-    
+
     def __str__(self):
         return f"{self.name} ({self.codename})"
 
@@ -135,7 +136,8 @@ class User(AbstractBaseUser, PermissionsMixin, UUIDModel, TimeStampedModel):
         max_length=50,
         unique=True,
         validators=[MinLengthValidator(3)],
-        help_text=_('Required. 3-50 characters. Letters, digits and @/./+/-/_ only.')
+        help_text=_(
+            'Required. 3-50 characters. Letters, digits and @/./+/-/_ only.')
     )
     first_name = models.CharField(
         _('First Name'),
@@ -177,7 +179,7 @@ class User(AbstractBaseUser, PermissionsMixin, UUIDModel, TimeStampedModel):
         blank=True,
         null=True
     )
-    
+
     # Organization and branch
     organization = models.ForeignKey(
         'organizations.Organization',
@@ -195,7 +197,7 @@ class User(AbstractBaseUser, PermissionsMixin, UUIDModel, TimeStampedModel):
         null=True,
         blank=True
     )
-    
+
     # Roles
     roles = models.ManyToManyField(
         Role,
@@ -203,7 +205,7 @@ class User(AbstractBaseUser, PermissionsMixin, UUIDModel, TimeStampedModel):
         verbose_name=_('Roles'),
         blank=True
     )
-    
+
     # Account status
     is_staff = models.BooleanField(
         _('Staff Status'),
@@ -218,10 +220,12 @@ class User(AbstractBaseUser, PermissionsMixin, UUIDModel, TimeStampedModel):
     is_superuser = models.BooleanField(
         _('Superuser Status'),
         default=False,
-        help_text=_('Designates that this user has all permissions without explicitly assigning them.')
+        help_text=_(
+            'Designates that this user has all permissions without explicitly assigning them.')
     )
-    
+
     # Security
+    LOCKOUT_DURATION = timedelta(minutes=30)
     last_login = models.DateTimeField(
         _('Last Login'),
         blank=True,
@@ -245,7 +249,7 @@ class User(AbstractBaseUser, PermissionsMixin, UUIDModel, TimeStampedModel):
         blank=True,
         null=True
     )
-    
+
     # MFA
     mfa_enabled = models.BooleanField(
         _('MFA Enabled'),
@@ -262,7 +266,7 @@ class User(AbstractBaseUser, PermissionsMixin, UUIDModel, TimeStampedModel):
         blank=True,
         null=True
     )
-    
+
     # Preferences
     language = models.CharField(
         _('Language'),
@@ -289,7 +293,7 @@ class User(AbstractBaseUser, PermissionsMixin, UUIDModel, TimeStampedModel):
         ],
         default='system'
     )
-    
+
     # Tracking
     created_by = models.ForeignKey(
         'self',
@@ -305,12 +309,12 @@ class User(AbstractBaseUser, PermissionsMixin, UUIDModel, TimeStampedModel):
         blank=True,
         related_name='updated_users'
     )
-    
+
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username']
-    
+
     objects = UserManager()
-    
+
     class Meta:
         verbose_name = _('User')
         verbose_name_plural = _('Users')
@@ -325,12 +329,12 @@ class User(AbstractBaseUser, PermissionsMixin, UUIDModel, TimeStampedModel):
                 name='unique_user_username'
             )
         ]
-    
+
     def __str__(self):
         if self.first_name and self.last_name:
             return f"{self.first_name} {self.last_name} ({self.email})"
         return f"{self.username} ({self.email})"
-    
+
     def save(self, *args, **kwargs):
         from apps.core import crypto
 
@@ -354,84 +358,88 @@ class User(AbstractBaseUser, PermissionsMixin, UUIDModel, TimeStampedModel):
         """Return the first_name plus the last_name, with a space in between."""
         full_name = f"{self.first_name} {self.last_name}"
         return full_name.strip()
-    
+
     def get_short_name(self):
         """Return the short name for the user."""
         return self.first_name or self.username
-    
+
     def get_roles(self):
         """Get all roles for the user."""
         return self.roles.all()
-    
+
     def has_role(self, role_name):
         """Check if user has a specific role."""
         return self.roles.filter(name=role_name).exists()
-    
+
     def get_permissions(self):
         """Get all permissions for the user."""
         permissions = set()
-        
+
         # Get permissions from roles
         for role in self.roles.all():
             for perm in role.permissions.all():
                 permissions.add(perm.codename)
-        
+
         # Add Django model permissions
         if self.is_superuser:
             permissions.update(self.get_all_permissions())
-        
+
         return permissions
-    
+
     def has_perm(self, perm, obj=None):
         """Check if user has a specific permission."""
         if self.is_superuser:
             return True
-        
+
         # Check role permissions
         if perm in self.get_permissions():
             return True
-        
+
         # Check Django model permissions
         return super().has_perm(perm, obj)
-    
+
     def has_module_perms(self, app_label):
         """Check if user has any permissions for a module."""
         if self.is_superuser:
             return True
-        
+
         # Check if user has any permission for this module
         for role in self.roles.all():
             if role.permissions.filter(model__icontains=app_label).exists():
                 return True
-        
+
         return super().has_module_perms(app_label)
-    
+
     def get_avatar_url(self):
         """Get the URL for the user's avatar."""
         if self.avatar:
             return self.avatar.url
         return None
-    
+
     def increment_login_count(self):
         """Increment the login count."""
         self.login_count += 1
         self.last_login = timezone.now()
         self.save(update_fields=['login_count', 'last_login'])
-    
+
     def increment_failed_login(self):
         """Increment the failed login count."""
         self.failed_login_attempts += 1
         self.last_failed_login = timezone.now()
         self.save(update_fields=['failed_login_attempts', 'last_failed_login'])
-    
+
     def reset_failed_login(self):
         """Reset the failed login count."""
         self.failed_login_attempts = 0
         self.save(update_fields=['failed_login_attempts'])
-    
+
     def is_locked(self):
-        """Check if the user account is locked due to too many failed attempts."""
-        return self.failed_login_attempts >= 5
+        """Check if the account is inside the temporary failed-login lockout window."""
+        if self.failed_login_attempts < 5:
+            return False
+        if self.last_failed_login is None:
+            return True
+        return timezone.now() - self.last_failed_login < self.LOCKOUT_DURATION
 
 
 class UserSession(UUIDModel, TimeStampedModel):
@@ -469,12 +477,12 @@ class UserSession(UUIDModel, TimeStampedModel):
         blank=True,
         null=True
     )
-    
+
     class Meta:
         verbose_name = _('User Session')
         verbose_name_plural = _('User Sessions')
         ordering = ['-created_at']
-    
+
     def __str__(self):
         return f"{self.user} - {self.session_key}"
 
@@ -518,12 +526,12 @@ class LoginHistory(UUIDModel, TimeStampedModel):
         blank=True,
         null=True
     )
-    
+
     class Meta:
         verbose_name = _('Login History')
         verbose_name_plural = _('Login History')
         ordering = ['-login_time']
-    
+
     def __str__(self):
         return f"{self.user} - {self.login_time}"
 
@@ -551,15 +559,15 @@ class PasswordResetToken(UUIDModel, TimeStampedModel):
         _('Used'),
         default=False
     )
-    
+
     class Meta:
         verbose_name = _('Password Reset Token')
         verbose_name_plural = _('Password Reset Tokens')
         ordering = ['-created_at']
-    
+
     def __str__(self):
         return f"{self.user} - {self.token[:20]}..."
-    
+
     def is_valid(self):
         """Check if the token is still valid."""
         return not self.is_used and self.expires_at > timezone.now()
@@ -592,10 +600,10 @@ class UserPreference(UUIDModel, TimeStampedModel):
         _('SMS Notifications'),
         default=False
     )
-    
+
     class Meta:
         verbose_name = _('User Preference')
         verbose_name_plural = _('User Preferences')
-    
+
     def __str__(self):
         return f"Preferences for {self.user}"

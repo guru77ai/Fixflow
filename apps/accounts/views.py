@@ -62,25 +62,22 @@ def login_view(request):
 
     if request.method == 'POST':
         form = UserLoginForm(request, data=request.POST)
-        username = (
-            form.cleaned_data.get('username')
-            if form.is_valid()
-            else request.POST.get('username')
-        )
         if form.is_valid():
             user = form.get_user()
 
-            if user is not None and user.is_locked():
+            if user.is_locked():
                 messages.error(request, _('Invalid username or password.'))
-            elif user is not None:
+            else:
                 login(request, user)
                 user.reset_failed_login()
                 messages.success(request, _('You have successfully logged in.'))
                 return redirect(_safe_next_url(request))
-            else:
-                _register_failed_attempt(username)
-                messages.error(request, _('Invalid username or password.'))
         else:
+            username = (
+                form.cleaned_data.get('username')
+                or request.POST.get('username')
+            )
+            _register_failed_attempt(username)
             messages.error(request, _('Invalid username or password.'))
 
     context = {
