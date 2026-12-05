@@ -100,6 +100,8 @@ class TenantScopedMixin(OrganizationContextAPIMixin, BranchContextAPIMixin):
         """
         Filter a queryset by the current organization.
         Supports both direct organization field and parent-based filtering.
+        Fails closed: when no tenant relation can be identified the request
+        is denied instead of returning an unscoped queryset.
         """
         org = self.get_organization()
         
@@ -114,12 +116,15 @@ class TenantScopedMixin(OrganizationContextAPIMixin, BranchContextAPIMixin):
             filter_kwargs = {f'{parent_field_name}__{parent_org_field}': org}
             return queryset.filter(**filter_kwargs)
         
-        return queryset
+        raise PermissionDenied(
+            'Tenant scoping is not configured for this resource.'
+        )
     
     def filter_by_branch(self, queryset):
         """
         Filter a queryset by the current branch.
         Supports both direct branch field and parent-based filtering.
+        Fails closed when no tenant relation can be identified.
         """
         branch = self.get_branch()
         
@@ -134,7 +139,9 @@ class TenantScopedMixin(OrganizationContextAPIMixin, BranchContextAPIMixin):
             filter_kwargs = {f'{parent_field_name}__{parent_branch_field}': branch}
             return queryset.filter(**filter_kwargs)
         
-        return queryset
+        raise PermissionDenied(
+            'Tenant scoping is not configured for this resource.'
+        )
     
     def filter_by_tenant(self, queryset):
         """
@@ -145,24 +152,50 @@ class TenantScopedMixin(OrganizationContextAPIMixin, BranchContextAPIMixin):
     def validate_organization(self, obj):
         """
         Validate that an object belongs to the current organization.
-        Raises PermissionDenied if not.
+        Null ownership is denied: only objects with a matching organization
+        pass. Fails closed when no tenant relation can be identified.
         """
         org = self.get_organization()
         if hasattr(obj, self.organization_field):
-            org_field = getattr(obj, self.organization_field)
-            if org_field and org_field.pk != org.pk:
+            org_field = getattr(obj, self.organization_field, None)
+            if org_field is None or org_field.pk != org.pk:
                 raise PermissionDenied("Object does not belong to current organization")
+            return
+        if self.parent_field and hasattr(obj, self.parent_field):
+            parent = getattr(obj, self.parent_field, None)
+            if parent is None:
+                raise PermissionDenied("Object does not belong to current organization")
+            parent_org = getattr(parent, self.parent_organization_field, None)
+            if parent_org is None or parent_org.pk != org.pk:
+                raise PermissionDenied("Object does not belong to current organization")
+            return
+        raise PermissionDenied(
+            'Tenant scoping is not configured for this resource.'
+        )
     
     def validate_branch(self, obj):
         """
         Validate that an object belongs to the current branch.
-        Raises PermissionDenied if not.
+        Null ownership is denied: only objects with a matching branch pass.
+        Fails closed when no tenant relation can be identified.
         """
         branch = self.get_branch()
         if hasattr(obj, self.branch_field):
-            branch_field = getattr(obj, self.branch_field)
-            if branch_field and branch_field.pk != branch.pk:
+            branch_field = getattr(obj, self.branch_field, None)
+            if branch_field is None or branch_field.pk != branch.pk:
                 raise PermissionDenied("Object does not belong to current branch")
+            return
+        if self.parent_field and hasattr(obj, self.parent_field):
+            parent = getattr(obj, self.parent_field, None)
+            if parent is None:
+                raise PermissionDenied("Object does not belong to current branch")
+            parent_branch = getattr(parent, self.parent_branch_field, None)
+            if parent_branch is None or parent_branch.pk != branch.pk:
+                raise PermissionDenied("Object does not belong to current branch")
+            return
+        raise PermissionDenied(
+            'Tenant scoping is not configured for this resource.'
+        )
     
     def validate_tenant(self, obj):
         """
@@ -178,6 +211,79 @@ class TenantScopedMixin(OrganizationContextAPIMixin, BranchContextAPIMixin):
         obj = super().get_object()
         self.validate_tenant(obj)
         return obj
+    
+    def _model_has_tenant_fields(self):
+        serializer = getattr(self, 'serializer_class', None)
+        model = getattr(getattr(serializer, 'Meta', None), 'model', None)
+        if model is None:
+            return False
+        field_names = {f.name for f in model._meta.get_fields()}
+        return self.organization_field in field_names
+    
+    def perform_create(self, serializer):
+        """
+        Create with tenant ownership taken from the request context only.
+        Client-supplied organization/branch values can never select a
+        different tenant; a mismatch is rejected outright.
+        """
+        validated_data = serializer.validated_data
+        
+        if self._model_has_tenant_fields():
+            org = self.get_organization()
+            branch = self.get_branch()
+            if self.organization_field in validated_data:
+                client_org = validated_data[self.organization_field]
+                if client_org is None or client_org.pk != org.pk:
+                    raise PermissionDenied("Cannot override organization context")
+                del validated_data[self.organization_field]
+            if self.branch_field in validated_data:
+                client_branch = validated_data[self.branch_field]
+                if client_branch is None or client_branch.pk != branch.pk:
+                    raise PermissionDenied("Cannot override branch context")
+                del validated_data[self.branch_field]
+            serializer.save(
+                **{
+                    self.organization_field: org,
+                    self.branch_field: branch,
+                }
+            )
+            return
+        
+        # Parent-scoped resources: the parent must belong to this tenant.
+        if self.parent_field and self.parent_field in validated_data:
+            parent = validated_data[self.parent_field]
+            if parent is not None:
+                self.validate_tenant(parent)
+        serializer.save()
+    
+    def perform_update(self, serializer):
+        """
+        Updates must never move a record between organizations or branches.
+        Client-supplied tenant values are rejected; the persisted ownership
+        stays with the object.
+        """
+        validated_data = serializer.validated_data
+        org = self.get_organization()
+        
+        if self._model_has_tenant_fields():
+            if self.organization_field in validated_data:
+                client_org = validated_data[self.organization_field]
+                if client_org is None or client_org.pk != org.pk:
+                    raise PermissionDenied("Cannot change organization context")
+                del validated_data[self.organization_field]
+            if self.branch_field in validated_data:
+                client_branch = validated_data[self.branch_field]
+                branch = self.get_branch()
+                if client_branch is None or client_branch.pk != branch.pk:
+                    raise PermissionDenied("Cannot change branch context")
+                del validated_data[self.branch_field]
+        
+        if self.parent_field and self.parent_field in validated_data:
+            parent = validated_data[self.parent_field]
+            if parent is not None:
+                self.validate_tenant(parent)
+        
+        serializer.save()
 
 
 class TenantScopedModelViewSet(
@@ -204,48 +310,6 @@ class TenantScopedModelViewSet(
         """
         queryset = super().get_queryset()
         return self.filter_by_tenant(queryset)
-    
-    def perform_create(self, serializer):
-        """
-        Automatically set organization and branch for new objects.
-        Validates that client cannot override tenant context.
-        Always derives organization and branch from request context, never trusts client.
-        """
-        org = self.get_organization()
-        branch = self.get_branch()
-        
-        # Validate that client-supplied organization/branch match the request context
-        # If they don't match, raise PermissionDenied
-        validated_data = serializer.validated_data
-        
-        # Check organization field - reject if client supplies any value
-        # Client cannot override, set to null, or change organization
-        if self.organization_field and self.organization_field in validated_data:
-            client_org = validated_data[self.organization_field]
-            # Reject if client supplies a different organization or tries to null it
-            if client_org is None or (client_org and client_org.pk != org.pk):
-                raise PermissionDenied("Cannot override organization context")
-            # Remove from validated_data to prevent client from setting it
-            del validated_data[self.organization_field]
-        
-        # Check branch field - reject if client supplies any value
-        # Client cannot override, set to null, or change branch
-        if self.branch_field and self.branch_field in validated_data:
-            client_branch = validated_data[self.branch_field]
-            # Reject if client supplies a different branch or tries to null it
-            if client_branch is None or (client_branch and client_branch.pk != branch.pk):
-                raise PermissionDenied("Cannot override branch context")
-            # Remove from validated_data to prevent client from setting it
-            del validated_data[self.branch_field]
-        
-        # Always save with organization and branch from request context
-        save_kwargs = {}
-        if self.organization_field:
-            save_kwargs[self.organization_field] = org
-        if self.branch_field:
-            save_kwargs[self.branch_field] = branch
-        
-        serializer.save(**save_kwargs)
 
 
 class TenantScopedReadOnlyModelViewSet(
