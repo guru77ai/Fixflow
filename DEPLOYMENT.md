@@ -210,3 +210,79 @@ Notes:
   catalog never renders placeholder text.
 - `{% trans variable %}` usages cannot be extracted statically; they resolve
   through the msgid fallback at runtime.
+
+## 12. Upload validation policy (security remediation round 2)
+
+All user uploads are validated server-side before persistence. The shared
+policy lives in `apps/core/file_validation.py`; ModelForms apply it through
+`apps/core.forms.UploadPolicyMixin`, and API uploads call it directly
+(`apps/documents/services.py`).
+
+Per-purpose profiles:
+
+| Purpose | Extensions | Extra rules |
+|---------|-----------|-------------|
+| Images (`ImageField`) | `.jpg .jpeg .png .gif .bmp .webp` | ≤5 MB, full Pillow decode, ≤24 megapixels |
+| Documents (`FileField`) | `.pdf .doc .docx .txt .csv .xls .xlsx .ods .jpg .jpeg .png .gif .bmp .webp .zip .gz` | ≤10 MB, magic-byte signature, structure checks below |
+| Blocked always | `.html .htm .svg .xhtml .js .mjs .css .xml .exe .dll .so .bat .cmd .sh .ps1 .py .php .jsp .asp .aspx .wsf .vbs` | rejected regardless of claimed type |
+
+Content-structure rules (Phase 8): text/CSV must decode as UTF-8 with a low
+control-character ratio; legacy Office (`.doc/.xls`) requires the OLE2
+signature; OOXML/ODF archives must contain their required members
+(`[Content_Types].xml` + `word/` or `xl/`, or `mimetype` + `content.xml`);
+ZIP containers are limited to 500 entries, 200 MB uncompressed, and a 200:1
+compression ratio; gzip streams are decompressed with a hard size bound and
+a 1000:1 ratio limit. Client-declared MIME types and filenames are never
+trusted; stored names are randomized under a tenant prefix
+(`apps/core/storage.py`).
+
+Request-size guards in `config/settings/base.py`:
+`DATA_UPLOAD_MAX_MEMORY_SIZE` (2 MB in memory), `FILE_UPLOAD_MAX_MEMORY_SIZE`
+(2 MB), `DATA_UPLOAD_MAX_NUMBER_FIELDS` (1000). The reverse proxy must also
+cap request bodies (`client_max_body_size 12m` recommended).
+
+## 13. Document authorization policy (security remediation round 2)
+
+Document visibility (invoices, receipts, contracts, versions) is governed by
+one policy, `apps/documents/access.py`, used by list, detail, versions,
+upload, and download:
+
+- Organization documents require an active membership in an active
+  organization and the request's resolved tenant must match.
+- Organization administrators see all organization documents;
+  branch-scoped members see organization-level documents plus documents of
+  their actively granted branches.
+- Documents without an organization are denied for everyone except
+  platform operators (default deny).
+- Downloads are served only through authorization-checked views
+  (`/api/v1/documents/<id>/download/`, `/api/v1/documents/versions/<id>/download/`,
+  `/suppliers/<supplier>/documents/<id>/download/`) as forced, non-sniffable
+  attachments; the public media URL is never a serving path.
+
+## 14. Platform vs tenant permissions
+
+- **Platform operators** (`apps.core.tenant.is_platform_operator`): manage
+  global system settings (`apps/settings`), platform backups, and platform
+  audit paths. Organization owners/administrators never gain these
+  implicitly.
+- **Organization administrators** (`tenant.can_manage_branches`,
+  `tenant.is_organization_owner_or_admin`): manage the branch structure and
+  organization settings of their own organization only.
+- **Organization members**: tenant-scoped access to business modules
+  through `TenantContextPermission` + `TenantScopedMixin`; branch visibility
+  requires an active `BranchUserAccess` grant unless the role grants
+  organization-wide visibility.
+- All lifecycle checks (active membership, active organization, active
+  branch, active grant) run through `apps/core/tenant.py`; no module may use
+  a weaker membership predicate.
+
+CI runs the full suite against PostgreSQL 16 (the production engine) in the
+`postgres` job, including `migrate --plan`, applied migrations, migration
+drift, and all tests; the SQLite job remains as a fast lane. Local
+PostgreSQL run:
+
+```bash
+DATABASE_ENGINE=django.db.backends.postgresql \
+DATABASE_NAME=fixflow DATABASE_USER=postgres DATABASE_PASSWORD=... \
+python manage.py test
+```
