@@ -48,16 +48,23 @@ class AuditLogSelector:
 
     def _tenant_queryset(self, model, **filters):
         """
-        Authorized base queryset: resolved organization only, branch-restricted
-        for callers without organization-wide visibility. Missing tenant
-        context yields an empty queryset (the permission layer has already
-        denied unauthenticated/unauthorized requests).
+        Authorized base queryset: resolved organization only, restricted to
+        the caller's currently authorized branches (plus organization-level
+        events) for callers without organization-wide visibility. The branch
+        set always comes from the shared tenant policy, so a revoked grant
+        takes effect immediately. Missing tenant context yields an empty
+        queryset (the permission layer has already denied the request).
         """
         if self.organization is None:
             return model.objects.none()
         queryset = model.objects.filter(organization=self.organization)
-        if not self._can_see_sensitive_fields() and self.branch is not None:
-            queryset = queryset.filter(Q(branch=self.branch) | Q(branch__isnull=True))
+        if not self._can_see_sensitive_fields():
+            authorized_branches = tenant.get_accessible_branches(
+                self.user, self.organization
+            )
+            queryset = queryset.filter(
+                Q(branch__in=authorized_branches) | Q(branch__isnull=True)
+            )
         return queryset
 
     def _platform_queryset(self, model, **filters):
