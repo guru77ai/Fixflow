@@ -135,13 +135,29 @@ document.addEventListener('DOMContentLoaded', function() {
     if (fileInput) {
         fileInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
-            if (file) {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    preview.innerHTML = '<img src="' + event.target.result + '" alt="Profile Image" class="rounded-circle" width="150" height="150">';
-                };
-                reader.readAsDataURL(file);
+            if (!file) {
+                return;
             }
+            if (!file.type || !file.type.startsWith('image/')) {
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                // event.target.result is a locally generated data: URL from
+                // FileReader; build the element via DOM APIs, never HTML strings.
+                const img = document.createElement('img');
+                img.src = event.target.result;
+                img.alt = 'Profile Image';
+                img.className = 'rounded-circle';
+                img.width = 150;
+                img.height = 150;
+                preview.textContent = '';
+                preview.appendChild(img);
+            };
+            reader.onerror = function() {
+                preview.textContent = '';
+            };
+            reader.readAsDataURL(file);
         });
     }
 });

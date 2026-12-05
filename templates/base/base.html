@@ -117,7 +117,16 @@
             const form = document.createElement('form');
             form.method = 'POST';
             form.action = '{% url "set_language" %}';
-            form.innerHTML = '<input type="hidden" name="language" value="' + lang + '"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">';
+            const langInput = document.createElement('input');
+            langInput.type = 'hidden';
+            langInput.name = 'language';
+            langInput.value = lang;
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrfmiddlewaretoken';
+            csrfInput.value = '{{ csrf_token }}';
+            form.appendChild(langInput);
+            form.appendChild(csrfInput);
             document.body.appendChild(form);
             form.submit();
         }

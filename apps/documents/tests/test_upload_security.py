@@ -44,7 +44,8 @@ class DocumentUploadServiceTests(TenantTestCaseMixin, APITestCase):
     def test_valid_png_upload_stores_randomized_tenant_path(self):
         file = SimpleUploadedFile('invoice report.png', _png_bytes(), content_type='image/png')
         document = DocumentService(self._request()).upload_document(file, {'title': 'Invoice'})
-        self.assertTrue(document['file_url'] is None or f'{self.organization.pk}/' in document['file_url'])
+        self.assertIn('download_url', document)
+        self.assertNotIn('file_url', document)
         stored = Document.objects.get(pk=document['id'])
         self.assertIn(f'uploads/{self.organization.pk}/', stored.file.name)
         self.assertNotIn('invoice report', stored.file.name)
@@ -65,17 +66,20 @@ class DocumentUploadServiceTests(TenantTestCaseMixin, APITestCase):
             DocumentService(self._request()).upload_document(file, {})
 
     def test_html_upload_is_rejected(self):
-        file = SimpleUploadedFile('evil.html', b'<script>alert(1)</script>', content_type='text/html')
+        file = SimpleUploadedFile('evil.html', b'<script>alert(1)</script>',
+                                  content_type='text/html')
         with self.assertRaises(ValidationError):
             DocumentService(self._request()).upload_document(file, {})
 
     def test_executable_extension_is_rejected(self):
-        file = SimpleUploadedFile('tool.exe', b'MZ\x90\x00', content_type='application/octet-stream')
+        file = SimpleUploadedFile('tool.exe', b'MZ\x90\x00',
+                                  content_type='application/octet-stream')
         with self.assertRaises(ValidationError):
             DocumentService(self._request()).upload_document(file, {})
 
     def test_oversized_file_is_rejected(self):
-        file = SimpleUploadedFile('big.pdf', b'%PDF-1.4 ' + b'A' * (11 * 1024 * 1024), content_type='application/pdf')
+        file = SimpleUploadedFile('big.pdf', b'%PDF-1.4 ' + b'A' *
+                                  (11 * 1024 * 1024), content_type='application/pdf')
         with self.assertRaises(ValidationError):
             DocumentService(self._request()).upload_document(file, {})
 
@@ -85,7 +89,8 @@ class DocumentUploadServiceTests(TenantTestCaseMixin, APITestCase):
             DocumentService(self._request()).upload_document(file, {})
 
     def test_corrupt_image_is_rejected(self):
-        file = SimpleUploadedFile('broken.png', b'\x89PNG\r\n\x1a\nnot-really-a-png', content_type='image/png')
+        file = SimpleUploadedFile(
+            'broken.png', b'\x89PNG\r\n\x1a\nnot-really-a-png', content_type='image/png')
         with self.assertRaises(ValidationError):
             DocumentService(self._request()).upload_document(file, {})
 

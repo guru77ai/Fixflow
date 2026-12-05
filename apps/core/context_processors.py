@@ -59,7 +59,7 @@ def settings_context(request):
     }
 
     app_settings = {}
-    for setting in SystemSetting.objects.all():
+    for setting in SystemSetting.objects.filter(is_public=True):
         app_settings[setting.key] = setting.get_value()
     context['app_settings'] = app_settings
 

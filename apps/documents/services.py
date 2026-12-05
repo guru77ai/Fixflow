@@ -24,16 +24,16 @@ class DocumentService:
     """
     Service for document operations.
     """
-    
+
     def __init__(self, request):
         self.request = request
         self.user = request.user
         self.organization = getattr(request, 'organization', None)
-    
+
     def upload_document(self, file, data):
         """
         Upload a new document with security validation.
-        
+
         Validates:
         - User authentication
         - Organization context
@@ -108,9 +108,9 @@ class DocumentService:
             tags=data.get('tags', '')
         )
         self._record_upload_audit(document)
-        
+
         return self.get_document_data(document)
-    
+
     def create_document_version(self, document, file, data):
         """
         Create a new version of a document.
@@ -189,12 +189,14 @@ class DocumentService:
             'file_size': document.file_size,
             'file_size_display': document.get_file_size_display(),
             'file_type': document.file_type,
-            'file_url': document.file.url if document.file else None,
+            'download_url': f'/api/v1/documents/{document.pk}/download/',
             'title': document.title,
             'description': document.description,
             'reference_number': document.reference_number,
             'related_entity_type': document.related_entity_type,
-            'related_entity_id': str(document.related_entity_id) if document.related_entity_id else None,
+            'related_entity_id': (
+                str(document.related_entity_id) if document.related_entity_id else None
+            ),
             'organization': {
                 'id': str(document.organization.id),
                 'name': document.organization.name,
@@ -215,7 +217,7 @@ class DocumentService:
             'created_at': document.created_at.isoformat(),
             'updated_at': document.updated_at.isoformat(),
         }
-    
+
     def get_document_version_data(self, version):
         """
         Get document version data for API responses.
@@ -229,8 +231,12 @@ class DocumentService:
             'version_number': version.version_number,
             'file_name': version.file_name,
             'file_size': version.file_size,
-            'file_size_display': version.get_file_size_display() if hasattr(version, 'get_file_size_display') else f"{version.file_size} bytes",
-            'file_url': version.file.url if version.file else None,
+            'file_size_display': (
+                version.get_file_size_display()
+                if hasattr(version, 'get_file_size_display')
+                else f"{version.file_size} bytes"
+            ),
+            'download_url': f'/api/v1/documents/versions/{version.pk}/download/',
             'description': version.description,
             'uploaded_by': {
                 'id': str(version.uploaded_by.id) if version.uploaded_by else None,

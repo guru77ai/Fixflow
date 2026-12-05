@@ -1,66 +1,53 @@
 """
 Selectors for the documents application.
+
+All access flows through apps.documents.access: the only authorization
+policy for document list, detail, versions, and download. Lookups are
+always bound to the authorized queryset, never by bare primary key.
 """
 from django.db.models import Q
-from .models import Document, DocumentVersion, DocumentType, DocumentCategory
+from apps.core import tenant
+from . import access
+from .models import Document, DocumentVersion, DocumentCategory
 
 
 class DocumentSelector:
     """
     Selector for document queries.
     """
-    
+
     def __init__(self, request):
         self.request = request
         self.user = request.user
         self.organization = getattr(request, 'organization', None)
-    
+
+    def _authorized_queryset(self):
+        return access.get_authorized_documents(self.user, self.organization)
+
     def get_document(self, pk):
         """
-        Get a document by ID.
+        Get a document by ID through the authorized queryset only.
         """
-        try:
-            document = Document.objects.get(pk=pk)
-        except Document.DoesNotExist:
+        queryset = self._authorized_queryset()
+        if queryset is None:
             return None
-
-        if document.organization and not self.has_organization_access(document.organization):
+        document = queryset.filter(pk=pk).first()
+        if document is None:
             return None
-
-        # The resolved tenant context wins: membership in another organization
-        # does not grant access to that organization's documents here.
-        if (
-            self.organization is not None
-            and document.organization is not None
-            and document.organization != self.organization
-            and not self.user.is_superuser
-        ):
-            return None
-
         return self.get_document_data(document)
-    
+
     def get_documents(self, **filters):
         """
-        Get a list of documents, strictly scoped to the current organization.
+        Get a list of documents through the shared authorization policy.
 
-        Client-supplied organization_id filters are ignored: tenant scope comes
-        only from the server-resolved request context (or, for platform
-        superusers without an organization context, from active memberships).
+        The scope is the resolved organization for organization users
+        (branch-restricted for non-admins) and everything for platform
+        operators. Callers without any context receive an empty list,
+        never the unscoped queryset.
         """
-        queryset = Document.objects.all()
-
-        if not self.user.is_authenticated:
+        queryset = self._authorized_queryset()
+        if queryset is None:
             return []
-
-        if self.organization is not None:
-            queryset = queryset.filter(organization=self.organization)
-        elif not self.user.is_superuser:
-            from apps.organizations.models import OrganizationMembership
-            org_ids = OrganizationMembership.objects.filter(
-                user=self.user,
-                is_active=True,
-            ).values_list('organization', flat=True)
-            queryset = queryset.filter(organization_id__in=org_ids)
 
         # Apply additional filters
         if 'document_type' in filters:
@@ -100,21 +87,11 @@ class DocumentSelector:
 
     def has_organization_access(self, organization):
         """
-        Check if user has access to an organization.
+        Check if user has access to an organization via the shared
+        tenant policy (active membership, active organization).
         """
-        if not self.user.is_authenticated:
-            return False
-        
-        if self.user.is_superuser:
-            return True
-        
-        from apps.organizations.models import OrganizationMembership
-        return OrganizationMembership.objects.filter(
-            organization=organization,
-            user=self.user,
-            is_active=True,
-        ).exists()
-    
+        return tenant.has_organization_access(self.user, organization)
+
     def get_document_data(self, document):
         """
         Get document data for responses.
@@ -127,11 +104,14 @@ class DocumentSelector:
             'file_size': document.file_size,
             'file_size_display': document.get_file_size_display(),
             'file_type': document.file_type,
+            'download_url': f'/api/v1/documents/{document.pk}/download/',
             'title': document.title,
             'description': document.description,
             'reference_number': document.reference_number,
             'related_entity_type': document.related_entity_type,
-            'related_entity_id': str(document.related_entity_id) if document.related_entity_id else None,
+            'related_entity_id': (
+                str(document.related_entity_id) if document.related_entity_id else None
+            ),
             'organization': {
                 'id': str(document.organization.id),
                 'name': document.organization.name,
@@ -152,30 +132,29 @@ class DocumentSelector:
             'created_at': document.created_at.isoformat(),
             'updated_at': document.updated_at.isoformat(),
         }
-    
+
     def get_document_versions(self, document_id, **filters):
         """
-        Get versions of a document.
+        Get versions of a document through the authorized queryset.
         """
-        try:
-            document = Document.objects.get(pk=document_id)
-            
-            # Check organization access
-            if document.organization and not self.has_organization_access(document.organization):
-                return []
-            
-            queryset = DocumentVersion.objects.filter(document=document)
-            
-            # Apply filters
-            if 'version_number' in filters:
-                queryset = queryset.filter(version_number=filters['version_number'])
-            
-            return [
-                self.get_document_version_data(version) for version in queryset.order_by('-version_number')
-            ]
-        except Document.DoesNotExist:
+        queryset = self._authorized_queryset()
+        if queryset is None:
             return []
-    
+        document = queryset.filter(pk=document_id).first()
+        if document is None:
+            return []
+
+        versions = DocumentVersion.objects.filter(document=document)
+
+        # Apply filters
+        if 'version_number' in filters:
+            versions = versions.filter(version_number=filters['version_number'])
+
+        return [
+            self.get_document_version_data(version)
+            for version in versions.order_by('-version_number')
+        ]
+
     def get_document_version_data(self, version):
         """
         Get document version data for responses.
@@ -192,7 +171,7 @@ class DocumentSelector:
             } if version.uploaded_by else None,
             'created_at': version.created_at.isoformat(),
         }
-    
+
     def get_document_types(self):
         """
         Get a list of document types.
@@ -204,7 +183,7 @@ class DocumentSelector:
             }
             for choice in Document.DOCUMENT_TYPES
         ]
-    
+
     def get_document_categories(self):
         """
         Get a list of document categories.

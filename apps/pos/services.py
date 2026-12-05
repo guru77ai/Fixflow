@@ -14,14 +14,20 @@ Money, payment state, and stock are server-authoritative:
 import logging
 import uuid
 
-from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.exceptions import ObjectDoesNotExist
-from django.db import transaction, IntegrityError
+from django.db import connection, transaction, IntegrityError
 from django.utils import timezone
 from decimal import Decimal
 from rest_framework.exceptions import ValidationError
 
-from .models import Sale, SaleItem, SalePayment, Receipt, Refund, RefundItem, CashRegister, POSSession
+from .models import (
+    Sale,
+    SaleItem,
+    SalePayment,
+    Receipt,
+    CashRegister,
+    POSSession,
+)
 
 logger = logging.getLogger('apps.pos')
 
@@ -56,7 +62,6 @@ class SaleService:
     @staticmethod
     def _create_sale_locked(data, organization, branch, created_by=None):
         from apps.crm.models import Customer
-        from apps.inventory.models import Product, Service
 
         sale_number = data.get('sale_number')
         if sale_number:
@@ -203,6 +208,12 @@ class SaleService:
         branch_code = branch.code if branch else 'BR'
         date_str = timezone.now().strftime('%Y%m%d')
         prefix = f"{org_code}-{branch_code}-{date_str}"
+
+        if connection.vendor == 'postgresql':
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    'SELECT pg_advisory_xact_lock(hashtext(%s))', [prefix]
+                )
 
         sequence_numbers = []
         for sale_number in Sale.objects.filter(

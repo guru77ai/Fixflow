@@ -4,6 +4,7 @@ Forms for the branches application.
 from django import forms
 from django.utils.translation import gettext_lazy as _
 from .models import Branch
+from apps.core import tenant
 from apps.organizations.models import Organization
 
 
@@ -145,42 +146,7 @@ class BranchForm(forms.ModelForm):
             'class': 'form-check-input',
         })
     )
-    
-    def __init__(self, *args, user=None, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.user = user
-        
-        # Set organization queryset based on user access
-        if user and user.is_authenticated:
-            from apps.organizations.models import OrganizationMembership
-            if user.is_superuser:
-                org_queryset = Organization.objects.all()
-            else:
-                memberships = OrganizationMembership.objects.filter(user=user)
-                org_queryset = Organization.objects.filter(id__in=[m.organization_id for m in memberships])
-            
-            self.fields['organization'].queryset = org_queryset
-            
-            # Set manager queryset based on organization
-            if 'organization' in self.data:
-                org_id = self.data['organization']
-                from django.contrib.auth import get_user_model
-                User = get_user_model()
-                self.fields['manager'].queryset = User.objects.filter(
-                    organization_id=org_id
-                )
-            elif self.instance and self.instance.organization:
-                from django.contrib.auth import get_user_model
-                User = get_user_model()
-                self.fields['manager'].queryset = User.objects.filter(
-                    organization=self.instance.organization
-                )
-            else:
-                self.fields['manager'].queryset = User.objects.none()
-        else:
-            self.fields['organization'].queryset = Organization.objects.none()
-            self.fields['manager'].queryset = User.objects.none()
-    
+
     class Meta:
         model = Branch
         fields = [
@@ -190,20 +156,68 @@ class BranchForm(forms.ModelForm):
             'manager', 'is_main_branch', 'auto_generate_documents',
             'notes', 'is_active'
         ]
-    
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+        if user and user.is_authenticated:
+            # Only organizations the user may actively administer; inactive
+            # or historical membership rows must not appear.
+            if user.is_superuser:
+                org_queryset = Organization.objects.filter(is_active=True)
+            else:
+                org_queryset = Organization.objects.filter(
+                    is_active=True,
+                    memberships__user=user,
+                    memberships__is_active=True,
+                ).distinct()
+                org_queryset = org_queryset.exclude(
+                    pk__in=[
+                        org.pk for org in org_queryset
+                        if not tenant.can_manage_branches(user, org)
+                    ]
+                )
+            self.fields['organization'].queryset = org_queryset
+
+            # The manager must be an active user of the target organization.
+            from django.contrib.auth import get_user_model
+            User = get_user_model()
+            if 'organization' in self.data:
+                org_id = self.data['organization']
+                self.fields['manager'].queryset = User.objects.filter(
+                    organization_id=org_id, is_active=True
+                )
+            elif self.instance and self.instance.organization_id:
+                self.fields['manager'].queryset = User.objects.filter(
+                    organization_id=self.instance.organization_id, is_active=True
+                )
+            else:
+                self.fields['manager'].queryset = User.objects.none()
+        else:
+            self.fields['organization'].queryset = Organization.objects.none()
+            self.fields['manager'].queryset = User.objects.none()
+
     def save(self, commit=True):
         branch = super().save(commit=False)
-        
-        # Set organization if not set
-        if not branch.organization and self.user:
+
+        if self.instance and self.instance.pk:
+            # Tenant ownership is immutable on update: whatever the form
+            # data says, an existing branch keeps its organization.
+            branch.organization_id = (
+                Branch.objects.only('organization_id').get(pk=branch.pk).organization_id
+            )
+        elif not branch.organization and self.user:
             from apps.organizations.models import OrganizationMembership
             membership = OrganizationMembership.objects.filter(
-                user=self.user
-            ).first()
-            if membership:
+                user=self.user, is_active=True
+            ).select_related('organization').first()
+            if membership and membership.organization.is_active and tenant.can_manage_branches(
+                self.user, membership.organization
+            ):
                 branch.organization = membership.organization
-        
+
         if commit:
             branch.save()
-        
+
         return branch

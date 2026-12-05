@@ -2,17 +2,16 @@
 Forms for Inventory module
 """
 from django import forms
-from django.utils.translation import gettext_lazy as _
+from apps.core.forms import UploadPolicyMixin
 from .models import (
     Warehouse, ProductCategory, ProductBrand, UnitOfMeasure,
-    Product, ProductSerialNumber, StockMovement, StockTransfer,
-    StockAdjustment, Service, ServiceCategory
+    Product, Service, ServiceCategory
 )
 
 
-class WarehouseForm(forms.ModelForm):
+class WarehouseForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating warehouses."""
-    
+
     class Meta:
         model = Warehouse
         fields = [
@@ -28,7 +27,7 @@ class WarehouseForm(forms.ModelForm):
 
 class ProductCategoryForm(forms.ModelForm):
     """Form for creating and updating product categories."""
-    
+
     class Meta:
         model = ProductCategory
         fields = [
@@ -41,9 +40,9 @@ class ProductCategoryForm(forms.ModelForm):
         }
 
 
-class ProductBrandForm(forms.ModelForm):
+class ProductBrandForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating product brands."""
-    
+
     class Meta:
         model = ProductBrand
         fields = [
@@ -57,7 +56,7 @@ class ProductBrandForm(forms.ModelForm):
 
 class UnitOfMeasureForm(forms.ModelForm):
     """Form for creating and updating units of measure."""
-    
+
     class Meta:
         model = UnitOfMeasure
         fields = [
@@ -68,9 +67,9 @@ class UnitOfMeasureForm(forms.ModelForm):
         }
 
 
-class ProductForm(forms.ModelForm):
+class ProductForm(UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating products."""
-    
+
     class Meta:
         model = Product
         fields = [
@@ -94,7 +93,7 @@ class ProductForm(forms.ModelForm):
 
 class ServiceForm(forms.ModelForm):
     """Form for creating and updating services."""
-    
+
     class Meta:
         model = Service
         fields = [
@@ -111,7 +110,7 @@ class ServiceForm(forms.ModelForm):
 
 class ServiceCategoryForm(forms.ModelForm):
     """Form for creating and updating service categories."""
-    
+
     class Meta:
         model = ServiceCategory
         fields = [

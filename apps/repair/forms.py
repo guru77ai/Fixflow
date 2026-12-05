@@ -2,7 +2,7 @@
 Forms for Repair module
 """
 from django import forms
-from django.utils.translation import gettext_lazy as _
+from apps.core.forms import UploadPolicyMixin
 from .models import (
     RepairOrder, RepairPart, RepairService, RepairChecklist,
     RepairAttachment, RepairTemplate, RepairStatus, RepairPriority,
@@ -12,7 +12,7 @@ from .models import (
 
 class RepairOrderForm(forms.ModelForm):
     """Form for creating and updating repair orders."""
-    
+
     class Meta:
         model = RepairOrder
         fields = [
@@ -40,12 +40,12 @@ class RepairOrderForm(forms.ModelForm):
             'approval_date': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
             'warranty_expiry': forms.DateInput(attrs={'type': 'date'}),
         }
-    
+
     def __init__(self, *args, **kwargs):
         organization = kwargs.pop('organization', None)
-        branch = kwargs.pop('branch', None)
+        kwargs.pop('branch', None)
         super().__init__(*args, **kwargs)
-        
+
         if organization:
             self.fields['customer'].queryset = self.fields['customer'].queryset.filter(
                 organization=organization
@@ -63,7 +63,7 @@ class RepairOrderForm(forms.ModelForm):
 
 class RepairPartForm(forms.ModelForm):
     """Form for adding parts to a repair order."""
-    
+
     class Meta:
         model = RepairPart
         fields = [
@@ -74,11 +74,11 @@ class RepairPartForm(forms.ModelForm):
         widgets = {
             'notes': forms.Textarea(attrs={'rows': 3}),
         }
-    
+
     def __init__(self, *args, **kwargs):
         organization = kwargs.pop('organization', None)
         super().__init__(*args, **kwargs)
-        
+
         if organization:
             self.fields['part'].queryset = self.fields['part'].queryset.filter(
                 organization=organization
@@ -87,7 +87,7 @@ class RepairPartForm(forms.ModelForm):
 
 class RepairServiceForm(forms.ModelForm):
     """Form for adding services to a repair order."""
-    
+
     class Meta:
         model = RepairService
         fields = [
@@ -98,11 +98,11 @@ class RepairServiceForm(forms.ModelForm):
         widgets = {
             'notes': forms.Textarea(attrs={'rows': 3}),
         }
-    
+
     def __init__(self, *args, **kwargs):
         organization = kwargs.pop('organization', None)
         super().__init__(*args, **kwargs)
-        
+
         if organization:
             self.fields['service'].queryset = self.fields['service'].queryset.filter(
                 organization=organization
@@ -114,7 +114,7 @@ class RepairServiceForm(forms.ModelForm):
 
 class RepairChecklistForm(forms.ModelForm):
     """Form for adding checklist items to a repair order."""
-    
+
     class Meta:
         model = RepairChecklist
         fields = ['item', 'description', 'is_completed', 'sequence']
@@ -123,9 +123,9 @@ class RepairChecklistForm(forms.ModelForm):
         }
 
 
-class RepairAttachmentForm(forms.ModelForm):
+class RepairAttachmentForm(UploadPolicyMixin, forms.ModelForm):
     """Form for adding attachments to a repair order."""
-    
+
     class Meta:
         model = RepairAttachment
         fields = ['file', 'file_type', 'title', 'description']
@@ -136,7 +136,7 @@ class RepairAttachmentForm(forms.ModelForm):
 
 class RepairTemplateForm(forms.ModelForm):
     """Form for creating and updating repair templates."""
-    
+
     class Meta:
         model = RepairTemplate
         fields = [
@@ -151,12 +151,12 @@ class RepairTemplateForm(forms.ModelForm):
             'default_parts': forms.Textarea(attrs={'rows': 5}),
             'default_services': forms.Textarea(attrs={'rows': 5}),
         }
-    
+
     def __init__(self, *args, **kwargs):
         organization = kwargs.pop('organization', None)
         branch = kwargs.pop('branch', None)
         super().__init__(*args, **kwargs)
-        
+
         if organization:
             self.fields['organization'].initial = organization
             self.fields['organization'].disabled = True
@@ -167,7 +167,7 @@ class RepairTemplateForm(forms.ModelForm):
 
 class RepairStatusForm(forms.ModelForm):
     """Form for creating and updating repair statuses."""
-    
+
     class Meta:
         model = RepairStatus
         fields = ['name', 'code', 'description', 'color', 'is_initial', 'is_final', 'sequence']
@@ -175,7 +175,7 @@ class RepairStatusForm(forms.ModelForm):
 
 class RepairPriorityForm(forms.ModelForm):
     """Form for creating and updating repair priorities."""
-    
+
     class Meta:
         model = RepairPriority
         fields = ['name', 'code', 'level', 'color', 'estimated_hours']
@@ -183,7 +183,7 @@ class RepairPriorityForm(forms.ModelForm):
 
 class RepairCategoryForm(forms.ModelForm):
     """Form for creating and updating repair categories."""
-    
+
     class Meta:
         model = RepairCategory
         fields = ['name', 'code', 'description', 'parent', 'icon', 'color', 'is_active']
@@ -191,7 +191,7 @@ class RepairCategoryForm(forms.ModelForm):
 
 class RepairTypeForm(forms.ModelForm):
     """Form for creating and updating repair types."""
-    
+
     class Meta:
         model = RepairType
         fields = [
@@ -203,7 +203,7 @@ class RepairTypeForm(forms.ModelForm):
 # Quick forms for inline creation
 class QuickRepairOrderForm(forms.ModelForm):
     """Simplified form for quick repair order creation."""
-    
+
     class Meta:
         model = RepairOrder
         fields = [
@@ -219,7 +219,7 @@ class QuickRepairOrderForm(forms.ModelForm):
 
 class QuickRepairPartForm(forms.ModelForm):
     """Simplified form for quick part addition."""
-    
+
     class Meta:
         model = RepairPart
         fields = ['part_name', 'quantity', 'unit_cost']
@@ -227,7 +227,7 @@ class QuickRepairPartForm(forms.ModelForm):
 
 class QuickRepairServiceForm(forms.ModelForm):
     """Simplified form for quick service addition."""
-    
+
     class Meta:
         model = RepairService
         fields = ['service_name', 'quantity', 'unit_price']

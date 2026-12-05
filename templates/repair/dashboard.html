@@ -420,6 +420,14 @@
 {% endblock %}
 
 {% block extra_js %}
+{% if stats.status_labels %}{{ stats.status_labels|json_script:"statusDataLabels" }}{% endif %}
+{% if stats.status_counts %}{{ stats.status_counts|json_script:"statusDataCounts" }}{% endif %}
+{% if stats.priority_labels %}{{ stats.priority_labels|json_script:"priorityDataLabels" }}{% endif %}
+{% if stats.priority_counts %}{{ stats.priority_counts|json_script:"priorityDataCounts" }}{% endif %}
+{% if stats.technician_labels %}{{ stats.technician_labels|json_script:"technicianDataLabels" }}{% endif %}
+{% if stats.technician_counts %}{{ stats.technician_counts|json_script:"technicianDataCounts" }}{% endif %}
+{% if stats.device_labels %}{{ stats.device_labels|json_script:"deviceDataLabels" }}{% endif %}
+{% if stats.device_counts %}{{ stats.device_counts|json_script:"deviceDataCounts" }}{% endif %}
 <script src="{% static 'js/chart.min.js' %}"></script>
 <script>
 $(document).ready(function() {
@@ -439,9 +447,9 @@ function initCharts() {
         new Chart(repairsByStatusCtx, {
             type: 'doughnut',
             data: {
-                labels: {{ stats.status_labels|default:"['Received', 'Diagnosed', 'In Progress', 'Completed', 'Delivered']"|safe }},
+                labels: (FixSoftRepair.readJsonData("statusDataLabels", ["Received", "Diagnosed", "In Progress", "Completed", "Delivered"])),
                 datasets: [{
-                    data: {{ stats.status_counts|default:"[0, 0, 0, 0, 0]" }},
+                    data: (FixSoftRepair.readJsonData("statusDataCounts", [0, 0, 0, 0, 0])),
                     backgroundColor: ['#6c757d', '#007bff', '#17a2b8', '#28a745', '#ffc107']
                 }]
             },
@@ -463,9 +471,9 @@ function initCharts() {
         new Chart(repairsByPriorityCtx, {
             type: 'pie',
             data: {
-                labels: {{ stats.priority_labels|default:"['Low', 'Medium', 'High', 'Urgent']"|safe }},
+                labels: (FixSoftRepair.readJsonData("priorityDataLabels", ["Low", "Medium", "High", "Urgent"])),
                 datasets: [{
-                    data: {{ stats.priority_counts|default:"[0, 0, 0, 0]" }},
+                    data: (FixSoftRepair.readJsonData("priorityDataCounts", [0, 0, 0, 0])),
                     backgroundColor: ['#28a745', '#17a2b8', '#ffc107', '#dc3545']
                 }]
             },
@@ -487,10 +495,10 @@ function initCharts() {
         new Chart(repairsByTechnicianCtx, {
             type: 'bar',
             data: {
-                labels: {{ stats.technician_labels|default:"['Technician 1', 'Technician 2', 'Technician 3']"|safe }},
+                labels: (FixSoftRepair.readJsonData("technicianDataLabels", ["Technician 1", "Technician 2", "Technician 3"])),
                 datasets: [{
                     label: '{% trans "Number of Repairs" %}',
-                    data: {{ stats.technician_counts|default:"[0, 0, 0]" }},
+                    data: (FixSoftRepair.readJsonData("technicianDataCounts", [0, 0, 0])),
                     backgroundColor: '#007bff'
                 }]
             },
@@ -517,10 +525,10 @@ function initCharts() {
         new Chart(repairsByDeviceCtx, {
             type: 'bar',
             data: {
-                labels: {{ stats.device_labels|default:"['Phone', 'Laptop', 'Tablet', 'Other']"|safe }},
+                labels: (FixSoftRepair.readJsonData("deviceDataLabels", ["Phone", "Laptop", "Tablet", "Other"])),
                 datasets: [{
                     label: '{% trans "Number of Repairs" %}',
-                    data: {{ stats.device_counts|default:"[0, 0, 0, 0]" }},
+                    data: (FixSoftRepair.readJsonData("deviceDataCounts", [0, 0, 0, 0])),
                     backgroundColor: ['#28a745', '#007bff', '#17a2b8', '#6c757d']
                 }]
             },
@@ -564,7 +572,7 @@ function viewSettings() {
 }
 
 function updateStatus(repairId) {
-    window.location.href = '{% url "repair:repairorder_update" 0 %}'.replace('0', repairId);
+    window.location.href = '{% url "repair:repairorder_list" %}' + repairId + '/edit/';
 }
 
 function contactCustomer(repairId) {

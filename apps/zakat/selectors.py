@@ -9,12 +9,12 @@ class ZakatSelector:
     """
     Selector for zakat queries.
     """
-    
+
     def __init__(self, request):
         self.request = request
         self.user = request.user
-        self.organization = getattr(request, 'current_organization', None)
-    
+        self.organization = getattr(request, 'organization', None)
+
     def get_zakat_data(self):
         """
         Get zakat calculation data.
@@ -25,7 +25,7 @@ class ZakatSelector:
             'payments': self.get_zakat_payments()[:5],
         }
         return data
-    
+
     def get_zakat_settings(self):
         """
         Get zakat settings for the organization.
@@ -35,33 +35,33 @@ class ZakatSelector:
             return self.get_zakat_settings_data(settings)
         except ZakatSettings.DoesNotExist:
             return None
-    
+
     def get_zakat_calculations(self, **filters):
         """
         Get a list of zakat calculations.
         """
         queryset = ZakatCalculation.objects.filter(organization=self.organization)
-        
+
         # Apply filters
         if 'start_date' in filters:
             queryset = queryset.filter(start_date__gte=filters['start_date'])
-        
+
         if 'end_date' in filters:
             queryset = queryset.filter(end_date__lte=filters['end_date'])
-        
+
         if 'calculation_method' in filters:
             queryset = queryset.filter(calculation_method=filters['calculation_method'])
-        
+
         if 'search' in filters and filters['search']:
             search = filters['search']
             queryset = queryset.filter(
                 Q(notes__icontains=search)
             )
-        
+
         return [
             self.get_zakat_calculation_data(calc) for calc in queryset.order_by('-created_at')
         ]
-    
+
     def get_zakat_calculation(self, pk):
         """
         Get a zakat calculation by ID.
@@ -71,23 +71,23 @@ class ZakatSelector:
             return self.get_zakat_calculation_data(calc)
         except ZakatCalculation.DoesNotExist:
             return None
-    
+
     def get_zakat_payments(self, **filters):
         """
         Get a list of zakat payments.
         """
         queryset = ZakatPayment.objects.filter(organization=self.organization)
-        
+
         # Apply filters
         if 'start_date' in filters:
             queryset = queryset.filter(payment_date__gte=filters['start_date'])
-        
+
         if 'end_date' in filters:
             queryset = queryset.filter(payment_date__lte=filters['end_date'])
-        
+
         if 'payment_method' in filters:
             queryset = queryset.filter(payment_method=filters['payment_method'])
-        
+
         if 'search' in filters and filters['search']:
             search = filters['search']
             queryset = queryset.filter(
@@ -95,11 +95,11 @@ class ZakatSelector:
                 Q(reference__icontains=search) |
                 Q(notes__icontains=search)
             )
-        
+
         return [
             self.get_zakat_payment_data(payment) for payment in queryset.order_by('-payment_date')
         ]
-    
+
     def get_zakat_payment(self, pk):
         """
         Get a zakat payment by ID.
@@ -109,13 +109,13 @@ class ZakatSelector:
             return self.get_zakat_payment_data(payment)
         except ZakatPayment.DoesNotExist:
             return None
-    
+
     def get_zakat_history(self):
         """
         Get zakat calculation and payment history.
         """
         history = []
-        
+
         # Add calculations
         for calc in self.get_zakat_calculations():
             history.append({
@@ -123,7 +123,7 @@ class ZakatSelector:
                 'data': calc,
                 'date': calc['created_at']
             })
-        
+
         # Add payments
         for payment in self.get_zakat_payments():
             history.append({
@@ -131,12 +131,12 @@ class ZakatSelector:
                 'data': payment,
                 'date': payment['payment_date']
             })
-        
+
         # Sort by date
         history.sort(key=lambda x: x['date'], reverse=True)
-        
+
         return history
-    
+
     def get_zakat_settings_data(self, settings):
         """
         Get zakat settings data for responses.
@@ -159,7 +159,7 @@ class ZakatSelector:
             'created_at': settings.created_at.isoformat(),
             'updated_at': settings.updated_at.isoformat(),
         }
-    
+
     def get_zakat_calculation_data(self, calc):
         """
         Get zakat calculation data for responses.
@@ -188,7 +188,7 @@ class ZakatSelector:
             } if calc.calculated_by else None,
             'created_at': calc.created_at.isoformat(),
         }
-    
+
     def get_zakat_payment_data(self, payment):
         """
         Get zakat payment data for responses.
@@ -197,7 +197,9 @@ class ZakatSelector:
             'id': str(payment.id),
             'calculation': {
                 'id': str(payment.calculation.id) if payment.calculation else None,
-                'zakat_amount': float(payment.calculation.zakat_amount) if payment.calculation else 0,
+                'zakat_amount': (
+                    float(payment.calculation.zakat_amount) if payment.calculation else 0
+                ),
             } if payment.calculation else None,
             'organization': {
                 'id': str(payment.organization.id),

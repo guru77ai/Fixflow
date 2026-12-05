@@ -433,6 +433,12 @@
 {% endblock %}
 
 {% block extra_js %}
+{% if stats.payment_methods %}{{ stats.payment_methods|json_script:"paymentDataLabels" }}{% endif %}
+{% if stats.sales_by_payment %}{{ stats.sales_by_payment|json_script:"paymentDataCounts" }}{% endif %}
+{% if stats.top_products.names %}{{ stats.top_products.names|json_script:"topProductsDataLabels" }}{% endif %}
+{% if stats.top_products.quantities %}{{ stats.top_products.quantities|json_script:"topProductsDataCounts" }}{% endif %}
+{% if stats.sales_statuses %}{{ stats.sales_statuses|json_script:"salesStatusDataLabels" }}{% endif %}
+{% if stats.sales_status_counts %}{{ stats.sales_status_counts|json_script:"salesStatusDataCounts" }}{% endif %}
 <script src="{% static 'js/chart.min.js' %}"></script>
 <script>
 $(document).ready(function() {
@@ -490,9 +496,9 @@ function initCharts() {
         new Chart(salesByPaymentCtx, {
             type: 'doughnut',
             data: {
-                labels: {{ stats.payment_methods|default:"['Cash', 'Card', 'Mobile']"|safe }},
+                labels: (FixSoftRepair.readJsonData("paymentDataLabels", ["Cash", "Card", "Mobile"])),
                 datasets: [{
-                    data: {{ stats.sales_by_payment|default:"[0, 0, 0]" }},
+                    data: (FixSoftRepair.readJsonData("paymentDataCounts", [0, 0, 0])),
                     backgroundColor: ['#28a745', '#ffc107', '#17a2b8', '#dc3545', '#6610f2']
                 }]
             },
@@ -514,10 +520,10 @@ function initCharts() {
         new Chart(topProductsCtx, {
             type: 'bar',
             data: {
-                labels: {{ stats.top_products.names|default:"['Product 1', 'Product 2', 'Product 3']"|safe }},
+                labels: (FixSoftRepair.readJsonData("topProductsDataLabels", ["Product 1", "Product 2", "Product 3"])),
                 datasets: [{
                     label: '{% trans "Quantity Sold" %}',
-                    data: {{ stats.top_products.quantities|default:"[0, 0, 0]" }},
+                    data: (FixSoftRepair.readJsonData("topProductsDataCounts", [0, 0, 0])),
                     backgroundColor: '#007bff'
                 }]
             },
@@ -544,9 +550,9 @@ function initCharts() {
         new Chart(salesStatusCtx, {
             type: 'pie',
             data: {
-                labels: {{ stats.sales_statuses|default:"['Draft', 'Confirmed', 'Paid', 'Cancelled']"|safe }},
+                labels: (FixSoftRepair.readJsonData("salesStatusDataLabels", ["Draft", "Confirmed", "Paid", "Cancelled"])),
                 datasets: [{
-                    data: {{ stats.sales_status_counts|default:"[0, 0, 0, 0]" }},
+                    data: (FixSoftRepair.readJsonData("salesStatusDataCounts", [0, 0, 0, 0])),
                     backgroundColor: ['#6c757d', '#007bff', '#28a745', '#dc3545']
                 }]
             },
@@ -585,7 +591,7 @@ function viewSettings() {
 }
 
 function viewSale(saleId) {
-    window.location.href = '{% url "pos:sale_detail" 0 %}'.replace('0', saleId);
+    window.location.href = '{% url "pos:sale_list" %}' + saleId + '/';
 }
 
 </script>

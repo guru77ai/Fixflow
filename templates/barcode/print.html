@@ -35,6 +35,8 @@
                                     <option value="">{% trans "Select a product" %}</option>
                                     {% for product in products %}
                                     <option value="{{ product.pk }}">{{ product.name }} ({{ product.code }})</option>
+                                    {% empty %}
+                                    <option value="" disabled>{% trans "No products available for your organization" %}</option>
                                     {% endfor %}
                                 </select>
                             </div>
@@ -148,76 +150,114 @@ function previewBarcodes() {
     const showProductName = document.getElementById('show_product_name').checked;
     const showPrice = document.getElementById('show_price').checked;
     const showCode = document.getElementById('show_code').checked;
-    
+
     if (!productId) {
         alert('{% trans "Please select a product" %}');
         return;
     }
-    
+
     const preview = document.getElementById('barcodePreview');
-    preview.innerHTML = '';
-    
-    // Get product info (in a real implementation, this would come from the server)
+    preview.textContent = '';
+
+    // Product info comes from the option text; both parts are untrusted
+    // database values, so they are only ever assigned via textContent.
     const productSelect = document.getElementById('product');
     const selectedOption = productSelect.options[productSelect.selectedIndex];
-    const productName = selectedOption.text.split(' (')[0];
+    const productName = selectedOption.text.split(' (')[0] || '';
     const productCode = selectedOption.text.match(/\(([^)]+)\)/)?.[1] || '';
-    
-    // Create barcode labels
+
+    // Barcode payloads must respect the selected symbology's charset;
+    // unsupported characters fall back to the sanitized code.
+    const barcodeValue = sanitizeBarcodeValue(productCode, barcodeType);
+
+    // Fixed label geometry: sizes come from a hardcoded switch, so the
+    // style values are trusted constants, not user input.
+    const sizeMap = {
+        small: { width: '150px', height: '80px', fontSize: '10px' },
+        medium: { width: '200px', height: '100px', fontSize: '12px' },
+        large: { width: '250px', height: '120px', fontSize: '14px' }
+    };
+    const size = sizeMap[labelSize] || sizeMap.medium;
+
     for (let i = 0; i < quantity; i++) {
         if (i % labelsPerRow === 0) {
             const row = document.createElement('div');
             row.className = 'row g-3 mb-3';
             preview.appendChild(row);
         }
-        
+
         const col = document.createElement('div');
-        col.className = `col-${12 / labelsPerRow}`;
-        
-        // Determine label dimensions based on size
-        let width, height, fontSize;
-        switch(labelSize) {
-            case 'small':
-                width = '150px';
-                height = '80px';
-                fontSize = '10px';
-                break;
-            case 'medium':
-                width = '200px';
-                height = '100px';
-                fontSize = '12px';
-                break;
-            case 'large':
-                width = '250px';
-                height = '120px';
-                fontSize = '14px';
-                break;
+        col.className = 'col-' + (12 / labelsPerRow);
+
+        const card = document.createElement('div');
+        card.className = 'card border';
+        card.style.width = size.width;
+        card.style.height = size.height;
+        card.style.padding = '8px';
+
+        const inner = document.createElement('div');
+        inner.className = 'text-center';
+        inner.style.fontSize = size.fontSize;
+
+        if (showProductName) {
+            const nameDiv = document.createElement('div');
+            nameDiv.className = 'fw-bold mb-1';
+            nameDiv.textContent = productName;
+            inner.appendChild(nameDiv);
         }
-        
-        col.innerHTML = `
-            <div class="card border" style="width: ${width}; height: ${height}; padding: 8px;">
-                <div class="text-center" style="font-size: ${fontSize};">
-                    ${showProductName ? `<div class="fw-bold mb-1">${productName}</div>` : ''}
-                    ${showCode ? `<div class="text-muted small mb-1">${productCode}</div>` : ''}
-                    <div class="my-2">
-                        <svg id="barcode-svg-${i}" width="100%" height="40"></svg>
-                    </div>
-                    ${showPrice ? `<div class="mt-1">Price: DZD 0.00</div>` : ''}
-                </div>
-            </div>
-        `;
-        
-        preview.lastChild.lastChild.appendChild(col);
-    }
-    
-    // In a real implementation, you would generate actual barcodes here
-    // For now, we'll just show placeholder text
-    for (let i = 0; i < quantity; i++) {
-        const svg = document.getElementById(`barcode-svg-${i}`);
-        if (svg) {
-            svg.innerHTML = `<text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-size="12">BARCODE-${productCode}</text>`;
+
+        if (showCode) {
+            const codeDiv = document.createElement('div');
+            codeDiv.className = 'text-muted small mb-1';
+            codeDiv.textContent = barcodeValue;
+            inner.appendChild(codeDiv);
         }
+
+        const svgWrap = document.createElement('div');
+        svgWrap.className = 'my-2';
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('width', '100%');
+        svg.setAttribute('height', '40');
+        // Placeholder glyph until a real barcode renderer is wired in;
+        // the payload is charset-validated text, inserted via textContent.
+        const placeholder = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        placeholder.setAttribute('x', '50%');
+        placeholder.setAttribute('y', '50%');
+        placeholder.setAttribute('text-anchor', 'middle');
+        placeholder.setAttribute('dominant-baseline', 'middle');
+        placeholder.setAttribute('font-size', '12');
+        placeholder.textContent = 'BARCODE-' + barcodeValue;
+        svg.appendChild(placeholder);
+        svgWrap.appendChild(svg);
+        inner.appendChild(svgWrap);
+
+        if (showPrice) {
+            const priceDiv = document.createElement('div');
+            priceDiv.className = 'mt-1';
+            priceDiv.textContent = 'Price: DZD 0.00';
+            inner.appendChild(priceDiv);
+        }
+
+        card.appendChild(inner);
+        col.appendChild(card);
+        preview.lastChild.appendChild(col);
     }
+}
+
+function sanitizeBarcodeValue(value, barcodeType) {
+    const CODE128_RE = /^[A-Za-z0-9!-/:-@\[-`{-~ ]*$/;
+    const EAN_UPC_RE = /^\d{6,14}$/;
+    const CODE39_RE = /^[A-Z0-9-. $/+%]*$/;
+    if (barcodeType === 'ean13' || barcodeType === 'upc' || barcodeType === 'ean8') {
+        return EAN_UPC_RE.test(value) ? value : '';
+    }
+    if (barcodeType === 'code39') {
+        return CODE39_RE.test(value) ? value : value.replace(/[^A-Z0-9-. $/+%]/gi, '').toUpperCase();
+    }
+    if (CODE128_RE.test(value)) {
+        return value;
+    }
+    return value.replace(/[^ -~]/g, '');
 }
 
 function printBarcodes() {

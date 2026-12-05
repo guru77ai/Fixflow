@@ -10,44 +10,47 @@ class ZakatService:
     """
     Service for zakat calculations and operations.
     """
-    
+
     def __init__(self, request):
         self.request = request
         self.user = request.user
-        self.organization = getattr(request, 'current_organization', None)
-    
+        self.organization = getattr(request, 'organization', None)
+
     def calculate_zakat(self, data):
         """
         Calculate zakat based on the provided data.
         """
         # Get or create zakat settings
         settings = self.get_zakat_settings()
-        
+
         # Calculate eligible assets
         eligible_cash = Decimal(data.get('cash', '0'))
         eligible_inventory = Decimal(data.get('inventory', '0'))
         eligible_receivables = Decimal(data.get('receivables', '0'))
         eligible_financial_assets = Decimal(data.get('financial_assets', '0'))
-        
+
         # Calculate deductible liabilities
         deductible_liabilities = Decimal(data.get('liabilities', '0'))
-        
+
         # Get nisab threshold and zakat rate
-        nisab_threshold = Decimal(data.get('nisab_threshold', settings.default_nisab_threshold if settings else '0'))
-        zakat_rate = Decimal(data.get('zakat_rate', settings.default_zakat_rate if settings else '2.50'))
-        
+        nisab_threshold = Decimal(
+            data.get('nisab_threshold', settings.default_nisab_threshold if settings else '0'))
+        zakat_rate = Decimal(
+            data.get('zakat_rate', settings.default_zakat_rate if settings else '2.50'))
+
         # Calculate total eligible assets
-        total_eligible = eligible_cash + eligible_inventory + eligible_receivables + eligible_financial_assets
-        
+        total_eligible = eligible_cash + eligible_inventory + \
+            eligible_receivables + eligible_financial_assets
+
         # Calculate net eligible assets
         net_eligible = total_eligible - deductible_liabilities
-        
+
         # Calculate zakat amount
         if net_eligible >= nisab_threshold:
             zakat_amount = net_eligible * (zakat_rate / Decimal('100'))
         else:
             zakat_amount = Decimal('0.00')
-        
+
         # Save calculation
         calculation = ZakatCalculation.objects.create(
             organization=self.organization,
@@ -67,7 +70,7 @@ class ZakatService:
             notes=data.get('notes', ''),
             calculated_by=self.user if self.user.is_authenticated else None
         )
-        
+
         return {
             'id': str(calculation.id),
             'calculation_method': calculation.calculation_method,
@@ -86,7 +89,7 @@ class ZakatService:
             'nisab_met': net_eligible >= nisab_threshold,
             'created_at': calculation.created_at.isoformat(),
         }
-    
+
     def get_zakat_settings(self):
         """
         Get zakat settings for the organization.
@@ -95,7 +98,7 @@ class ZakatService:
             return ZakatSettings.objects.get(organization=self.organization)
         except ZakatSettings.DoesNotExist:
             return None
-    
+
     def create_zakat_settings(self, data):
         """
         Create zakat settings for the organization.
@@ -112,16 +115,16 @@ class ZakatService:
             deduct_payables=data.get('deduct_payables', True),
             deduct_loans=data.get('deduct_loans', True)
         )
-        
+
         return self.get_zakat_settings_data(settings)
-    
+
     def update_zakat_settings(self, pk, data):
         """
         Update zakat settings.
         """
         try:
             settings = ZakatSettings.objects.get(pk=pk, organization=self.organization)
-            
+
             if 'default_nisab_threshold' in data:
                 settings.default_nisab_threshold = Decimal(data['default_nisab_threshold'])
             if 'default_zakat_rate' in data:
@@ -140,13 +143,13 @@ class ZakatService:
                 settings.deduct_payables = data['deduct_payables']
             if 'deduct_loans' in data:
                 settings.deduct_loans = data['deduct_loans']
-            
+
             settings.save()
-            
+
             return self.get_zakat_settings_data(settings)
         except ZakatSettings.DoesNotExist:
             return None
-    
+
     def record_zakat_payment(self, data):
         """
         Record a zakat payment.
@@ -163,9 +166,9 @@ class ZakatService:
             notes=data.get('notes', ''),
             recorded_by=self.user if self.user.is_authenticated else None
         )
-        
+
         return self.get_zakat_payment_data(payment)
-    
+
     def get_zakat_settings_data(self, settings):
         """
         Get zakat settings data for API responses.
@@ -188,7 +191,7 @@ class ZakatService:
             'created_at': settings.created_at.isoformat(),
             'updated_at': settings.updated_at.isoformat(),
         }
-    
+
     def get_zakat_payment_data(self, payment):
         """
         Get zakat payment data for API responses.
@@ -197,7 +200,9 @@ class ZakatService:
             'id': str(payment.id),
             'calculation': {
                 'id': str(payment.calculation.id) if payment.calculation else None,
-                'zakat_amount': float(payment.calculation.zakat_amount) if payment.calculation else 0,
+                'zakat_amount': (
+                    float(payment.calculation.zakat_amount) if payment.calculation else 0
+                ),
             } if payment.calculation else None,
             'organization': {
                 'id': str(payment.organization.id),
