@@ -39,17 +39,6 @@ class UserLoginForm(AuthenticationForm):
         super().__init__(*args, **kwargs)
         self.fields.pop('remember_me', None)
 
-    def clean_username(self):
-        username = self.cleaned_data.get('username')
-        if username and '@' in username:
-            # If username contains @, treat it as email
-            try:
-                user = User.objects.get(email=username)
-                return user.username
-            except User.DoesNotExist:
-                return username
-        return username
-
 
 class UserRegistrationForm(UserCreationForm):
     """

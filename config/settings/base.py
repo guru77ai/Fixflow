@@ -243,6 +243,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Custom user model
 AUTH_USER_MODEL = 'accounts.User'
 
+# Accept both email addresses and usernames at login
+AUTHENTICATION_BACKENDS = ['apps.accounts.backends.EmailOrUsernameModelBackend']
+
 # Login URL (accounts frontend routes are mounted unlocalized)
 LOGIN_URL = 'accounts:login'
 LOGIN_REDIRECT_URL = 'dashboard'
