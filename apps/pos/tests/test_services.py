@@ -6,6 +6,7 @@ import uuid as uuid_lib
 from decimal import Decimal
 
 from django.db import IntegrityError
+from django.db.models import Sum as models_sum
 from django.test import TestCase
 from django.urls import reverse
 from rest_framework import status
@@ -405,3 +406,106 @@ class SaleAPITests(TenantTestCaseMixin, APITestCase):
             **self._headers(),
         )
         self.assertEqual(response.status_code, 400)
+
+
+class DatabaseInvariantTests(TenantTestCaseMixin, TestCase):
+    """Phase 12: transaction rollback, oversell prevention, uniqueness."""
+
+    def setUp(self):
+        super().setUp()
+        self.product = make_product(
+            self.organization, self.branch, current_stock=5
+        )
+
+    def _create_draft_sale(self, quantity=2):
+        return SaleService.create_sale(
+            {
+                'items': [
+                    {
+                        'product_id': str(self.product.pk),
+                        'quantity': quantity,
+                        'unit_price': '10.00',
+                    }
+                ],
+            },
+            self.organization,
+            self.branch,
+            self.user,
+        )
+
+    def test_failed_confirmation_rolls_back_completely(self):
+        sale = self._create_draft_sale(quantity=10)
+        self.product.current_stock = Decimal('5')
+        self.product.save(update_fields=['current_stock'])
+
+        with self.assertRaises(DRFValidationError):
+            SaleService.confirm_sale(sale, performed_by=self.user)
+
+        sale.refresh_from_db()
+        self.assertEqual(sale.status, 'draft')
+        self.assertEqual(StockMovement.objects.filter(reference_number=sale.sale_number).count(), 0)
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.current_stock, Decimal('5'))
+
+    def test_oversell_is_rejected(self):
+        sale = self._create_draft_sale(quantity=6)
+        self.product.current_stock = Decimal('5')
+        self.product.save(update_fields=['current_stock'])
+
+        with self.assertRaises(DRFValidationError):
+            SaleService.record_stock_out(sale, performed_by=self.user)
+
+        self.product.refresh_from_db()
+        self.assertEqual(self.product.current_stock, Decimal('5'))
+
+    def test_sale_number_is_database_unique(self):
+        sale = self._create_draft_sale()
+        duplicate = Sale(
+            organization=self.organization,
+            branch=self.branch,
+            sale_number=sale.sale_number,
+            subtotal=Decimal('1.00'),
+            tax_amount=Decimal('0.00'),
+            total_amount=Decimal('1.00'),
+        )
+        with self.assertRaises(IntegrityError):
+            duplicate.save()
+
+    def test_concurrent_stock_decrement_never_oversells(self):
+        """
+        Two parallel confirmations of different sales for the same product
+        must not oversell. Requires real row-level locking (PostgreSQL);
+        SQLite serializes writers, so the invariant holds trivially there.
+        """
+        from decimal import Decimal as D
+        import threading
+
+        sale_a = self._create_draft_sale(quantity=3)
+        sale_b = self._create_draft_sale(quantity=3)
+        self.product.current_stock = D('5')
+        self.product.save(update_fields=['current_stock'])
+
+        errors = []
+        barrier = threading.Barrier(2)
+
+        def confirm(target_sale):
+            try:
+                barrier.wait(timeout=10)
+                SaleService.confirm_sale(target_sale, performed_by=self.user)
+            except Exception as exc:
+                errors.append(exc)
+
+        thread_a = threading.Thread(target=confirm, args=(sale_a,))
+        thread_b = threading.Thread(target=confirm, args=(sale_b,))
+        thread_a.start()
+        thread_b.start()
+        thread_a.join(timeout=30)
+        thread_b.join(timeout=30)
+
+        self.product.refresh_from_db()
+        total_out = StockMovement.objects.filter(
+            product=self.product, movement_type='out'
+        ).aggregate(total=models_sum('quantity'))['total'] or D('0')
+        self.assertLessEqual(total_out, D('5'))
+        self.assertEqual(self.product.current_stock, D('5') - total_out)
+        self.assertGreaterEqual(len(errors), 1)
