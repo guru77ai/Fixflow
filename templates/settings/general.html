@@ -27,7 +27,7 @@
                             <tbody>
                                 {% for setting in settings %}
                                 <tr>
-                                    <td>{{ setting.key|default:setting.name|default:"-" }}</td>
+                                    <td>{{ setting.key|default:"-" }}</td>
                                     <td>{{ setting.value|default:"-" }}</td>
                                 </tr>
                                 {% empty %}

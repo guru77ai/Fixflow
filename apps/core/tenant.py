@@ -21,6 +21,21 @@ logger = logging.getLogger(__name__)
 ADMIN_ROLE_CODES = ('admin', 'super_admin', 'owner')
 
 
+def is_platform_operator(user):
+    """True for platform operators only.
+
+    Platform operators manage platform-wide resources (system settings,
+    backups, platform audits). Being an organization owner/admin does NOT
+    confer platform privileges. Must match ``PlatformOperatorPermission``.
+    """
+    return bool(
+        user
+        and getattr(user, 'is_authenticated', False)
+        and getattr(user, 'is_staff', False)
+        and getattr(user, 'is_superuser', False)
+    )
+
+
 def get_active_membership(user, organization):
     """Return the user's active membership for an organization, or None."""
     if not getattr(user, 'is_authenticated', False):

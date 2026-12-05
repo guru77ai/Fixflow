@@ -19,6 +19,7 @@ EXEMPT_URL_NAMES = frozenset({
     'login', 'logout', 'register', 'password_reset', 'password_reset_done',
     'password_reset_confirm', 'password_reset_complete', 'password_change',
     'profile', 'profile_edit', 'settings', 'set_language',
+    'general_settings',
     'organization_select', 'branch_select',
     'organization_create', 'organization_list',
 })
