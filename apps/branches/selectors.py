@@ -2,6 +2,7 @@
 Selectors for the branches application.
 """
 from django.db.models import Q
+from apps.core import tenant
 from .models import Branch, BranchUserAccess
 from apps.organizations.models import Organization
 
@@ -140,25 +141,14 @@ class BranchSelector:
         """
         if not self.user.is_authenticated:
             return False
-        
+
         if self.user.is_superuser:
             return True
-        
-        # Check direct branch access
-        if BranchUserAccess.objects.filter(
-            branch=branch,
-            user=self.user,
-            can_access=True
-        ).exists():
-            return True
-        
-        # Check organization membership with all branch access
-        from apps.organizations.models import OrganizationMembership
-        return OrganizationMembership.objects.filter(
-            organization=branch.organization,
-            user=self.user,
-            can_access_all_branches=True
-        ).exists()
+
+        # Visibility follows the shared tenant policy: active membership,
+        # active organization, and either an active branch grant or the
+        # organization-wide visibility capability.
+        return tenant.has_branch_access(self.user, branch.organization, branch)
     
     def get_branch_data(self, branch):
         """

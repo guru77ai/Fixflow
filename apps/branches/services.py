@@ -1,6 +1,22 @@
 """
 Services for the branches application.
+
+Branch administration (create/update/deactivate, manager assignment) is an
+organization-administration capability: it requires the strict
+organization-admin predicate (``tenant.can_manage_branches``). Ordinary
+membership, ``can_access_all_branches`` (branch visibility), and branch
+access grants must never confer it.
+
+The service re-checks the policy even though the views also enforce it, so
+direct service callers cannot bypass authorization. All mutations are
+recorded in the audit log.
 """
+from django.utils.translation import gettext_lazy as _
+from rest_framework.exceptions import PermissionDenied
+
+from apps.audit_logs.services import AuditLogService
+from apps.core import tenant
+
 from .models import Branch, BranchUserAccess
 from apps.organizations.models import Organization
 
@@ -14,18 +30,66 @@ class BranchService:
         self.request = request
         self.user = request.user
     
+    def _require_branch_manager(self, organization):
+        if not tenant.can_manage_branches(self.user, organization):
+            raise PermissionDenied('Branch administration privileges required.')
+
+    def _audit_context(self):
+        return {
+            'ip_address': getattr(self.request, 'META', {}).get('REMOTE_ADDR'),
+            'request_path': getattr(self.request, 'path', None),
+            'user_agent': getattr(self.request, 'META', {}).get('HTTP_USER_AGENT', '')[:255],
+        }
+
+    def _resolve_target_organization(self, data):
+        """
+        Branch tenant ownership comes from the validated tenant context, never
+        from client data. Platform operators may target another organization
+        explicitly; everyone else manages the resolved organization only.
+        """
+        organization = getattr(self.request, 'organization', None)
+        if organization is None and tenant.is_platform_operator(self.user):
+            organization_id = data.get('organization_id')
+            if organization_id:
+                organization = Organization.objects.filter(
+                    pk=organization_id, is_active=True
+                ).first()
+            return organization
+        if organization is not None and data.get('organization_id'):
+            if str(data['organization_id']) != str(organization.pk):
+                raise PermissionDenied(
+                    'Branches can only be created in the active organization.'
+                )
+        return organization
+
+    def _validate_manager(self, manager_id, organization):
+        """
+        A branch manager must be an active user belonging to the same
+        organization; cross-tenant assignments are rejected.
+        """
+        if not manager_id:
+            return None
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        manager = User.objects.filter(
+            pk=manager_id, organization=organization, is_active=True
+        ).first()
+        if manager is None:
+            raise PermissionDenied(
+                'Branch manager must be an active member of the same organization.'
+            )
+        return manager
+
     def create_branch(self, data):
         """
-        Create a new branch.
+        Create a new branch (organization administrators only).
         """
-        organization_id = data.get('organization_id')
-        
-        # Check if user has access to the organization
-        if not self.has_organization_access(organization_id):
-            return None
-        
-        organization = Organization.objects.get(pk=organization_id)
-        
+        organization = self._resolve_target_organization(data)
+        if organization is None or not organization.is_active:
+            raise PermissionDenied('Active organization context required.')
+        self._require_branch_manager(organization)
+
+        manager = self._validate_manager(data.get('manager_id'), organization)
         branch = Branch.objects.create(
             organization=organization,
             code=data.get('code'),
@@ -39,7 +103,7 @@ class BranchService:
             secondary_phone=data.get('secondary_phone', ''),
             email=data.get('email', ''),
             website=data.get('website', ''),
-            manager_id=data.get('manager_id'),
+            manager=manager,
             is_main_branch=data.get('is_main_branch', False),
             auto_generate_documents=data.get('auto_generate_documents', True),
             next_sale_number=data.get('next_sale_number', 1),
@@ -48,116 +112,110 @@ class BranchService:
             notes=data.get('notes', ''),
             is_active=data.get('is_active', True)
         )
-        
+        AuditLogService.record(
+            'create', self.user, entity=branch,
+            notes='Branch created',
+            organization=organization, branch=branch,
+            **self._audit_context(),
+        )
         return self.get_branch_data(branch)
-    
+
     def update_branch(self, pk, data, partial=False):
         """
-        Update a branch.
+        Update a branch (organization administrators only).
+
+        Tenant ownership is immutable: client-supplied organization/branch
+        identifiers are ignored, so a branch can never be moved between
+        organizations through an update.
         """
         try:
-            branch = Branch.objects.get(pk=pk)
-            
-            # Check permissions
-            if not self.has_branch_access(branch):
-                return None
-            
-            # Update fields
-            if 'code' in data:
-                branch.code = data['code']
-            if 'name' in data:
-                branch.name = data['name']
-            if 'address' in data:
-                branch.address = data['address']
-            if 'city' in data:
-                branch.city = data['city']
-            if 'state' in data:
-                branch.state = data['state']
-            if 'postal_code' in data:
-                branch.postal_code = data['postal_code']
-            if 'country' in data:
-                branch.country = data['country']
-            if 'phone' in data:
-                branch.phone = data['phone']
-            if 'secondary_phone' in data:
-                branch.secondary_phone = data['secondary_phone']
-            if 'email' in data:
-                branch.email = data['email']
-            if 'website' in data:
-                branch.website = data['website']
-            if 'manager_id' in data:
-                branch.manager_id = data['manager_id']
-            if 'is_main_branch' in data:
-                branch.is_main_branch = data['is_main_branch']
-            if 'auto_generate_documents' in data:
-                branch.auto_generate_documents = data['auto_generate_documents']
-            if 'notes' in data:
-                branch.notes = data['notes']
-            if 'is_active' in data:
-                branch.is_active = data['is_active']
-            
-            branch.save()
-            
-            return self.get_branch_data(branch)
-        except Branch.DoesNotExist:
+            branch = Branch.objects.select_related('organization').get(pk=pk)
+        except (Branch.DoesNotExist, ValueError, TypeError):
             return None
-    
+
+        self._require_branch_manager(branch.organization)
+
+        # Privileged metadata: never mutable through this path.
+        data = {
+            key: value for key, value in data.items()
+            if key not in ('organization', 'organization_id', 'branch_id', 'id')
+        }
+
+        if 'manager_id' in data:
+            data['manager'] = self._validate_manager(
+                data.pop('manager_id'), branch.organization
+            )
+
+        mutable = (
+            'code', 'name', 'address', 'city', 'state', 'postal_code',
+            'country', 'phone', 'secondary_phone', 'email', 'website',
+            'manager', 'is_main_branch', 'auto_generate_documents',
+            'notes', 'is_active',
+        )
+        changed = []
+        for field in mutable:
+            if field in data:
+                setattr(branch, field, data[field])
+                changed.append(field)
+        if changed:
+            branch.save()
+            AuditLogService.record(
+                'update', self.user, entity=branch,
+                changed_fields=sorted(changed),
+                notes='Branch updated (%s)' % ', '.join(sorted(changed)),
+                organization=branch.organization, branch=branch,
+                **self._audit_context(),
+            )
+
+        return self.get_branch_data(branch)
+
     def delete_branch(self, pk):
         """
-        Delete a branch.
+        Deactivate a branch (organization administrators only).
         """
         try:
-            branch = Branch.objects.get(pk=pk)
-            
-            # Check permissions
-            if not self.has_branch_access(branch):
-                return False
-            
-            # Soft delete
-            branch.is_active = False
-            branch.save()
-            
-            return True
-        except Branch.DoesNotExist:
+            branch = Branch.objects.select_related('organization').get(pk=pk)
+        except (Branch.DoesNotExist, ValueError, TypeError):
             return False
-    
+
+        self._require_branch_manager(branch.organization)
+
+        branch.is_active = False
+        branch.save()
+        AuditLogService.record(
+            'delete', self.user, entity=branch,
+            notes='Branch deactivated',
+            organization=branch.organization, branch=branch,
+            **self._audit_context(),
+        )
+        return True
+
     def has_organization_access(self, organization_id):
         """
-        Check if user has access to an organization.
+        Check if the user has *administrative* access to the organization:
+        active membership plus the branch-management capability.
         """
-        from apps.organizations.models import OrganizationMembership
-        
-        if self.user.is_superuser:
-            return True
-        
-        return OrganizationMembership.objects.filter(
-            organization_id=organization_id,
-            user=self.user
-        ).exists()
-    
+        if not getattr(self.user, 'is_authenticated', False):
+            return False
+
+        organization = Organization.objects.filter(
+            pk=organization_id, is_active=True
+        ).first()
+        if organization is None:
+            return False
+        return tenant.can_manage_branches(self.user, organization)
+
     def has_branch_access(self, branch):
         """
-        Check if user has access to a branch.
+        Check if user may view/access a branch (visibility, not
+        administration). Uses the shared tenant policy.
         """
-        if self.user.is_superuser:
-            return True
-        
-        # Check direct branch access
-        if BranchUserAccess.objects.filter(
-            branch=branch,
-            user=self.user,
-            can_access=True
-        ).exists():
-            return True
-        
-        # Check organization membership with all branch access
-        from apps.organizations.models import OrganizationMembership
-        return OrganizationMembership.objects.filter(
-            organization=branch.organization,
-            user=self.user,
-            can_access_all_branches=True
-        ).exists()
-    
+        if not getattr(self.user, 'is_authenticated', False):
+            return False
+        return branch.pk in tenant.get_accessible_branches(
+            self.user, branch.organization
+        ).values_list('pk', flat=True)
+
     def get_branch_data(self, branch):
         """
         Get branch data for API responses.
@@ -187,11 +245,6 @@ class BranchService:
                 'first_name': branch.manager.first_name if branch.manager else None,
                 'last_name': branch.manager.last_name if branch.manager else None,
             } if branch.manager else None,
-            'warehouse': {
-                'id': str(branch.warehouse.id) if branch.warehouse else None,
-                'name': branch.warehouse.name if branch.warehouse else None,
-                'code': branch.warehouse.code if branch.warehouse else None,
-            } if branch.warehouse else None,
             'is_main_branch': branch.is_main_branch,
             'auto_generate_documents': branch.auto_generate_documents,
             'next_sale_number': branch.next_sale_number,

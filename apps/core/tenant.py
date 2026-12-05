@@ -47,6 +47,39 @@ def get_active_membership(user, organization):
     ).select_related('role').first()
 
 
+def is_organization_owner_or_admin(user, organization):
+    """
+    Strict administrative capability: organization owner/admin (is_owner,
+    is_admin, or an admin role code) or platform operator.
+
+    Unlike :func:`is_organization_admin` (which also accepts
+    ``can_access_all_branches`` for branch *visibility*), this predicate is
+    for organization *administration* such as managing the branch structure;
+    ``can_access_all_branches`` alone must never confer administrative
+    rights.
+    """
+    membership = get_active_membership(user, organization)
+    if not membership:
+        return False
+    if getattr(user, 'is_superuser', False):
+        return True
+    if membership.is_owner or membership.is_admin:
+        return True
+    role_code = getattr(membership.role, 'code', None)
+    return role_code in ADMIN_ROLE_CODES
+
+
+def can_manage_branches(user, organization):
+    """
+    Branch-management capability (create/update/deactivate branches and
+    assign branch managers). Requires an active membership with the strict
+    organization-admin capability defined above.
+    """
+    if organization is None:
+        return False
+    return is_organization_owner_or_admin(user, organization)
+
+
 def is_organization_admin(user, organization):
     """True if the user's active membership grants organization-wide admin rights."""
     membership = get_active_membership(user, organization)

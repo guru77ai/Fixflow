@@ -13,6 +13,7 @@ from .models import Branch, BranchUserAccess
 from .forms import BranchForm
 from .services import BranchService
 from .selectors import BranchSelector
+from apps.core import tenant
 from apps.core.api_base import TenantAPIView
 
 
@@ -74,14 +75,18 @@ def branch_list_view(request):
 @login_required
 def branch_create_view(request):
     """
-    Create a new branch.
+    Create a new branch (organization administrators only).
     """
+    if not tenant.can_manage_branches(request.user, getattr(request, 'organization', None)):
+        messages.error(request, _('Branch administration privileges required.'))
+        return redirect('branch_list')
+
     if request.method == 'POST':
         form = BranchForm(request.POST, request.FILES, user=request.user)
         if form.is_valid():
             branch = form.save()
             messages.success(request, _('Branch created successfully.'))
-            return redirect('branches:list')
+            return redirect('branch_list')
     else:
         form = BranchForm(user=request.user)
     
@@ -104,7 +109,7 @@ def branch_detail_view(request, pk):
     
     if not branch_data:
         messages.error(request, _('You do not have access to this branch.'))
-        return redirect('branches:list')
+        return redirect('branch_list')
     
     context = {
         'page_title': branch.name,
@@ -122,16 +127,16 @@ def branch_edit_view(request, pk):
     branch = get_object_or_404(Branch, pk=pk)
     selector = BranchSelector(request)
     
-    if not selector.has_branch_access(branch):
-        messages.error(request, _('You do not have access to this branch.'))
-        return redirect('branches:list')
+    if not tenant.can_manage_branches(request.user, branch.organization):
+        messages.error(request, _('Branch administration privileges required.'))
+        return redirect('branch_list')
     
     if request.method == 'POST':
         form = BranchForm(request.POST, request.FILES, instance=branch, user=request.user)
         if form.is_valid():
             form.save()
             messages.success(request, _('Branch updated successfully.'))
-            return redirect('branches:detail', pk=branch.id)
+            return redirect('branch_detail', pk=branch.id)
     else:
         form = BranchForm(instance=branch, user=request.user)
     
@@ -152,16 +157,16 @@ def branch_delete_view(request, pk):
     branch = get_object_or_404(Branch, pk=pk)
     selector = BranchSelector(request)
     
-    if not selector.has_branch_access(branch):
-        messages.error(request, _('You do not have access to this branch.'))
-        return redirect('branches:list')
+    if not tenant.can_manage_branches(request.user, branch.organization):
+        messages.error(request, _('Branch administration privileges required.'))
+        return redirect('branch_list')
     
     if request.method == 'POST':
         # Soft delete
         branch.is_active = False
         branch.save()
         messages.success(request, _('Branch deleted successfully.'))
-        return redirect('branches:list')
+        return redirect('branch_list')
     
     context = {
         'page_title': _('Delete Branch'),
