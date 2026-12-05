@@ -7,12 +7,18 @@ from decimal import Decimal
 
 from django.db import IntegrityError
 from django.db.models import Sum as models_sum
-from django.test import TestCase
+from django.test import TestCase, TransactionTestCase
 from django.urls import reverse
 from rest_framework.exceptions import ValidationError as DRFValidationError
 from rest_framework.test import APITestCase
 
-from apps.core.tests.utils import TenantTestCaseMixin
+from apps.core.tests.utils import (
+    TenantTestCaseMixin,
+    create_branch,
+    create_membership,
+    create_organization,
+    create_user,
+)
 from apps.inventory.models import Product, StockMovement
 from apps.pos.models import Sale, SaleItem
 from apps.pos.services import SaleService
@@ -165,19 +171,37 @@ class SaleNumberingTests(TenantTestCaseMixin, TestCase):
         self.assertEqual(len(numbers), 2)
         self.assertEqual(len(set(numbers)), 2)
 
+
+class SaleNumberConcurrencyTests(TransactionTestCase):
+    """Phase 12: sale numbering must hold under real concurrent transactions.
+
+    Uses TransactionTestCase so fixtures are committed and visible to the
+    worker threads' separate database connections.
+    """
+
+    def setUp(self):
+        self.user = create_user(email='admin@example.com', username='admin')
+        self.organization = create_organization()
+        self.branch = create_branch(self.organization)
+        create_membership(self.user, self.organization, is_admin=True)
+
     def test_concurrent_creation_yields_unique_numbers(self):
         import concurrent.futures
 
-        from django.db import connection
+        from django.db import close_old_connections, connection
+
         if connection.vendor != 'postgresql':
             self.skipTest(
                 'Parallel write transactions require PostgreSQL; SQLite locks the test database.'
             )
 
         def create(_):
-            return SaleService.create_sale(
-                {'items': []}, self.organization, self.branch, self.user
-            )
+            try:
+                return SaleService.create_sale(
+                    {'items': []}, self.organization, self.branch, self.user
+                )
+            finally:
+                close_old_connections()
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
             sales = list(pool.map(create, range(12)))
