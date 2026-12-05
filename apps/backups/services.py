@@ -109,11 +109,7 @@ class BackupService:
             file_size = os.path.getsize(file_path)
             
             # Get organization from request using canonical attribute
-            organization = None
-            if hasattr(self.request, 'organization') and self.request.organization:
-                organization = self.request.organization
-            elif hasattr(self.request, 'current_organization') and self.request.current_organization:
-                organization = self.request.current_organization
+            organization = getattr(self.request, 'organization', None)
             
             # Create backup record
             backup = Backup.objects.create(

@@ -11,6 +11,7 @@ from rest_framework import status
 from .models import AuditLog, FinancialAuditLog
 from .services import AuditLogService
 from .selectors import AuditLogSelector
+from apps.core.api_base import TenantAPIView
 
 
 # Frontend Views
@@ -33,11 +34,10 @@ def audit_log_list_view(request):
 
 # API Views
 
-class AuditLogListAPIView(APIView):
+class AuditLogListAPIView(TenantAPIView):
     """
     API endpoint for listing audit logs.
     """
-    permission_classes = [IsAuthenticated]
     
     def get(self, request):
         selector = AuditLogSelector(request)
@@ -45,11 +45,10 @@ class AuditLogListAPIView(APIView):
         return Response(audit_logs)
 
 
-class AuditLogDetailAPIView(APIView):
+class AuditLogDetailAPIView(TenantAPIView):
     """
     API endpoint for audit log details.
     """
-    permission_classes = [IsAuthenticated]
     
     def get(self, request, pk):
         selector = AuditLogSelector(request)

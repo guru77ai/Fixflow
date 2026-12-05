@@ -13,6 +13,7 @@ from .models import Branch, BranchUserAccess
 from .forms import BranchForm
 from .services import BranchService
 from .selectors import BranchSelector
+from apps.core.api_base import TenantAPIView
 
 
 # Frontend Views
@@ -172,11 +173,10 @@ def branch_delete_view(request, pk):
 
 # API Views
 
-class BranchListAPIView(APIView):
+class BranchListAPIView(TenantAPIView):
     """
     API endpoint for listing branches.
     """
-    permission_classes = [IsAuthenticated]
     
     def get(self, request):
         selector = BranchSelector(request)
@@ -194,11 +194,10 @@ class BranchListAPIView(APIView):
         )
 
 
-class BranchDetailAPIView(APIView):
+class BranchDetailAPIView(TenantAPIView):
     """
     API endpoint for branch details.
     """
-    permission_classes = [IsAuthenticated]
     
     def get(self, request, pk):
         selector = BranchSelector(request)

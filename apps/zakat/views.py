@@ -10,6 +10,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 from .services import ZakatService
 from .selectors import ZakatSelector
+from apps.core.api_base import TenantAPIView
 
 
 # Frontend Views
@@ -54,11 +55,10 @@ def zakat_report_view(request):
 
 # API Views
 
-class ZakatCalculateAPIView(APIView):
+class ZakatCalculateAPIView(TenantAPIView):
     """
     API endpoint for zakat calculation.
     """
-    permission_classes = [IsAuthenticated]
     
     def post(self, request):
         service = ZakatService(request)
@@ -66,11 +66,10 @@ class ZakatCalculateAPIView(APIView):
         return Response(calculation)
 
 
-class ZakatHistoryAPIView(APIView):
+class ZakatHistoryAPIView(TenantAPIView):
     """
     API endpoint for zakat history.
     """
-    permission_classes = [IsAuthenticated]
     
     def get(self, request):
         selector = ZakatSelector(request)

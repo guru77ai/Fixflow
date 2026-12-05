@@ -10,6 +10,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 from .services import ReportService
 from .selectors import ReportSelector
+from apps.core.api_base import TenantAPIView
 
 
 # Frontend Views
@@ -96,11 +97,10 @@ def financial_report_view(request):
 
 # API Views
 
-class ReportDashboardAPIView(APIView):
+class ReportDashboardAPIView(TenantAPIView):
     """
     API endpoint for reports dashboard.
     """
-    permission_classes = [IsAuthenticated]
     
     def get(self, request):
         selector = ReportSelector(request)
@@ -108,11 +108,10 @@ class ReportDashboardAPIView(APIView):
         return Response(report_data)
 
 
-class SalesReportAPIView(APIView):
+class SalesReportAPIView(TenantAPIView):
     """
     API endpoint for sales report.
     """
-    permission_classes = [IsAuthenticated]
     
     def get(self, request):
         selector = ReportSelector(request)
@@ -120,11 +119,10 @@ class SalesReportAPIView(APIView):
         return Response(sales_data)
 
 
-class RepairReportAPIView(APIView):
+class RepairReportAPIView(TenantAPIView):
     """
     API endpoint for repair report.
     """
-    permission_classes = [IsAuthenticated]
     
     def get(self, request):
         selector = ReportSelector(request)
@@ -132,11 +130,10 @@ class RepairReportAPIView(APIView):
         return Response(repair_data)
 
 
-class InventoryReportAPIView(APIView):
+class InventoryReportAPIView(TenantAPIView):
     """
     API endpoint for inventory report.
     """
-    permission_classes = [IsAuthenticated]
     
     def get(self, request):
         selector = ReportSelector(request)
@@ -144,11 +141,10 @@ class InventoryReportAPIView(APIView):
         return Response(inventory_data)
 
 
-class FinancialReportAPIView(APIView):
+class FinancialReportAPIView(TenantAPIView):
     """
     API endpoint for financial report.
     """
-    permission_classes = [IsAuthenticated]
     
     def get(self, request):
         selector = ReportSelector(request)

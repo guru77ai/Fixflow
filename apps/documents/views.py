@@ -18,6 +18,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from .models import Document
 from .selectors import DocumentSelector
 from .services import DocumentService
+from apps.core.api_base import TenantAPIView
 
 logger = logging.getLogger('apps.security')
 
@@ -54,11 +55,10 @@ def document_list_view(request):
 
 # API Views
 
-class DocumentListAPIView(APIView):
+class DocumentListAPIView(TenantAPIView):
     """
     API endpoint for listing documents.
     """
-    permission_classes = [IsAuthenticated]
     
     def get(self, request):
         selector = DocumentSelector(request)
@@ -66,11 +66,10 @@ class DocumentListAPIView(APIView):
         return Response(documents)
 
 
-class DocumentDetailAPIView(APIView):
+class DocumentDetailAPIView(TenantAPIView):
     """
     API endpoint for document details.
     """
-    permission_classes = [IsAuthenticated]
     
     def get(self, request, pk):
         selector = DocumentSelector(request)
@@ -80,12 +79,11 @@ class DocumentDetailAPIView(APIView):
         return Response({'error': 'Document not found'}, status=status.HTTP_404_NOT_FOUND)
 
 
-class DocumentUploadAPIView(APIView):
+class DocumentUploadAPIView(TenantAPIView):
     """
     Multipart upload endpoint. Validation (size, extension, content) and
     tenant scoping are enforced by DocumentService.upload_document.
     """
-    permission_classes = [IsAuthenticated]
     parser_classes = [MultiPartParser, FormParser]
 
     def post(self, request):
@@ -114,13 +112,12 @@ class DocumentUploadAPIView(APIView):
         return Response(document, status=status.HTTP_201_CREATED)
 
 
-class DocumentDownloadAPIView(APIView):
+class DocumentDownloadAPIView(TenantAPIView):
     """
     Authorization-checked file download. Files are never served from their
     public media URL: tenant ownership is verified here and the response is
     forced to a non-sniffable attachment.
     """
-    permission_classes = [IsAuthenticated]
 
     def get(self, request, pk):
         try:

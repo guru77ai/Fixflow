@@ -14,7 +14,7 @@ class ZakatService:
     def __init__(self, request):
         self.request = request
         self.user = request.user
-        self.organization = getattr(request, 'current_organization', None)
+        self.organization = getattr(request, 'organization', None)
     
     def calculate_zakat(self, data):
         """

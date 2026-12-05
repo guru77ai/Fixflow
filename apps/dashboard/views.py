@@ -9,6 +9,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from .services import DashboardService
 from .selectors import DashboardSelector
+from apps.core.api_base import TenantAPIView
 
 
 @login_required
@@ -36,11 +37,10 @@ def dashboard_view(request):
     return render(request, 'dashboard/dashboard.html', context)
 
 
-class DashboardStatsAPIView(APIView):
+class DashboardStatsAPIView(TenantAPIView):
     """
     API endpoint for dashboard statistics.
     """
-    permission_classes = [IsAuthenticated]
     
     def get(self, request):
         selector = DashboardSelector(request)
@@ -48,11 +48,10 @@ class DashboardStatsAPIView(APIView):
         return Response(stats)
 
 
-class RecentActivityAPIView(APIView):
+class RecentActivityAPIView(TenantAPIView):
     """
     API endpoint for recent activity.
     """
-    permission_classes = [IsAuthenticated]
     
     def get(self, request):
         selector = DashboardSelector(request)

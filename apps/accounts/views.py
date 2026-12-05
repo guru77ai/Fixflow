@@ -18,6 +18,7 @@ from .forms import UserLoginForm, UserRegistrationForm, UserProfileForm, UserSet
 from .services import AccountService
 from .selectors import AccountSelector
 from apps.core.throttling import rate_limit
+from apps.core.api_base import TenantAPIView
 
 
 # Number of consecutive failed logins before the account locks.
@@ -350,13 +351,12 @@ class UserAPIView(APIView):
         return Response(user_data)
 
 
-class UserListAPIView(APIView):
+class UserListAPIView(TenantAPIView):
     """
     API endpoint for listing users.
     Only returns users from the current organization.
     Requires organization admin or user management permissions.
     """
-    permission_classes = [IsAuthenticated]
     
     def get(self, request):
         from rest_framework.exceptions import PermissionDenied
