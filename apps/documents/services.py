@@ -189,7 +189,7 @@ class DocumentService:
             'file_size': document.file_size,
             'file_size_display': document.get_file_size_display(),
             'file_type': document.file_type,
-            'file_url': document.file.url if document.file else None,
+            'download_url': f'/api/v1/documents/{document.pk}/download/',
             'title': document.title,
             'description': document.description,
             'reference_number': document.reference_number,
@@ -230,7 +230,7 @@ class DocumentService:
             'file_name': version.file_name,
             'file_size': version.file_size,
             'file_size_display': version.get_file_size_display() if hasattr(version, 'get_file_size_display') else f"{version.file_size} bytes",
-            'file_url': version.file.url if version.file else None,
+            'download_url': f'/api/v1/documents/versions/{version.pk}/download/',
             'description': version.description,
             'uploaded_by': {
                 'id': str(version.uploaded_by.id) if version.uploaded_by else None,

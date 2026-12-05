@@ -1,8 +1,11 @@
 """
 Views for Suppliers module
 """
+from pathlib import Path
+
+from django.http import Http404
 from django.shortcuts import render, get_object_or_404, redirect
-from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView, View
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.urls import reverse_lazy
 from django.contrib import messages
@@ -13,6 +16,7 @@ from .models import (
 from .forms import (
     SupplierCategoryForm, SupplierForm, SupplierContactForm, SupplierDocumentForm
 )
+from apps.core.file_serving import serve_file_attachment
 from apps.core.mixins import OrganizationContextMixin, BranchContextMixin
 
 
@@ -362,6 +366,27 @@ class SupplierDocumentDetailView(LoginRequiredMixin, OrganizationContextMixin, B
             supplier__organization=self.request.organization,
             supplier_id=supplier_pk
         )
+
+
+class SupplierDocumentDownloadView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin, View):
+    """Authorization-checked download for supplier documents.
+
+    Files are streamed through the private-serving helper; the public
+    media URL is never used as a download path.
+    """
+
+    def get(self, request, supplier_pk, pk):
+        document = get_object_or_404(
+            SupplierDocument.objects.filter(
+                supplier__organization=request.organization,
+                supplier_id=supplier_pk,
+            ),
+            pk=pk,
+        )
+        if not document.file:
+            raise Http404('Document has no file')
+        download_name = Path(document.file.name).name
+        return serve_file_attachment(document.file, download_name)
 
 
 class SupplierDocumentUpdateView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin, UpdateView):

@@ -4,7 +4,6 @@ Views for the documents application.
 import logging
 
 from django.contrib.auth.decorators import login_required
-from django.http import FileResponse
 from django.shortcuts import render
 from django.utils.translation import gettext_lazy as _
 from rest_framework import status
@@ -15,10 +14,12 @@ from rest_framework.views import APIView
 
 from apps.audit_logs.services import AuditLogService
 from rest_framework.exceptions import PermissionDenied, ValidationError
-from .models import Document
+from . import access
+from .models import Document, DocumentVersion
 from .selectors import DocumentSelector
 from .services import DocumentService
 from apps.core.api_base import TenantAPIView
+from apps.core.file_serving import serve_file_attachment
 
 logger = logging.getLogger('apps.security')
 
@@ -114,29 +115,16 @@ class DocumentUploadAPIView(TenantAPIView):
 
 class DocumentDownloadAPIView(TenantAPIView):
     """
-    Authorization-checked file download. Files are never served from their
-    public media URL: tenant ownership is verified here and the response is
-    forced to a non-sniffable attachment.
+    Authorization-checked file download. The lookup is bound to the shared
+    authorized queryset, so a document ID alone never grants access and
+    files are never served from their public media URL.
     """
 
     def get(self, request, pk):
-        try:
-            document = Document.objects.get(pk=pk)
-        except Document.DoesNotExist:
-            return Response(
-                {'error': 'Document not found'},
-                status=status.HTTP_404_NOT_FOUND,
-            )
-
         organization = getattr(request, 'organization', None)
-        is_platform_operator = (
-            request.user.is_staff and request.user.is_superuser
-        )
-        if (
-            document.organization is not None
-            and not is_platform_operator
-            and (organization is None or document.organization != organization)
-        ):
+        queryset = access.get_authorized_documents(request.user, organization)
+        document = queryset.filter(pk=pk).first() if queryset is not None else None
+        if document is None:
             return Response(
                 {'error': 'Document not found'},
                 status=status.HTTP_404_NOT_FOUND,
@@ -167,10 +155,77 @@ class DocumentDownloadAPIView(TenantAPIView):
             notes='Document downloaded',
         )
 
-        response = FileResponse(
-            document.file.open('rb'),
-            as_attachment=True,
-            filename=document.file_name or 'download',
+        return serve_file_attachment(document.file, document.file_name)
+
+
+class DocumentVersionListAPIView(TenantAPIView):
+    """
+    List versions of a document under the same authorization policy as
+    the parent document.
+    """
+
+    def get(self, request, pk):
+        organization = getattr(request, 'organization', None)
+        queryset = access.get_authorized_documents(request.user, organization)
+        document = queryset.filter(pk=pk).first() if queryset is not None else None
+        if document is None:
+            return Response(
+                {'error': 'Document not found'},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        versions = DocumentVersion.objects.filter(document=document)
+        selector = DocumentSelector(request)
+        return Response([
+            selector.get_document_version_data(version)
+            for version in versions.order_by('-version_number')
+        ])
+
+
+class DocumentVersionDownloadAPIView(TenantAPIView):
+    """
+    Download a document version. Authorization matches the parent
+    document and the version must belong to that document: a version ID
+    from another document is never accepted.
+    """
+
+    def get(self, request, pk):
+        organization = getattr(request, 'organization', None)
+        queryset = access.get_authorized_documents(request.user, organization)
+        version = None
+        if queryset is not None:
+            version = DocumentVersion.objects.filter(
+                pk=pk, document__in=queryset
+            ).select_related('document').first()
+        if version is None:
+            return Response(
+                {'error': 'Document version not found'},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        document = version.document
+        if not version.file:
+            return Response(
+                {'error': 'Version has no file'},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        if not version.file.storage.exists(version.file.name):
+            return Response(
+                {'error': 'Version file is missing'},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        AuditLogService.record(
+            'read',
+            request.user,
+            entity=document,
+            entity_type='DocumentVersion',
+            organization=document.organization,
+            branch=document.branch,
+            ip_address=request.META.get('REMOTE_ADDR'),
+            request_path=request.path[:255],
+            user_agent=(request.META.get('HTTP_USER_AGENT') or '')[:65535],
+            notes=f'Document version {version.version_number} downloaded',
         )
-        response['X-Content-Type-Options'] = 'nosniff'
-        return response
+
+        return serve_file_attachment(version.file, version.file_name)

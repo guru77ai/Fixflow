@@ -36,6 +36,7 @@ urlpatterns = [
     path('<uuid:supplier_pk>/documents/', views.SupplierDocumentListView.as_view(), name='supplierdocument_list'),
     path('<uuid:supplier_pk>/documents/create/', views.SupplierDocumentCreateView.as_view(), name='supplierdocument_create'),
     path('<uuid:supplier_pk>/documents/<uuid:pk>/', views.SupplierDocumentDetailView.as_view(), name='supplierdocument_detail'),
+    path('<uuid:supplier_pk>/documents/<uuid:pk>/download/', views.SupplierDocumentDownloadView.as_view(), name='supplierdocument_download'),
     path('<uuid:supplier_pk>/documents/<uuid:pk>/delete/', views.SupplierDocumentDeleteView.as_view(), name='supplierdocument_delete'),
     path('<uuid:supplier_pk>/documents/form/', views.SupplierDocumentCreateView.as_view(), name='supplierdocument_form'),
     path('<uuid:supplier_pk>/documents/form/<uuid:pk>/', views.SupplierDocumentUpdateView.as_view(), name='supplierdocument_form'),

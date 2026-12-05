@@ -42,7 +42,7 @@
                             <td>{{ document.get_document_type_display|default:"-" }}</td>
                             <td>
                                 {% if document.file %}
-                                <a href="{{ document.file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <a href="{% url 'suppliers:supplierdocument_download' document.supplier.pk document.pk %}" target="_blank" class="btn btn-sm btn-outline-primary">
                                     <i class="bi bi-download me-1"></i>{% trans "Download" %}
                                 </a>
                                 {% else %}
@@ -52,7 +52,7 @@
                             <td>{{ document.uploaded_at|date:"Y-m-d" }}</td>
                             <td>
                                 <div class="btn-group btn-group-sm" role="group">
-                                    <a href="{% url 'suppliers:supplierdocument_detail' document.pk %}" class="btn btn-sm btn-outline-info" title="{% trans 'View' %}">
+                                    <a href="{% url 'suppliers:supplierdocument_detail' document.supplier.pk document.pk %}" class="btn btn-sm btn-outline-info" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>
                                     </a>
                                     <a href="{% url 'suppliers:supplierdocument_form' document.pk %}" class="btn btn-sm btn-outline-primary" title="{% trans 'Edit' %}">

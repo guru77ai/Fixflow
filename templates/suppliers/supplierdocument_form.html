@@ -68,7 +68,7 @@
                             {% if object.file %}
                             <div class="mt-2">
                                 <p><strong>{% trans "Current File" %}:</strong> 
-                                <a href="{{ object.file.url }}" target="_blank">{{ object.file.name }}</a>
+                                <a href="{% url 'suppliers:supplierdocument_download' object.supplier.pk object.pk %}" target="_blank">{{ object.file.name }}</a>
                                 </p>
                             </div>
                             {% endif %}

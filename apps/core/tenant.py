@@ -104,6 +104,24 @@ def get_user_organizations(user):
     ).distinct().order_by('name')
 
 
+def has_organization_access(user, organization):
+    """
+    True when the user holds an active membership in an active
+    organization. The single lifecycle predicate for module-level
+    membership checks; never treat a membership row's existence as
+    authorization.
+    """
+    if not getattr(user, 'is_authenticated', False) or organization is None:
+        return False
+    if not organization.is_active:
+        return False
+    return OrganizationMembership.objects.filter(
+        organization=organization,
+        user=user,
+        is_active=True,
+    ).exists()
+
+
 def get_accessible_branches(user, organization):
     """
     Return the active branches of ``organization`` the user may access:

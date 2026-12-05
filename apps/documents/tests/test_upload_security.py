@@ -44,7 +44,8 @@ class DocumentUploadServiceTests(TenantTestCaseMixin, APITestCase):
     def test_valid_png_upload_stores_randomized_tenant_path(self):
         file = SimpleUploadedFile('invoice report.png', _png_bytes(), content_type='image/png')
         document = DocumentService(self._request()).upload_document(file, {'title': 'Invoice'})
-        self.assertTrue(document['file_url'] is None or f'{self.organization.pk}/' in document['file_url'])
+        self.assertIn('download_url', document)
+        self.assertNotIn('file_url', document)
         stored = Document.objects.get(pk=document['id'])
         self.assertIn(f'uploads/{self.organization.pk}/', stored.file.name)
         self.assertNotIn('invoice report', stored.file.name)
