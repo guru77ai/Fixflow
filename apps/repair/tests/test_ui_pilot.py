@@ -66,10 +66,10 @@ class RepairOrderPilotUITest(TenantTestCaseMixin, TestCase):
         self.assertContains(response, "fomantic/semantic.min.css")
         self.assertContains(response, "RO-100")
 
-    def test_default_repair_list_unchanged(self):
+    def test_default_repair_list_uses_fomantic_shell(self):
         response = self.client.get(reverse("repair:repairorder_list"))
         self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, "fomantic/semantic.min.css")
+        self.assertContains(response, "fomantic/semantic.min.css")
 
     def test_pilot_requires_login(self):
         self.client.logout()

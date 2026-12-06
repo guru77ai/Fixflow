@@ -1,4 +1,4 @@
-{% extends "base/base.html" %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Repair Statuses" %}{% endblock %}
@@ -9,21 +9,21 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">{% trans "Repair Statuses" %}</h3>
-                    <div class="card-tools">
-                        <a href="{% url 'repair:repair_status_create' %}" class="btn btn-primary">
+<div class="ff-container">
+    <div class="ff-row">
+        <div class="ff-col-12">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h3 class="ff-seg-title">{% trans "Repair Statuses" %}</h3>
+                    <div class="ff-seg-tools">
+                        <a href="{% url 'repair:repair_status_create' %}" class="ui primary button">
                             <i class="fas fa-plus"></i> {% trans "Add Status" %}
                         </a>
                     </div>
                 </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-hover" id="statusTable">
+                <div >
+                    <div class="ff-table-wrap">
+                        <table class="ui table" id="statusTable">
                             <thead>
                                 <tr>
                                     <th>{% trans "Name" %}</th>
@@ -43,30 +43,30 @@
                                     <td>{{ status.code }}</td>
                                     <td>{{ status.description|default:"-" }}</td>
                                     <td>
-                                        <span class="badge" style="background-color: {{ status.color }}; color: white;">
+                                        <span class="ff-status" style="background-color: {{ status.color }}; color: white;">
                                             {{ status.color }}
                                         </span>
                                     </td>
                                     <td>{{ status.sequence }}</td>
                                     <td>
                                         {% if status.is_initial %}
-                                        <span class="badge bg-success">{% trans "Yes" %}</span>
+                                        <span class="ff-status success">{% trans "Yes" %}</span>
                                         {% else %}
-                                        <span class="badge bg-secondary">{% trans "No" %}</span>
+                                        <span class="ff-status neutral">{% trans "No" %}</span>
                                         {% endif %}
                                     </td>
                                     <td>
                                         {% if status.is_final %}
-                                        <span class="badge bg-success">{% trans "Yes" %}</span>
+                                        <span class="ff-status success">{% trans "Yes" %}</span>
                                         {% else %}
-                                        <span class="badge bg-secondary">{% trans "No" %}</span>
+                                        <span class="ff-status neutral">{% trans "No" %}</span>
                                         {% endif %}
                                     </td>
                                     <td>
-                                        <a href="{% url 'repair:repair_status_update' status.uuid %}" class="btn btn-sm btn-warning">
+                                        <a href="{% url 'repair:repair_status_update' status.uuid %}" class="ui tiny basic button">
                                             <i class="fas fa-edit"></i>
                                         </a>
-                                        <a href="{% url 'repair:repair_status_delete' status.uuid %}" class="btn btn-sm btn-danger">
+                                        <a href="{% url 'repair:repair_status_delete' status.uuid %}" class="ui tiny negative button">
                                             <i class="fas fa-trash"></i>
                                         </a>
                                     </td>
