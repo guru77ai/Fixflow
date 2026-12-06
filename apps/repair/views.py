@@ -46,7 +46,6 @@ from .services import (
 from apps.core.mixins import (
     OrganizationContextMixin,
     BranchContextMixin,
-    PilotTemplateMixin,
 )
 import json
 
@@ -56,7 +55,6 @@ class RepairOrderListView(
     LoginRequiredMixin,
     OrganizationContextMixin,
     BranchContextMixin,
-    PilotTemplateMixin,
     ListView,
 ):
     """List all repair orders."""
@@ -64,8 +62,7 @@ class RepairOrderListView(
     model = RepairOrder
     context_object_name = "repair_orders"
     paginate_by = 20
-    pilot_template_name = "fomantic/repair/repairorder_list.html"
-    default_template_name = "repair/repairorder_list.html"
+    template_name = "fomantic/repair/repairorder_list.html"
 
     def get_queryset(self):
         queryset = RepairOrderSelector.get_all_orders(

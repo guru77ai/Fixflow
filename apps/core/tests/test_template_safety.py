@@ -152,9 +152,11 @@ class LanguageAndProfileTemplatesTest(TestCase):
 
     def test_language_selector_uses_dom_apis(self):
         from django.template.loader import get_template
-        source = get_template('base/base.html').template.source
+        source = get_template('fomantic/base.html').template.source
         self.assertNotIn('innerHTML', source)
-        self.assertIn("createElement('input')", source)
+        topnav = get_template('fomantic/components/topnav.html').template.source
+        self.assertNotIn('innerHTML', topnav)
+        self.assertNotIn('<script', topnav)
 
     def test_profile_preview_uses_dom_apis(self):
         from django.template.loader import get_template

@@ -31,12 +31,6 @@
         border-radius: 50%;
         object-fit: cover;
     }
-    .filter-card {
-        margin-bottom: 20px;
-    }
-    .filter-card .card-body {
-        padding: 15px;
-    }
 </style>
 {% endblock %}
 
@@ -344,7 +338,6 @@ $(document).ready(function() {
         columnDefs: [
             { orderable: false, targets: [8] } // Disable ordering on Actions column
         ],
-        dom: '<"row mb-3"<"col-md-6"l><"col-md-6"f>>rt<"row"<"col-md-6"i><"col-md-6"p>>',
         language: {
             search: "{% trans 'Search:' %}",
             lengthMenu: "{% trans 'Show _MENU_ entries' %}",

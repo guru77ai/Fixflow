@@ -13,22 +13,6 @@ from django.utils.translation import gettext_lazy as _
 from apps.core import tenant
 
 
-class PilotTemplateMixin:
-    """Serve the Fomantic-UI pilot template when explicitly requested.
-
-    Temporary migration scaffolding (?ui=fomantic); removed at the end of
-    the Bootstrap migration once every page renders the new shell.
-    """
-
-    pilot_template_name = None
-    default_template_name = None
-
-    def get_template_names(self):
-        if self.pilot_template_name and self.request.GET.get("ui") == "fomantic":
-            return [self.pilot_template_name]
-        return [self.default_template_name]
-
-
 class OrganizationContextMixin(AccessMixin):
     """
     Resolves and validates the current organization for the request.

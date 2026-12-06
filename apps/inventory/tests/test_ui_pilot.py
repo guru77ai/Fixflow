@@ -34,7 +34,7 @@ class ProductPilotUITest(TenantTestCaseMixin, TestCase):
 
     def test_pilot_product_list_renders_fomantic_shell(self):
         self._make_product(self.organization, self.branch)
-        response = self.client.get(reverse("inventory:product_list") + "?ui=fomantic")
+        response = self.client.get(reverse("inventory:product_list"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "ff-sidebar")
         self.assertContains(response, "fomantic/semantic.min.css")
@@ -97,22 +97,20 @@ class ProductPilotUITest(TenantTestCaseMixin, TestCase):
         self.assertContains(response, "ff-empty")
 
     def test_pilot_create_form_renders(self):
-        response = self.client.get(reverse("inventory:product_create") + "?ui=fomantic")
+        response = self.client.get(reverse("inventory:product_create"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, '<form class="ui form"')
         self.assertContains(response, "csrfmiddlewaretoken")
 
     def test_pilot_form_shows_validation_errors(self):
-        response = self.client.post(
-            reverse("inventory:product_create") + "?ui=fomantic", {}
-        )
+        response = self.client.post(reverse("inventory:product_create"), {})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "ff-error-text")
 
     def test_pilot_form_creates_product(self):
         category = self._make_category(self.organization, self.branch)
         response = self.client.post(
-            reverse("inventory:product_create") + "?ui=fomantic",
+            reverse("inventory:product_create"),
             {
                 "code": "NEW1",
                 "name": "New Product",

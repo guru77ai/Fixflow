@@ -31,10 +31,7 @@ def dashboard_view(request):
         "charts": data.get("charts", {}),
     }
 
-    # UI-migration pilot: serve the Fomantic-UI shell when explicitly requested.
-    template_name = "dashboard/dashboard.html"
-    if request.GET.get("ui") == "fomantic":
-        template_name = "fomantic/dashboard.html"
+    template_name = "fomantic/dashboard.html"
 
     return render(request, template_name, context)
 

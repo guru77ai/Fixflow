@@ -14,7 +14,7 @@ class DashboardPilotTest(TenantTestCaseMixin, TestCase):
         self.login()
 
     def test_pilot_dashboard_renders_fomantic_shell(self):
-        response = self.client.get(reverse("dashboard") + "?ui=fomantic")
+        response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "css/fixflow/tokens.css")
         self.assertContains(response, "fomantic/semantic.min.css")
@@ -22,12 +22,12 @@ class DashboardPilotTest(TenantTestCaseMixin, TestCase):
         self.assertContains(response, "data-theme")
 
     def test_pilot_dashboard_omits_bootstrap(self):
-        response = self.client.get(reverse("dashboard") + "?ui=fomantic")
+        response = self.client.get(reverse("dashboard"))
         self.assertNotContains(response, "bootstrap@5")
         self.assertNotContains(response, "data-bs-theme")
 
     def test_pilot_dashboard_transfers_chart_data_safely(self):
-        response = self.client.get(reverse("dashboard") + "?ui=fomantic")
+        response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "ff-sales-data")
         self.assertContains(response, "ff-repairs-data")
@@ -39,5 +39,5 @@ class DashboardPilotTest(TenantTestCaseMixin, TestCase):
 
     def test_dashboard_requires_login(self):
         self.client.logout()
-        response = self.client.get(reverse("dashboard") + "?ui=fomantic")
+        response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.status_code, 302)

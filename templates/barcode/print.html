@@ -182,39 +182,39 @@ function previewBarcodes() {
     for (let i = 0; i < quantity; i++) {
         if (i % labelsPerRow === 0) {
             const row = document.createElement('div');
-            row.className = 'row g-3 mb-3';
+            row.className = 'ff-row';
             preview.appendChild(row);
         }
 
         const col = document.createElement('div');
-        col.className = 'col-' + (12 / labelsPerRow);
+        col.className = 'ff-col-' + (12 / labelsPerRow);
 
         const card = document.createElement('div');
-        card.className = 'card border';
+        card.className = 'ui segment';
         card.style.width = size.width;
         card.style.height = size.height;
         card.style.padding = '8px';
 
         const inner = document.createElement('div');
-        inner.className = 'text-center';
+        inner.className = 'ff-text-center';
         inner.style.fontSize = size.fontSize;
 
         if (showProductName) {
             const nameDiv = document.createElement('div');
-            nameDiv.className = 'fw-bold mb-1';
+            nameDiv.className = 'ff-semibold ff-mb-1';
             nameDiv.textContent = productName;
             inner.appendChild(nameDiv);
         }
 
         if (showCode) {
             const codeDiv = document.createElement('div');
-            codeDiv.className = 'text-muted small mb-1';
+            codeDiv.className = 'ff-muted ff-fs-sm ff-mb-1';
             codeDiv.textContent = barcodeValue;
             inner.appendChild(codeDiv);
         }
 
         const svgWrap = document.createElement('div');
-        svgWrap.className = 'my-2';
+        svgWrap.className = 'ff-my-2';
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('width', '100%');
         svg.setAttribute('height', '40');
@@ -233,7 +233,7 @@ function previewBarcodes() {
 
         if (showPrice) {
             const priceDiv = document.createElement('div');
-            priceDiv.className = 'mt-1';
+            priceDiv.className = 'ff-mt-1';
             priceDiv.textContent = 'Price: DZD 0.00';
             inner.appendChild(priceDiv);
         }
@@ -288,15 +288,15 @@ window.addEventListener('DOMContentLoaded', function() {
         top: 0;
         width: 100%;
     }
-    .card {
+    .ui.segment {
         border: none !important;
         box-shadow: none !important;
     }
-    .row {
+    #barcodePreview .ff-row {
         display: flex;
         flex-wrap: wrap;
     }
-    .col-1, .col-2, .col-3, .col-4, .col-5, .col-6, .col-12 {
+    #barcodePreview [class*='ff-col-'] {
         padding: 5px !important;
     }
 }

@@ -43,7 +43,7 @@ from .forms import (
     StockAdjustmentForm,
     StockAdjustmentItemForm,
 )
-from apps.core.mixins import OrganizationContextMixin, BranchContextMixin, PilotTemplateMixin
+from apps.core.mixins import OrganizationContextMixin, BranchContextMixin
 
 
 # Warehouse Views
@@ -425,7 +425,6 @@ class ProductQuerysetMixin:
 
 
 class ProductListView(
-    PilotTemplateMixin,
     ProductQuerysetMixin,
     LoginRequiredMixin,
     OrganizationContextMixin,
@@ -435,8 +434,7 @@ class ProductListView(
     """List all products."""
 
     model = Product
-    default_template_name = "inventory/product_list.html"
-    pilot_template_name = "fomantic/inventory/product_list.html"
+    template_name = "fomantic/inventory/product_list.html"
     context_object_name = "products"
 
     def get_context_data(self, **kwargs):
@@ -493,7 +491,6 @@ class ProductDetailView(
 
 
 class ProductCreateView(
-    PilotTemplateMixin,
     LoginRequiredMixin,
     OrganizationContextMixin,
     BranchContextMixin,
@@ -503,8 +500,7 @@ class ProductCreateView(
 
     model = Product
     form_class = ProductForm
-    default_template_name = "inventory/product_form.html"
-    pilot_template_name = "fomantic/inventory/product_form.html"
+    template_name = "fomantic/inventory/product_form.html"
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -523,7 +519,6 @@ class ProductCreateView(
 
 
 class ProductUpdateView(
-    PilotTemplateMixin,
     LoginRequiredMixin,
     OrganizationContextMixin,
     BranchContextMixin,
@@ -533,8 +528,7 @@ class ProductUpdateView(
 
     model = Product
     form_class = ProductForm
-    default_template_name = "inventory/product_form.html"
-    pilot_template_name = "fomantic/inventory/product_form.html"
+    template_name = "fomantic/inventory/product_form.html"
 
     def get_queryset(self):
         return Product.objects.filter(
@@ -888,7 +882,6 @@ class StockAdjustmentCreateView(
     LoginRequiredMixin,
     OrganizationContextMixin,
     BranchContextMixin,
-    PilotTemplateMixin,
     FormView,
 ):
     """Create a stock adjustment and its audit trail.
@@ -899,8 +892,7 @@ class StockAdjustmentCreateView(
     """
 
     form_class = StockAdjustmentForm
-    pilot_template_name = "fomantic/inventory/stockadjustment_form.html"
-    default_template_name = "inventory/stockadjustment_create.html"
+    template_name = "fomantic/inventory/stockadjustment_form.html"
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()

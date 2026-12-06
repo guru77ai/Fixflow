@@ -863,3 +863,8 @@ body.ff-body .ui.floating.toast {
 .ff-progress { height: 8px; background: var(--ff-surface-muted); border-radius: 999px; overflow: hidden; }
 .ff-progress-bar { height: 100%; background: var(--ff-action-primary); }
 .ff-fluid-img { max-width: 100%; height: auto; }
+
+/* Client-side validation state (replaces Bootstrap's was-validated) */
+body.ff-body form.ff-validated :invalid {
+    border-color: var(--ff-status-danger) !important;
+}
