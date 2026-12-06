@@ -10,7 +10,7 @@
                 <div class="ff-seg-head">
                     <h3 class="ff-seg-title">{% if object %}{% trans "Edit" %}{% else %}{% trans "Add" %}{% endif %} {% trans "Warehouse" %}</h3>
                     <div class="ff-seg-tools">
-                        <a href="{% url 'inventory:warehouse_list' %}" class="ui basic button"><i class="fas fa-list"></i> {% trans "Back" %}</a>
+                        <a href="{% url 'inventory:warehouse_list' %}" class="ui basic button"><i class="bi bi-list-ul"></i> {% trans "Back" %}</a>
                     </div>
                 </div>
                 <div >
@@ -35,7 +35,7 @@
                             <div class="ff-col-6">{% include 'components/form_field.html' with field=form.is_central %}</div>
                         </div>
                         <div class="ff-flex ff-justify-end">
-                            <button type="submit" class="ui primary button"><i class="fas fa-save"></i> {% trans "Save" %}</button>
+                            <button type="submit" class="ui primary button"><i class="bi bi-save"></i> {% trans "Save" %}</button>
                         </div>
                     </form>
                 </div>

@@ -17,7 +17,7 @@
                     <h3 class="ff-seg-title">{% trans "Repair Priorities" %}</h3>
                     <div class="ff-seg-tools">
                         <a href="{% url 'repair:repair_priority_create' %}" class="ui primary button">
-                            <i class="fas fa-plus"></i> {% trans "Add Priority" %}
+                            <i class="bi bi-plus-lg"></i> {% trans "Add Priority" %}
                         </a>
                     </div>
                 </div>
@@ -48,10 +48,10 @@
                                     <td>{{ priority.estimated_hours }}</td>
                                     <td>
                                         <a href="{% url 'repair:repair_priority_update' priority.uuid %}" class="ui tiny basic button">
-                                            <i class="fas fa-edit"></i>
+                                            <i class="bi bi-pencil-square"></i>
                                         </a>
                                         <a href="{% url 'repair:repair_priority_delete' priority.uuid %}" class="ui tiny negative button">
-                                            <i class="fas fa-trash"></i>
+                                            <i class="bi bi-trash"></i>
                                         </a>
                                     </td>
                                 </tr>

@@ -17,7 +17,7 @@
                     <h3 class="ff-seg-title">{% trans "Repair Categories" %}</h3>
                     <div class="ff-seg-tools">
                         <a href="{% url 'repair:repair_category_create' %}" class="ui primary button">
-                            <i class="fas fa-plus"></i> {% trans "Add Category" %}
+                            <i class="bi bi-plus-lg"></i> {% trans "Add Category" %}
                         </a>
                     </div>
                 </div>
@@ -56,10 +56,10 @@
                                     </td>
                                     <td>
                                         <a href="{% url 'repair:repair_category_update' category.uuid %}" class="ui tiny basic button">
-                                            <i class="fas fa-edit"></i>
+                                            <i class="bi bi-pencil-square"></i>
                                         </a>
                                         <a href="{% url 'repair:repair_category_delete' category.uuid %}" class="ui tiny negative button">
-                                            <i class="fas fa-trash"></i>
+                                            <i class="bi bi-trash"></i>
                                         </a>
                                     </td>
                                 </tr>

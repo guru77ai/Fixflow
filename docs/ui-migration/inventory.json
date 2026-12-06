@@ -1,18 +1,15 @@
 {
   "templates": {
-    "count": 170,
+    "count": 160,
     "extends": {
-      "fomantic/base.html": 153
+      "fomantic/base.html": 148
     },
     "bootstrap_classes": {
-      "table": 79,
+      "table": 75,
       "modal": 4,
-      "alert-{{": 1,
-      "input-group-sm": 1,
       "pagination": 1,
       "dropdown": 6,
-      "card": 4,
-      "card-img-top": 1
+      "card": 4
     },
     "class_usage_by_template": {
       "templates/accounting/dashboard.html": 2,
@@ -21,10 +18,8 @@
       "templates/audit_logs/audit_log_list.html": 2,
       "templates/audit_logs/list.html": 1,
       "templates/backups/list.html": 1,
-      "templates/base/base.html": 1,
       "templates/branches/detail.html": 3,
       "templates/branches/list.html": 1,
-      "templates/components/topnav.html": 1,
       "templates/crm/customer_detail.html": 1,
       "templates/crm/customer_list.html": 1,
       "templates/crm/customertype_list.html": 1,
@@ -33,7 +28,6 @@
       "templates/crm/devicebrand_list.html": 1,
       "templates/crm/devicemodel_detail.html": 1,
       "templates/crm/devicemodel_list.html": 1,
-      "templates/dashboard/dashboard.html": 2,
       "templates/documents/list.html": 3,
       "templates/financial/dashboard.html": 3,
       "templates/fomantic/components/_product_table.html": 1,
@@ -44,7 +38,6 @@
       "templates/fomantic/inventory/product_list.html": 1,
       "templates/fomantic/repair/repairorder_list.html": 3,
       "templates/hr/dashboard.html": 4,
-      "templates/inventory/product_list.html": 1,
       "templates/inventory/productbrand_list.html": 1,
       "templates/inventory/productcategory_list.html": 1,
       "templates/inventory/service_list.html": 1,
@@ -61,7 +54,6 @@
       "templates/organizations/detail.html": 7,
       "templates/organizations/list.html": 1,
       "templates/organizations/organization_list.html": 1,
-      "templates/organizations/select.html": 1,
       "templates/pos/dashboard.html": 2,
       "templates/pos/sale_detail.html": 1,
       "templates/pos/sale_list.html": 1,
@@ -72,7 +64,6 @@
       "templates/repair/repair_status_list.html": 1,
       "templates/repair/repair_type_list.html": 1,
       "templates/repair/repairorder_detail.html": 1,
-      "templates/repair/repairorder_list.html": 1,
       "templates/reports/dashboard.html": 1,
       "templates/reports/financial.html": 1,
       "templates/reports/inventory.html": 1,
@@ -86,12 +77,9 @@
       "templates/zakat/history.html": 1
     },
     "icons": {
-      "bi": 561,
-      "fas": 154
+      "bi": 635
     },
-    "data_bs_attrs": {
-      "data-bs-theme": 1
-    },
+    "data_bs_attrs": {},
     "inline_styles": {
       "templates/accounts/email/password_reset_email.html": 1,
       "templates/accounts/login.html": 1,
@@ -102,11 +90,9 @@
       "templates/accounts/profile.html": 2,
       "templates/accounts/profile_edit.html": 2,
       "templates/accounts/register.html": 1,
-      "templates/components/sidebar.html": 1,
       "templates/crm/customer_form.html": 1,
       "templates/crm/devicebrand_form.html": 1,
       "templates/crm/devicebrand_list.html": 1,
-      "templates/dashboard/dashboard.html": 4,
       "templates/fomantic/dashboard.html": 2,
       "templates/fomantic/inventory/product_form.html": 4,
       "templates/fomantic/inventory/product_list.html": 5,
@@ -137,7 +123,6 @@
       "templates/audit_logs/list.html": 1,
       "templates/backups/list.html": 1,
       "templates/barcode/print.html": 1,
-      "templates/base/base.html": 2,
       "templates/branches/edit.html": 1,
       "templates/branches/list.html": 1,
       "templates/crm/customer_form.html": 1,
@@ -146,12 +131,10 @@
       "templates/crm/device_form.html": 1,
       "templates/crm/devicebrand_form.html": 1,
       "templates/crm/devicemodel_form.html": 1,
-      "templates/dashboard/dashboard.html": 1,
       "templates/documents/list.html": 1,
       "templates/financial/dashboard.html": 1,
       "templates/fomantic/base.html": 1,
       "templates/hr/dashboard.html": 1,
-      "templates/inventory/product_list.html": 1,
       "templates/inventory/productbrand_list.html": 1,
       "templates/inventory/productcategory_list.html": 1,
       "templates/inventory/service_list.html": 1,
@@ -178,7 +161,6 @@
       "templates/repair/repair_status_list.html": 1,
       "templates/repair/repair_type_list.html": 1,
       "templates/repair/repairorder_form.html": 1,
-      "templates/repair/repairorder_list.html": 1,
       "templates/reports/dashboard.html": 1,
       "templates/suppliers/supplier_list.html": 1,
       "templates/suppliers/suppliercategory_list.html": 1,
@@ -188,35 +170,30 @@
     "safe_filter": [],
     "urls": {
       "www.w3.org": 2,
-      "bootstrap": 2,
-      "bootstrap-icons": 2,
-      "cdn.datatables.net": 9,
-      "unpkg.com": 2,
-      "alpinejs": 2,
-      "chart.js": 2,
-      "code.jquery.com": 2
+      "bootstrap-icons": 1,
+      "code.jquery.com": 1,
+      "unpkg.com": 1,
+      "alpinejs": 1,
+      "chart.js": 1,
+      "cdn.datatables.net": 3
     }
   },
   "static": {
     "files": {
       "static/css/datatables.min.css": 0,
-      "static/css/fixflow/fixflow.css": 865,
+      "static/css/fixflow/fixflow.css": 870,
       "static/css/fixflow/tokens.css": 183,
-      "static/css/rtl.css": 350,
-      "static/css/styles.css": 1068,
       "static/fomantic/semantic.min.css": 11,
       "static/fomantic/semantic.min.js": 11,
       "static/js/datatables.min.js": 0,
       "static/js/fixflow/dashboard-charts.js": 110,
-      "static/js/fixflow/fixflow.js": 214,
-      "static/js/main.js": 627
+      "static/js/fixflow/fixflow.js": 214
     },
     "urls": {
       "github.com": 3,
       "fomantic-ui.com": 2,
       "opensource.org": 2,
-      "cdn.jsdelivr.net": 3925,
-      "cdn.datatables.net": 3
+      "cdn.jsdelivr.net": 3925
     }
   },
   "generated_by": "scripts/ui_inventory.py (Phase 0 baseline)"

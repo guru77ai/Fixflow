@@ -142,3 +142,47 @@ These are production bugs uncovered because view tests never ran (see D-1):
   records the header/item, updates product stock, and writes a
   `StockMovement` audit record, plus the `stock-adjustments/create/` route
   (pilot template behind `?ui=fomantic`, legacy-shell default template).
+
+## ADR-008 — Bootstrap Icons CDN retained; separate icon migration planned
+
+**Status:** Accepted (temporary).
+
+635 `bi-*` icon usages across 148+ templates (148 pre-existing `fas fa-*`
+usages referenced a Font Awesome font that was never loaded — broken on
+`main` too — and were converted to Bootstrap Icons in Phase 8) make a
+further icon migration
+high-risk and low-value. Bootstrap Icons is CSS-only (no JS, no `data-bs-*`
+coupling), so it does not violate the "no Bootstrap JS / no mixed framework
+CSS" rule. It is the only remaining CDN reference to the Bootstrap ecosystem.
+The Bootstrap CSS/JS CDN references, the legacy `base/base.html` shell, the
+dead `components/{sidebar,topnav,footer,breadcrumbs}.html` partials, and the
+`static/css/styles.css` / `static/css/rtl.css` / `static/js/main.js` legacy
+assets were all deleted in Phase 8. A follow-up should self-host the icon
+font (or move to inline SVG) and drop the CDN.
+
+## ADR-009 — Codemod-assisted wave migration with `data-ff-*` behavior adapters
+
+**Status:** Accepted and executed (Phases 6–8).
+
+- `scripts/migrate_templates.py` performs token-level class mapping
+  (buttons/cards/grid/forms/tables/badges/alerts/modals/tabs/pagination/spacing),
+  rewrites `data-bs-*` attributes to `data-ff-*`, and swaps `extends` to
+  `fomantic/base.html`. It was only used for safe mechanical patterns; complex
+  layouts (pilot screens, charts, DataTables configs, inline scripts) were
+  reviewed by hand. The old `base/base.html` shell was reverted out of the
+  codemod and deleted whole in Phase 8.
+- Legacy `data-bs-toggle="dropdown|modal|tab"` and `data-bs-dismiss` markup is
+  served by idempotent adapters in `static/js/fixflow/fixflow.js`
+  (`FIXFLOW.bindLegacyBehaviors`), which drives Fomantic modal/dropdown
+  components and `ff-tabs` panes. No Bootstrap JavaScript is loaded anywhere.
+
+## ADR-010 — `hx-boost` remains disabled after the migration
+
+**Status:** Accepted.
+
+All pages now share one asset foundation (`fomantic/base.html`), which removes
+the original mixed-head risk. However, the project relies on per-page
+`extra_js` blocks (DataTables, Chart.js, page scripts) that are not
+re-executed reliably by boosted navigation without a head-management strategy.
+Re-enable `hx-boost` only after implementing per-page asset diffing and testing
+navigation across DataTables/chart pages.

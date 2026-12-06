@@ -12,7 +12,7 @@
     </h1>
     <div class="page-tools">
         <a href="{% url 'accounts:user_list' %}" class="ui basic button">
-            <i class="fas fa-list"></i> {% trans "Back to List" %}
+            <i class="bi bi-list-ul"></i> {% trans "Back to List" %}
         </a>
     </div>
 </div>
@@ -44,7 +44,7 @@
                 <div class="ui segment form-card">
                     <div class="ff-seg-head info ff-text-inverse">
                         <h5 class="ff-seg-title ff-mb-0">
-                            <i class="fas fa-user"></i> {% trans "Personal Information" %}
+                            <i class="bi bi-person"></i> {% trans "Personal Information" %}
                         </h5>
                     </div>
                     <div >
@@ -137,7 +137,7 @@
                 <div class="ui segment form-card">
                     <div class="ff-seg-head info ff-text-inverse">
                         <h5 class="ff-seg-title ff-mb-0">
-                            <i class="fas fa-map-marker-alt"></i> {% trans "Address Information" %}
+                            <i class="bi bi-geo-alt"></i> {% trans "Address Information" %}
                         </h5>
                     </div>
                     <div >
@@ -195,7 +195,7 @@
                 <div class="ui segment form-card">
                     <div class="ff-seg-head info ff-text-inverse">
                         <h5 class="ff-seg-title ff-mb-0">
-                            <i class="fas fa-briefcase"></i> {% trans "Employment Information" %}
+                            <i class="bi bi-briefcase"></i> {% trans "Employment Information" %}
                         </h5>
                     </div>
                     <div >
@@ -257,7 +257,7 @@
                 <div class="ui segment form-card">
                     <div class="ff-seg-head info ff-text-inverse">
                         <h5 class="ff-seg-title ff-mb-0">
-                            <i class="fas fa-cog"></i> {% trans "System Information" %}
+                            <i class="bi bi-gear"></i> {% trans "System Information" %}
                         </h5>
                     </div>
                     <div >
@@ -325,11 +325,11 @@
         <div class="ff-row ff-mt-4">
             <div class="ff-col-12 ff-text-center">
                 <button type="submit" class="ui primary large button">
-                    <i class="fas fa-save"></i> 
+                    <i class="bi bi-save"></i> 
                     {% if object %}{% trans "Update User" %}{% else %}{% trans "Create User" %}{% endif %}
                 </button>
                 <a href="{% url 'accounts:user_list' %}" class="ui basic large button">
-                    <i class="fas fa-times"></i> {% trans "Cancel" %}
+                    <i class="bi bi-x-lg"></i> {% trans "Cancel" %}
                 </a>
             </div>
         </div>

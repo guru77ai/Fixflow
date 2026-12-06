@@ -13,14 +13,14 @@
                 <div class="ff-seg-head">
                     <h3 class="ff-seg-title">{% trans "Sales" %}</h3>
                     <div class="ff-seg-tools">
-                        <a href="{% url 'pos:sale_create' %}" class="ui primary button"><i class="fas fa-plus"></i> {% trans "Add Sale" %}</a>
+                        <a href="{% url 'pos:sale_create' %}" class="ui primary button"><i class="bi bi-plus-lg"></i> {% trans "Add Sale" %}</a>
                     </div>
                 </div>
                 <div >
                     <div class="ff-table-wrap">
                         <table class="ui table" id="saleTable">
                             <thead><tr><th>{% trans "Sale Number" %}</th><th>{% trans "Customer" %}</th><th>{% trans "Date" %}</th><th>{% trans "Total" %}</th><th>{% trans "Status" %}</th><th>{% trans "Actions" %}</th></tr></thead>
-                            <tbody>{% for sale in object_list %}<tr><td>{{ sale.sale_number }}</td><td>{{ sale.customer|default:"Walk-in" }}</td><td>{{ sale.created_at|date:"Y-m-d H:i" }}</td><td>{{ sale.total }}</td><td>{{ sale.get_status_display }}</td><td><a href="{% url 'pos:sale_detail' sale.uuid %}" class="ui tiny basic button"><i class="fas fa-eye"></i></a></td></tr>{% endfor %}</tbody>
+                            <tbody>{% for sale in object_list %}<tr><td>{{ sale.sale_number }}</td><td>{{ sale.customer|default:"Walk-in" }}</td><td>{{ sale.created_at|date:"Y-m-d H:i" }}</td><td>{{ sale.total }}</td><td>{{ sale.get_status_display }}</td><td><a href="{% url 'pos:sale_detail' sale.uuid %}" class="ui tiny basic button"><i class="bi bi-eye"></i></a></td></tr>{% endfor %}</tbody>
                         </table>
                     </div>
                 </div>

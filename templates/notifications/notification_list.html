@@ -51,7 +51,7 @@
                 <div >
                     <div class="ff-flex ff-items-center">
                         <div class="ff-shrink-0">
-                            <i class="fas fa-bell fa-2x ff-text-info"></i>
+                            <i class="bi bi-bell fa-2x ff-text-info"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
                             <h6 class="ff-muted ff-mb-1">{% trans "Total" %}</h6>
@@ -66,7 +66,7 @@
                 <div >
                     <div class="ff-flex ff-items-center">
                         <div class="ff-shrink-0">
-                            <i class="fas fa-envelope-open fa-2x ff-text-success"></i>
+                            <i class="bi bi-envelope-open fa-2x ff-text-success"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
                             <h6 class="ff-muted ff-mb-1">{% trans "Read" %}</h6>
@@ -81,7 +81,7 @@
                 <div >
                     <div class="ff-flex ff-items-center">
                         <div class="ff-shrink-0">
-                            <i class="fas fa-envelope fa-2x ff-text-danger"></i>
+                            <i class="bi bi-envelope fa-2x ff-text-danger"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
                             <h6 class="ff-muted ff-mb-1">{% trans "Unread" %}</h6>
@@ -96,7 +96,7 @@
                 <div >
                     <div class="ff-flex ff-items-center">
                         <div class="ff-shrink-0">
-                            <i class="fas fa-exclamation-triangle fa-2x ff-text-warning"></i>
+                            <i class="bi bi-exclamation-triangle fa-2x ff-text-warning"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
                             <h6 class="ff-muted ff-mb-1">{% trans "Priority" %}</h6>
@@ -125,13 +125,13 @@
                             <div class="ff-flex">
                                 <div class="notification-icon {% if notification.type == 'info' %}info{% elif 'success' %}success{% 'warning' %}warning{% else %}error{% endif %}">
                                     {% if notification.type == 'info' %}
-                                        <i class="fas fa-info-circle"></i>
+                                        <i class="bi bi-info-circle"></i>
                                     {% elif notification.type == 'success' %}
-                                        <i class="fas fa-check-circle"></i>
+                                        <i class="bi bi-check-circle"></i>
                                     {% elif notification.type == 'warning' %}
-                                        <i class="fas fa-exclamation-circle"></i>
+                                        <i class="bi bi-exclamation-circle"></i>
                                     {% else %}
-                                        <i class="fas fa-times-circle"></i>
+                                        <i class="bi bi-x-circle"></i>
                                     {% endif %}
                                 </div>
                                 <div class="ff-grow ff-ms-3">
@@ -164,7 +164,7 @@
                         </div>
                         {% empty %}
                         <div class="ff-text-center ff-muted ff-py-5">
-                            <i class="fas fa-bell fa-3x ff-mb-3"></i>
+                            <i class="bi bi-bell fa-3x ff-mb-3"></i>
                             <h5>{% trans "No notifications found" %}</h5>
                             <p>{% trans "You don't have any notifications yet." %}</p>
                         </div>

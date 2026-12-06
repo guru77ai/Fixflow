@@ -8,10 +8,10 @@
     <h1 class="page-title">{% trans "Audit Logs" %}</h1>
     <div class="page-tools">
         <button class="ui primary button" id="refreshBtn">
-            <i class="fas fa-sync"></i> {% trans "Refresh" %}
+            <i class="bi bi-arrow-clockwise"></i> {% trans "Refresh" %}
         </button>
         <button class="ui basic button" id="exportBtn">
-            <i class="fas fa-file-export"></i> {% trans "Export" %}
+            <i class="bi bi-file-earmark-arrow-down"></i> {% trans "Export" %}
         </button>
     </div>
 </div>
@@ -43,7 +43,7 @@
                 <div >
                     <div class="ff-flex ff-items-center">
                         <div class="ff-shrink-0">
-                            <i class="fas fa-list fa-2x ff-text-info"></i>
+                            <i class="bi bi-list-ul fa-2x ff-text-info"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
                             <h6 class="ff-muted ff-mb-1">{% trans "Total" %}</h6>
@@ -58,7 +58,7 @@
                 <div >
                     <div class="ff-flex ff-items-center">
                         <div class="ff-shrink-0">
-                            <i class="fas fa-user fa-2x ff-text-success"></i>
+                            <i class="bi bi-person fa-2x ff-text-success"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
                             <h6 class="ff-muted ff-mb-1">{% trans "Users" %}</h6>
@@ -73,7 +73,7 @@
                 <div >
                     <div class="ff-flex ff-items-center">
                         <div class="ff-shrink-0">
-                            <i class="fas fa-building fa-2x ff-text-info"></i>
+                            <i class="bi bi-building fa-2x ff-text-info"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
                             <h6 class="ff-muted ff-mb-1">{% trans "Organizations" %}</h6>
@@ -88,7 +88,7 @@
                 <div >
                     <div class="ff-flex ff-items-center">
                         <div class="ff-shrink-0">
-                            <i class="fas fa-code-branch fa-2x ff-text-warning"></i>
+                            <i class="bi bi-diagram-2 fa-2x ff-text-warning"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
                             <h6 class="ff-muted ff-mb-1">{% trans "Branches" %}</h6>
@@ -103,7 +103,7 @@
                 <div >
                     <div class="ff-flex ff-items-center">
                         <div class="ff-shrink-0">
-                            <i class="fas fa-exclamation-triangle fa-2x ff-text-danger"></i>
+                            <i class="bi bi-exclamation-triangle fa-2x ff-text-danger"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
                             <h6 class="ff-muted ff-mb-1">{% trans "Failed" %}</h6>
@@ -118,7 +118,7 @@
                 <div >
                     <div class="ff-flex ff-items-center">
                         <div class="ff-shrink-0">
-                            <i class="fas fa-clock fa-2x ff-muted"></i>
+                            <i class="bi bi-clock fa-2x ff-muted"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
                             <h6 class="ff-muted ff-mb-1">{% trans "Last 24h" %}</h6>
@@ -186,12 +186,12 @@
                             </div>
                             <div class="ff-col-2 ff-flex ff-items-end">
                                 <button type="submit" class="ui primary button">
-                                    <i class="fas fa-filter"></i> {% trans "Apply Filters" %}
+                                    <i class="bi bi-funnel"></i> {% trans "Apply Filters" %}
                                 </button>
                             </div>
                             <div class="ff-col-2 ff-flex ff-items-end">
                                 <a href="?" class="ui basic button">
-                                    <i class="fas fa-times"></i> {% trans "Clear" %}
+                                    <i class="bi bi-x-lg"></i> {% trans "Clear" %}
                                 </a>
                             </div>
                         </div>
@@ -243,7 +243,7 @@
                                                 <img src="{{ log.user.profile_picture.url }}" alt="{{ log.user.get_full_name }}" class="user-avatar ff-me-2">
                                                 {% else %}
                                                 <div class="user-avatar info ff-text-inverse ff-flex ff-items-center ff-justify-center ff-me-2">
-                                                    <i class="fas fa-user"></i>
+                                                    <i class="bi bi-person"></i>
                                                 </div>
                                                 {% endif %}
                                                 <div>
@@ -271,7 +271,7 @@
                                     <td>{{ log.ip_address|default:"-" }}</td>
                                     <td>
                                         <button class="ui tiny basic button" onclick="showDetails('{{ log.id }}')">
-                                            <i class="fas fa-eye"></i>
+                                            <i class="bi bi-eye"></i>
                                         </button>
                                     </td>
                                 </tr>

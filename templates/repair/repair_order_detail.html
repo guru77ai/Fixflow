@@ -10,7 +10,7 @@
                 <div class="ff-seg-head">
                     <h3 class="ff-seg-title">{% trans "Order Details" %}</h3>
                     <div class="ff-seg-tools">
-                        <a href="{% url 'repair:repairorder_list' %}" class="ui basic button"><i class="fas fa-list"></i> {% trans "Back" %}</a>
+                        <a href="{% url 'repair:repairorder_list' %}" class="ui basic button"><i class="bi bi-list-ul"></i> {% trans "Back" %}</a>
                     </div>
                 </div>
                 <div >
@@ -55,8 +55,8 @@
                     </div>
                 </div>
                 <div class="ff-seg-foot">
-                    <a href="{% url 'repair:repairorder_update' object.uuid %}" class="ui basic button"><i class="fas fa-edit"></i> {% trans "Edit" %}</a>
-                    <a href="{% url 'repair:repairorder_delete' object.uuid %}" class="ui negative button"><i class="fas fa-trash"></i> {% trans "Delete" %}</a>
+                    <a href="{% url 'repair:repairorder_update' object.uuid %}" class="ui basic button"><i class="bi bi-pencil-square"></i> {% trans "Edit" %}</a>
+                    <a href="{% url 'repair:repairorder_delete' object.uuid %}" class="ui negative button"><i class="bi bi-trash"></i> {% trans "Delete" %}</a>
                 </div>
             </div>
         </div>
