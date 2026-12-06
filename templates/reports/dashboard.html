@@ -1,4 +1,4 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Reports Dashboard" %}{% endblock %}
@@ -27,64 +27,64 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
+<div class="ff-container ff-px-4">
     <!-- Summary Statistics -->
-    <div class="row mb-4">
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card stat-card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
+    <div class="ff-row ff-mb-4">
+        <div class="ff-col-3 ff-col-6 ff-mb-3">
+            <div class="ui segment ff-kpi ff-h-full">
+                <div >
+                    <div class="ff-flex ff-items-center">
                         <div class="flex-shrink-0">
-                            <i class="fas fa-chart-line fa-2x text-primary"></i>
+                            <i class="fas fa-chart-line fa-2x ff-text-info"></i>
                         </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">{% trans "Total Sales" %}</h6>
-                            <h3 class="mb-0">{{ report_data.stats.total_sales|default:0 }}</h3>
+                        <div class="ff-grow ff-ms-3">
+                            <h6 class="ff-muted ff-mb-1">{% trans "Total Sales" %}</h6>
+                            <h3 class="ff-mb-0">{{ report_data.stats.total_sales|default:0 }}</h3>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card stat-card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
+        <div class="ff-col-3 ff-col-6 ff-mb-3">
+            <div class="ui segment ff-kpi ff-h-full">
+                <div >
+                    <div class="ff-flex ff-items-center">
                         <div class="flex-shrink-0">
-                            <i class="fas fa-dollar-sign fa-2x text-success"></i>
+                            <i class="fas fa-dollar-sign fa-2x ff-text-success"></i>
                         </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">{% trans "Total Revenue" %}</h6>
-                            <h3 class="mb-0">{{ report_data.stats.total_revenue|floatformat:2|default:0 }}</h3>
+                        <div class="ff-grow ff-ms-3">
+                            <h6 class="ff-muted ff-mb-1">{% trans "Total Revenue" %}</h6>
+                            <h3 class="ff-mb-0">{{ report_data.stats.total_revenue|floatformat:2|default:0 }}</h3>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card stat-card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
+        <div class="ff-col-3 ff-col-6 ff-mb-3">
+            <div class="ui segment ff-kpi ff-h-full">
+                <div >
+                    <div class="ff-flex ff-items-center">
                         <div class="flex-shrink-0">
-                            <i class="fas fa-tools fa-2x text-warning"></i>
+                            <i class="fas fa-tools fa-2x ff-text-warning"></i>
                         </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">{% trans "Total Repairs" %}</h6>
-                            <h3 class="mb-0">{{ report_data.stats.total_repairs|default:0 }}</h3>
+                        <div class="ff-grow ff-ms-3">
+                            <h6 class="ff-muted ff-mb-1">{% trans "Total Repairs" %}</h6>
+                            <h3 class="ff-mb-0">{{ report_data.stats.total_repairs|default:0 }}</h3>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card stat-card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
+        <div class="ff-col-3 ff-col-6 ff-mb-3">
+            <div class="ui segment ff-kpi ff-h-full">
+                <div >
+                    <div class="ff-flex ff-items-center">
                         <div class="flex-shrink-0">
-                            <i class="fas fa-check-circle fa-2x text-info"></i>
+                            <i class="fas fa-check-circle fa-2x ff-text-info"></i>
                         </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">{% trans "Completed Repairs" %}</h6>
-                            <h3 class="mb-0">{{ report_data.stats.completed_repairs|default:0 }}</h3>
+                        <div class="ff-grow ff-ms-3">
+                            <h6 class="ff-muted ff-mb-1">{% trans "Completed Repairs" %}</h6>
+                            <h3 class="ff-mb-0">{{ report_data.stats.completed_repairs|default:0 }}</h3>
                         </div>
                     </div>
                 </div>
@@ -93,25 +93,25 @@
     </div>
 
     <!-- Charts Row -->
-    <div class="row mb-4">
-        <div class="col-md-6 mb-4">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h5 class="card-title">{% trans "Sales by Day" %}</h5>
+    <div class="ff-row ff-mb-4">
+        <div class="ff-col-6 ff-mb-4">
+            <div class="ui segment ff-h-full">
+                <div class="ff-seg-head">
+                    <h5 class="ff-seg-title">{% trans "Sales by Day" %}</h5>
                 </div>
-                <div class="card-body">
+                <div >
                     <div class="chart-container">
                         <canvas id="salesByDayChart"></canvas>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-6 mb-4">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h5 class="card-title">{% trans "Repairs by Status" %}</h5>
+        <div class="ff-col-6 ff-mb-4">
+            <div class="ui segment ff-h-full">
+                <div class="ff-seg-head">
+                    <h5 class="ff-seg-title">{% trans "Repairs by Status" %}</h5>
                 </div>
-                <div class="card-body">
+                <div >
                     <div class="chart-container">
                         <canvas id="repairsByStatusChart"></canvas>
                     </div>
@@ -121,25 +121,25 @@
     </div>
 
     <!-- Additional Charts Row -->
-    <div class="row mb-4">
-        <div class="col-md-6 mb-4">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h5 class="card-title">{% trans "Top Products" %}</h5>
+    <div class="ff-row ff-mb-4">
+        <div class="ff-col-6 ff-mb-4">
+            <div class="ui segment ff-h-full">
+                <div class="ff-seg-head">
+                    <h5 class="ff-seg-title">{% trans "Top Products" %}</h5>
                 </div>
-                <div class="card-body">
+                <div >
                     <div class="chart-container">
                         <canvas id="topProductsChart"></canvas>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-6 mb-4">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h5 class="card-title">{% trans "Revenue by Category" %}</h5>
+        <div class="ff-col-6 ff-mb-4">
+            <div class="ui segment ff-h-full">
+                <div class="ff-seg-head">
+                    <h5 class="ff-seg-title">{% trans "Revenue by Category" %}</h5>
                 </div>
-                <div class="card-body">
+                <div >
                     <div class="chart-container">
                         <canvas id="revenueByCategoryChart"></canvas>
                     </div>
@@ -149,15 +149,15 @@
     </div>
 
     <!-- Recent Transactions -->
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title">{% trans "Recent Transactions" %}</h5>
+    <div class="ff-row">
+        <div class="ff-col-12">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h5 class="ff-seg-title">{% trans "Recent Transactions" %}</h5>
                 </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-hover">
+                <div >
+                    <div class="ff-table-wrap">
+                        <table class="ui table">
                             <thead>
                                 <tr>
                                     <th>{% trans "Type" %}</th>
@@ -173,9 +173,9 @@
                                 <tr>
                                     <td>
                                         {% if transaction.type == 'sale' %}
-                                            <span class="badge bg-success">{% trans "Sale" %}</span>
+                                            <span class="ff-status success">{% trans "Sale" %}</span>
                                         {% elif transaction.type == 'repair' %}
-                                            <span class="badge bg-warning text-dark">{% trans "Repair" %}</span>
+                                            <span class="ff-status warning ff-text-primary">{% trans "Repair" %}</span>
                                         {% else %}
                                             {{ transaction.type }}
                                         {% endif %}
@@ -185,7 +185,7 @@
                                     <td>{{ transaction.amount|floatformat:2 }}</td>
                                     <td>
                                         {% if transaction.type == 'repair' %}
-                                            <span class="badge bg-{{ transaction.status|yesno:'success,secondary' }}">
+                                            <span class="ff-status bg-{{ transaction.status|yesno:'success,secondary' }}">
                                                 {{ transaction.status|title }}
                                             </span>
                                         {% else %}
@@ -196,7 +196,7 @@
                                 </tr>
                                 {% empty %}
                                 <tr>
-                                    <td colspan="6" class="text-center text-muted">{% trans "No recent transactions" %}</td>
+                                    <td colspan="6" class="ff-text-center ff-muted">{% trans "No recent transactions" %}</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -208,40 +208,40 @@
     </div>
 
     <!-- Quick Links -->
-    <div class="row mt-4">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title">{% trans "Report Types" %}</h5>
+    <div class="ff-row ff-mt-4">
+        <div class="ff-col-12">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h5 class="ff-seg-title">{% trans "Report Types" %}</h5>
                 </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-2 col-6 mb-3">
-                            <a href="{% url 'sales_report' %}" class="btn btn-outline-primary btn-block">
+                <div >
+                    <div class="ff-row">
+                        <div class="ff-col-2 ff-col-6 ff-mb-3">
+                            <a href="{% url 'sales_report' %}" class="ui basic fluid button">
                                 <i class="fas fa-chart-bar"></i><br>
                                 <small>{% trans "Sales Report" %}</small>
                             </a>
                         </div>
-                        <div class="col-md-2 col-6 mb-3">
-                            <a href="{% url 'financial_report' %}" class="btn btn-outline-success btn-block">
+                        <div class="ff-col-2 ff-col-6 ff-mb-3">
+                            <a href="{% url 'financial_report' %}" class="ui positive basic fluid button">
                                 <i class="fas fa-dollar-sign"></i><br>
                                 <small>{% trans "Financial Report" %}</small>
                             </a>
                         </div>
-                        <div class="col-md-2 col-6 mb-3">
-                            <a href="{% url 'inventory_report' %}" class="btn btn-outline-info btn-block">
+                        <div class="ff-col-2 ff-col-6 ff-mb-3">
+                            <a href="{% url 'inventory_report' %}" class="ui basic fluid button">
                                 <i class="fas fa-boxes"></i><br>
                                 <small>{% trans "Inventory Report" %}</small>
                             </a>
                         </div>
-                        <div class="col-md-2 col-6 mb-3">
-                            <a href="{% url 'repair_report' %}" class="btn btn-outline-warning btn-block">
+                        <div class="ff-col-2 ff-col-6 ff-mb-3">
+                            <a href="{% url 'repair_report' %}" class="ui basic fluid button">
                                 <i class="fas fa-tools"></i><br>
                                 <small>{% trans "Repair Report" %}</small>
                             </a>
                         </div>
-                        <div class="col-md-2 col-6 mb-3">
-                            <a href="{% url 'report_dashboard' %}" class="btn btn-outline-secondary btn-block">
+                        <div class="ff-col-2 ff-col-6 ff-mb-3">
+                            <a href="{% url 'report_dashboard' %}" class="ui basic fluid button">
                                 <i class="fas fa-tachometer-alt"></i><br>
                                 <small>{% trans "Dashboard" %}</small>
                             </a>

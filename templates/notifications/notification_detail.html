@@ -1,4 +1,4 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Notification Details" %}{% endblock %}
@@ -10,15 +10,15 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="card">
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-8">
+<div class="ff-container ff-px-4">
+    <div class="ui segment">
+        <div >
+            <div class="ff-row">
+                <div class="ff-col-8">
                     <h4>{{ notification.title }}</h4>
-                    <p class="text-muted">{{ notification.message }}</p>
+                    <p class="ff-muted">{{ notification.message }}</p>
                     
-                    <div class="mt-4">
+                    <div class="ff-mt-4">
                         <p><strong>{% trans "Type" %}:</strong> {{ notification.get_notification_type_display }}</p>
                         <p><strong>{% trans "Priority" %}:</strong> {{ notification.get_priority_display }}</p>
                         <p><strong>{% trans "Status" %}:</strong> {{ notification.get_status_display }}</p>
@@ -29,14 +29,14 @@
                     </div>
                     
                     {% if notification.data %}
-                    <div class="mt-4">
+                    <div class="ff-mt-4">
                         <h5>{% trans "Additional Data" %}</h5>
                         <pre>{{ notification.data }}</pre>
                     </div>
                     {% endif %}
                     
-                    <div class="mt-4">
-                        <a href="{% url 'notification_list' %}" class="btn btn-secondary">{% trans "Back to List" %}</a>
+                    <div class="ff-mt-4">
+                        <a href="{% url 'notification_list' %}" class="ui basic button">{% trans "Back to List" %}</a>
                     </div>
                 </div>
             </div>

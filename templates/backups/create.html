@@ -1,4 +1,4 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Create Backup" %}{% endblock %}
@@ -11,63 +11,63 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-6 col-md-8 col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">{% trans "Create New Backup" %}</h5>
+<div class="ff-container ff-px-4">
+    <div class="ff-row ff-justify-center">
+        <div class="ff-col-6 ff-col-8 ff-col-12">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h5 class="ff-mb-0">{% trans "Create New Backup" %}</h5>
                 </div>
-                <div class="card-body">
-                    <div class="alert alert-info mb-4">
-                        <i class="bi bi-info-circle me-2"></i>
+                <div >
+                    <div class="ui message info ff-mb-4">
+                        <i class="bi bi-info-circle ff-me-2"></i>
                         {% trans "This will create a complete backup of your database and media files." %}
                     </div>
                     
-                    <form method="post" action="" novalidate>
+                    <form class="ui form" method="post" action="" novalidate>
                         {% csrf_token %}
                         
                         <!-- Backup Name -->
-                        <div class="mb-4">
-                            <label for="name" class="form-label fw-semibold">{% trans "Backup Name" %}</label>
+                        <div class="ff-mb-4">
+                            <label for="name" class="ff-semibold">{% trans "Backup Name" %}</label>
                             <input type="text" 
-                                   class="form-control" 
+                                    
                                    id="name" 
                                    name="name" 
                                    placeholder="{% trans 'Enter backup name (optional)' %}" 
                                    value="{{ form.name.value|default:'' }}">
-                            <div class="form-text text-muted">{% trans "Optional name for this backup" %}</div>
+                            <div class="ff-help ff-muted">{% trans "Optional name for this backup" %}</div>
                         </div>
                         
                         <!-- Description -->
-                        <div class="mb-4">
-                            <label for="description" class="form-label fw-semibold">{% trans "Description" %}</label>
-                            <textarea class="form-control" 
+                        <div class="ff-mb-4">
+                            <label for="description" class="ff-semibold">{% trans "Description" %}</label>
+                            <textarea  
                                       id="description" 
                                       name="description" 
                                       rows="3" 
                                       placeholder="{% trans 'Enter backup description (optional)' %}">{{ form.description.value|default:'' }}</textarea>
-                            <div class="form-text text-muted">{% trans "Optional description" %}</div>
+                            <div class="ff-help ff-muted">{% trans "Optional description" %}</div>
                         </div>
                         
                         <!-- Include Media Files -->
-                        <div class="mb-4 form-check form-switch">
+                        <div class="ff-mb-4 ff-check">
                             <input type="checkbox" 
-                                   class="form-check-input" 
+                                    
                                    id="include_media" 
                                    name="include_media" 
                                    checked>
-                            <label class="form-check-label" for="include_media">{% trans "Include Media Files" %}</label>
-                            <div class="form-text text-muted">{% trans "Backup will include uploaded media files" %}</div>
+                            <label  for="include_media">{% trans "Include Media Files" %}</label>
+                            <div class="ff-help ff-muted">{% trans "Backup will include uploaded media files" %}</div>
                         </div>
                         
                         <!-- Submit Button -->
-                        <div class="d-flex justify-content-end gap-2">
-                            <a href="{% url 'backup_list' %}" class="btn btn-outline-secondary">
-                                <i class="bi bi-arrow-left me-1"></i>{% trans "Cancel" %}
+                        <div class="ff-flex ff-justify-end ff-gap-2">
+                            <a href="{% url 'backup_list' %}" class="ui basic button">
+                                <i class="bi bi-arrow-left ff-me-1"></i>{% trans "Cancel" %}
                             </a>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-save me-1"></i>{% trans "Create Backup" %}
+                            <button type="submit" class="ui primary button">
+                                <i class="bi bi-save ff-me-1"></i>{% trans "Create Backup" %}
                             </button>
                         </div>
                     </form>

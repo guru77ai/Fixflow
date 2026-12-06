@@ -1,42 +1,42 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n %}
 
 {% block title %}{% trans 'License Information' %}{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-md-8 offset-md-2">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">{% trans 'License Information' %}</h3>
+<div class="ff-container">
+    <div class="ff-row">
+        <div class="ff-col-8 offset-md-2">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h3 class="ff-seg-title">{% trans 'License Information' %}</h3>
                 </div>
-                <div class="card-body">
+                <div >
                     {% if license_info %}
-                        <dl class="row">
-                            <dt class="col-sm-4">{% trans 'License ID' %}:</dt>
-                            <dd class="col-sm-8">{{ license_info.license_id }}</dd>
+                        <dl class="ff-row">
+                            <dt class="ff-col-4">{% trans 'License ID' %}:</dt>
+                            <dd class="ff-col-8">{{ license_info.license_id }}</dd>
                             
-                            <dt class="col-sm-4">{% trans 'Customer' %}:</dt>
-                            <dd class="col-sm-8">{{ license_info.customer_name }}</dd>
+                            <dt class="ff-col-4">{% trans 'Customer' %}:</dt>
+                            <dd class="ff-col-8">{{ license_info.customer_name }}</dd>
                             
-                            <dt class="col-sm-4">{% trans 'Edition' %}:</dt>
-                            <dd class="col-sm-8">{{ license_info.edition }}</dd>
+                            <dt class="ff-col-4">{% trans 'Edition' %}:</dt>
+                            <dd class="ff-col-8">{{ license_info.edition }}</dd>
                             
-                            <dt class="col-sm-4">{% trans 'Status' %}:</dt>
-                            <dd class="col-sm-8">{{ license_info.status }}</dd>
+                            <dt class="ff-col-4">{% trans 'Status' %}:</dt>
+                            <dd class="ff-col-8">{{ license_info.status }}</dd>
                             
-                            <dt class="col-sm-4">{% trans 'Issue Date' %}:</dt>
-                            <dd class="col-sm-8">{{ license_info.issue_date }}</dd>
+                            <dt class="ff-col-4">{% trans 'Issue Date' %}:</dt>
+                            <dd class="ff-col-8">{{ license_info.issue_date }}</dd>
                             
-                            <dt class="col-sm-4">{% trans 'Expiry Date' %}:</dt>
-                            <dd class="col-sm-8">{{ license_info.expiry_date }}</dd>
+                            <dt class="ff-col-4">{% trans 'Expiry Date' %}:</dt>
+                            <dd class="ff-col-8">{{ license_info.expiry_date }}</dd>
                             
-                            <dt class="col-sm-4">{% trans 'Enabled Modules' %}:</dt>
-                            <dd class="col-sm-8">{{ license_info.enabled_modules|join:", " }}</dd>
+                            <dt class="ff-col-4">{% trans 'Enabled Modules' %}:</dt>
+                            <dd class="ff-col-8">{{ license_info.enabled_modules|join:", " }}</dd>
                         </dl>
                     {% else %}
-                        <div class="alert alert-warning">
+                        <div class="ui message warning">
                             {% trans 'No license information available.' %}
                         </div>
                     {% endif %}
