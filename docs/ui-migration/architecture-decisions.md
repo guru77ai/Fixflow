@@ -130,3 +130,15 @@ These are production bugs uncovered because view tests never ran (see D-1):
   are created separately). Fixed with `getattr(sale, 'receipt', None)`.
 - **D-8 — Warehouse create crash (500) (FIXED):** same `organization` kwarg
   defect class as D-2 on `WarehouseForm`; fixed by the same mixin.
+- **D-9 — Legacy repair-order filter dropdowns always empty (FIXED):**
+  `templates/repair/repairorder_list.html` iterated `status_choices` /
+  `priority_choices` context variables that the view never provided, so the
+  status and priority filters rendered with no options. Fixed by iterating the
+  `statuses` / `priorities` querysets the view already supplies.
+- **D-10 — Stock adjustment creation never implemented (FIXED):** the create
+  view, form, and URL existed only as commented-out stubs; adjustments could
+  not be recorded from the UI. Implemented `StockAdjustmentForm` +
+  `StockAdjustmentItemForm`, a transactional `StockAdjustmentCreateView` that
+  records the header/item, updates product stock, and writes a
+  `StockMovement` audit record, plus the `stock-adjustments/create/` route
+  (pilot template behind `?ui=fomantic`, legacy-shell default template).

@@ -237,6 +237,11 @@ urlpatterns = [
         views.StockAdjustmentListView.as_view(),
         name="stockadjustment_list",
     ),
+    path(
+        "stock-adjustments/create/",
+        views.StockAdjustmentCreateView.as_view(),
+        name="stockadjustment_create",
+    ),
     # path('stock-adjustments/create/', views.StockAdjustmentCreateView.as_view(),
     # name='stockadjustment_create'),
     path(

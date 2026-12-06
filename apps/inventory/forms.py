@@ -13,6 +13,7 @@ from .models import (
     Product,
     Service,
     ServiceCategory,
+    StockAdjustment,
 )
 
 
@@ -155,6 +156,52 @@ class ServiceForm(TenantFormKwargsMixin, forms.ModelForm):
         widgets = {
             "description": forms.Textarea(attrs={"rows": 3}),
         }
+
+
+class StockAdjustmentForm(TenantFormKwargsMixin, forms.ModelForm):
+    """Form for the stock adjustment header (reason and notes)."""
+
+    class Meta:
+        model = StockAdjustment
+        fields = ["reason", "notes"]
+        widgets = {
+            "notes": forms.Textarea(attrs={"rows": 3}),
+        }
+
+
+class StockAdjustmentItemForm(forms.Form):
+    """Single-line stock correction: pick a product and its corrected stock."""
+
+    product = forms.ModelChoiceField(
+        queryset=Product.objects.none(),
+        label="Product",
+    )
+    new_quantity = forms.DecimalField(
+        min_value=0,
+        max_digits=15,
+        decimal_places=3,
+        label="Counted Quantity",
+    )
+    unit_cost = forms.DecimalField(
+        min_value=0,
+        max_digits=15,
+        decimal_places=2,
+        required=False,
+        label="Unit Cost",
+        help_text="Defaults to the product cost price.",
+    )
+    notes = forms.CharField(
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 2}),
+        label="Notes",
+    )
+
+    def __init__(self, *args, organization=None, branch=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if organization:
+            self.fields["product"].queryset = Product.objects.filter(
+                organization=organization, branch=branch
+            ).order_by("code")
 
 
 class ServiceCategoryForm(TenantFormKwargsMixin, forms.ModelForm):

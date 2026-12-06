@@ -1,7 +1,7 @@
 # QA Matrix — pilot evidence
 
-Executed: full suite `python manage.py test` → **Ran 448 tests, OK (skipped=1)**
-(406 previous + 42 view/API tests recovered by the D-1 test-collection fix).
+Executed: full suite `python manage.py test` → **Ran 466 tests, OK (skipped=1)**
+(448 previous + 10 stock-adjustment flow + 8 repair-order pilot).
 `manage.py check` clean; `makemigrations --check` clean; flake8 clean on changed
 files (max-line-length=100, E203/W503 ignored).
 
@@ -19,6 +19,20 @@ sale-detail missing-receipt crash, and non-existent `date` field ordering.
   excluded), empty state (8).
 - Product create form: renders with CSRF; validation errors shown (`ff-error-text`);
   successful create persists product (3).
+
+## Pilot phase 5 additions
+
+- Stock adjustment create flow (`inventory:stockadjustment_create`, previously a
+  commented-out stub): header + single-item correction, transactional save,
+  product stock update, `StockMovement` audit record (`adjustment_plus` /
+  `adjustment_minus`), unit cost defaulting to product cost, branch-scoped
+  product queryset. 10 automated tests.
+- Repair order list pilot (`repair:repairorder_list` + `?ui=fomantic`): KPI row,
+  search/status/priority filters, status pills, overdue/urgent flags,
+  pagination, tenant-scoped. 8 automated tests.
+- D-9 fixed: legacy `repair/repairorder_list.html` status/priority filter
+  dropdowns iterated nonexistent `status_choices`/`priority_choices` context
+  (always empty); now iterate `statuses`/`priorities`.
 
 ## Manual smoke (loopback dev server, authenticated)
 

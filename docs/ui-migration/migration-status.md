@@ -7,7 +7,7 @@
 | 2 — Design tokens & foundation | **Done (v0.1)** | `tokens.css` (light/dark), `fixflow.css` identity layer, self-hosted fonts, responsive shell |
 | 3 — Reusable components | **Partially** | `form_field`, `pagination`, `messages`, `breadcrumbs`, `confirm_modal`, `_product_table`; remaining components land with their waves |
 | 4 — JS/data/security | **Partial** | idempotent init, HTMX lifecycle, `json_script`, chart destroy-on-theme-change; CSP still pending (Report-Only) |
-| 5 — Pilot approval | **Awaiting design review** | screenshots/manual QA matrix in `qa-matrix.md` |
+| 5 — Pilot approval | **Awaiting design review** | dashboard, product list/form, HTMX partial, repair order list, stock adjustment create; QA matrix in `qa-matrix.md` |
 | 6 — Migration waves | Not started | — |
 | 7 — RTL/a11y/responsive hardening | Partial | RTL verified on pilot; full matrix pending |
 | 8 — Bootstrap removal | Not started | — |

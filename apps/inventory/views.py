@@ -8,10 +8,15 @@ from django.views.generic import (
     CreateView,
     UpdateView,
     DeleteView,
+    FormView,
 )
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.contrib import messages
+from django.db import transaction
+from django.shortcuts import redirect
+from django.utils import timezone
+import uuid
 from .models import (
     Warehouse,
     ProductCategory,
@@ -35,8 +40,10 @@ from .forms import (
     ProductForm,
     ServiceForm,
     ServiceCategoryForm,
+    StockAdjustmentForm,
+    StockAdjustmentItemForm,
 )
-from apps.core.mixins import OrganizationContextMixin, BranchContextMixin
+from apps.core.mixins import OrganizationContextMixin, BranchContextMixin, PilotTemplateMixin
 
 
 # Warehouse Views
@@ -388,22 +395,6 @@ class UnitOfMeasureDeleteView(
 
 
 # Product Views
-class PilotTemplateMixin:
-    """Serve the Fomantic-UI pilot template when explicitly requested.
-
-    Temporary migration scaffolding (?ui=fomantic); removed at the end of
-    the Bootstrap migration once every page renders the new shell.
-    """
-
-    pilot_template_name = None
-    default_template_name = None
-
-    def get_template_names(self):
-        if self.pilot_template_name and self.request.GET.get("ui") == "fomantic":
-            return [self.pilot_template_name]
-        return [self.default_template_name]
-
-
 class ProductQuerysetMixin:
     """Shared tenant-scoped product queryset with list filters."""
 
@@ -893,26 +884,110 @@ class StockAdjustmentDetailView(
         return context
 
 
-# StockAdjustmentForm not defined, commenting out for now
-# class StockAdjustmentCreateView(
-#     LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin, CreateView
-# ):
-#     """Create a new stock adjustment."""
-#     model = StockAdjustment
-#     form_class = StockAdjustmentForm
-#     template_name = 'inventory/stockadjustment_form.html'
-#
-#     def get_form_kwargs(self):
-#         kwargs = super().get_form_kwargs()
-#         kwargs['organization'] = self.request.organization
-#         kwargs['branch'] = self.request.branch
-#         return kwargs
-#
-#     def form_valid(self, form):
-#         form.instance.organization = self.request.organization
-#         form.instance.branch = self.request.branch
-#         return super().form_valid(form)
-#
-#     def get_success_url(self):
-#         messages.success(self.request, 'Stock adjustment created successfully!')
-#         return reverse_lazy('inventory:stockadjustment_detail', kwargs={'pk': self.object.pk})
+class StockAdjustmentCreateView(
+    LoginRequiredMixin,
+    OrganizationContextMixin,
+    BranchContextMixin,
+    PilotTemplateMixin,
+    FormView,
+):
+    """Create a stock adjustment and its audit trail.
+
+    Applies a single-line stock correction: records the adjustment header, an
+    item with old/new quantities, updates product stock, and writes a
+    StockMovement so the correction appears in the stock audit trail.
+    """
+
+    form_class = StockAdjustmentForm
+    pilot_template_name = "fomantic/inventory/stockadjustment_form.html"
+    default_template_name = "inventory/stockadjustment_create.html"
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["organization"] = self.request.organization
+        kwargs["branch"] = self.request.branch
+        return kwargs
+
+    def get_item_form(self, data=None):
+        return StockAdjustmentItemForm(
+            data=data,
+            organization=self.request.organization,
+            branch=self.request.branch,
+        )
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if "item_form" not in context:
+            context["item_form"] = self.get_item_form()
+        return context
+
+    def post(self, request, *args, **kwargs):
+        form = self.get_form()
+        item_form = self.get_item_form(request.POST)
+        if not form.is_valid() or not item_form.is_valid():
+            return self.form_invalid_forms(form, item_form)
+        return self.form_valid_both(form, item_form)
+
+    def form_invalid_forms(self, form, item_form):
+        context = self.get_context_data(form=form, item_form=item_form)
+        return self.render_to_response(context)
+
+    def form_valid_both(self, form, item_form):
+        product = item_form.cleaned_data["product"]
+        new_quantity = item_form.cleaned_data["new_quantity"]
+        old_quantity = product.current_stock
+        difference = new_quantity - old_quantity
+        unit_cost = (
+            item_form.cleaned_data.get("unit_cost")
+            if item_form.cleaned_data.get("unit_cost") is not None
+            else product.cost_price
+        )
+
+        with transaction.atomic():
+            adjustment = form.save(commit=False)
+            adjustment.organization = self.request.organization
+            adjustment.branch = self.request.branch
+            adjustment.adjustment_number = (
+                f"ADJ-{timezone.now():%Y%m%d}-{uuid.uuid4().hex[:8].upper()}"
+            )
+            adjustment.performed_by = self.request.user
+            adjustment.save()
+
+            StockAdjustmentItem.objects.create(
+                adjustment=adjustment,
+                product=product,
+                old_quantity=old_quantity,
+                new_quantity=new_quantity,
+                unit_cost=unit_cost,
+                notes=item_form.cleaned_data.get("notes") or None,
+            )
+
+            if difference != 0:
+                product.current_stock = new_quantity
+                product.save(update_fields=["current_stock"])
+                StockMovement.objects.create(
+                    organization=self.request.organization,
+                    branch=self.request.branch,
+                    product=product,
+                    movement_type=(
+                        "adjustment_plus" if difference > 0 else "adjustment_minus"
+                    ),
+                    reference_type="adjustment",
+                    reference_number=adjustment.adjustment_number,
+                    quantity=abs(difference),
+                    unit_cost=unit_cost,
+                    total_cost=abs(difference) * unit_cost,
+                    notes=adjustment.get_reason_display(),
+                    performed_by=self.request.user,
+                )
+
+        messages.success(
+            self.request,
+            "Stock adjustment %(number)s recorded successfully."
+            % {"number": adjustment.adjustment_number},
+        )
+        return redirect(
+            reverse_lazy(
+                "inventory:stockadjustment_detail", kwargs={"pk": adjustment.pk}
+            )
+        )
