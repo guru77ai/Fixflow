@@ -53,10 +53,10 @@ class StockAdjustmentPilotTest(TenantTestCaseMixin, TestCase):
         self.assertContains(response, '<form class="ui form"')
         self.assertContains(response, "csrfmiddlewaretoken")
 
-    def test_default_form_renders_legacy_shell(self):
+    def test_default_form_renders_fomantic_shell(self):
         response = self.client.get(reverse("inventory:stockadjustment_create"))
         self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, "fomantic/semantic.min.css")
+        self.assertContains(response, "fomantic/semantic.min.css")
 
     def test_form_validation_errors(self):
         response = self.client.post(

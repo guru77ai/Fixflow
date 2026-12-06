@@ -1,53 +1,53 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{{ object.name }}{% endblock %}
 
 {% block page_header %}
-<div class="page-header d-flex justify-content-between align-items-center">
+<div class="page-header ff-flex ff-between ff-items-center">
     <div>
         <h1 class="page-title">{{ object.name }}</h1>
         <p class="page-subtitle">{% trans "Product Category" %} #{{ object.code }}</p>
     </div>
-    <div class="btn-group" role="group">
-        <a href="{% url 'inventory:productcategory_form' object.pk %}" class="btn btn-primary">
-            <i class="bi bi-pencil me-2"></i>{% trans "Edit" %}
+    <div class="ff-btn-group" role="group">
+        <a href="{% url 'inventory:productcategory_form' object.pk %}" class="ui primary button">
+            <i class="bi bi-pencil ff-me-2"></i>{% trans "Edit" %}
         </a>
-        <a href="{% url 'inventory:productcategory_list' %}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-2"></i>{% trans "Back" %}
+        <a href="{% url 'inventory:productcategory_list' %}" class="ui basic button">
+            <i class="bi bi-arrow-left ff-me-2"></i>{% trans "Back" %}
         </a>
     </div>
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="row">
+<div class="ff-container ff-px-4">
+    <div class="ff-row">
         <!-- Category Profile Card -->
-        <div class="col-lg-4 col-md-12 mb-4">
-            <div class="card h-100">
-                <div class="card-body text-center">
-                    <div class="mb-4">
+        <div class="ff-col-4 ff-col-12 ff-mb-4">
+            <div class="ui segment ff-h-full">
+                <div class="ff-text-center">
+                    <div class="ff-mb-4">
                         {% if object.icon %}
-                        <i class="bi {{ object.icon }} text-primary fs-1"></i>
+                        <i class="bi {{ object.icon }} ff-text-info fs-1"></i>
                         {% else %}
-                        <div class="rounded-circle bg-primary bg-opacity-10 d-inline-flex align-items-center justify-content-center mx-auto" style="width: 150px; height: 150px;">
-                            <span class="text-primary fs-1">{{ object.name|slice:":1"|upper }}</span>
+                        <div class="ff-rounded-circle info bg-opacity-10 d-inline-flex ff-items-center ff-justify-center ff-mx-auto" style="width: 150px; height: 150px;">
+                            <span class="ff-text-info fs-1">{{ object.name|slice:":1"|upper }}</span>
                         </div>
                         {% endif %}
                     </div>
-                    <h4 class="mb-1">{{ object.name }}</h4>
-                    <p class="text-muted mb-3">{{ object.code }}</p>
+                    <h4 class="ff-mb-1">{{ object.name }}</h4>
+                    <p class="ff-muted ff-mb-3">{{ object.code }}</p>
                     
                     {% if object.is_active %}
-                    <span class="badge bg-success me-2">{% trans "Active" %}</span>
+                    <span class="ff-status success ff-me-2">{% trans "Active" %}</span>
                     {% else %}
-                    <span class="badge bg-secondary me-2">{% trans "Inactive" %}</span>
+                    <span class="ff-status neutral ff-me-2">{% trans "Inactive" %}</span>
                     {% endif %}
                     
                     {% if object.parent %}
-                    <div class="mt-3">
-                        <p class="mb-0 text-muted small">{% trans "Parent" %}: {{ object.parent.name }}</p>
+                    <div class="ff-mt-3">
+                        <p class="ff-mb-0 ff-muted ff-small">{% trans "Parent" %}: {{ object.parent.name }}</p>
                     </div>
                     {% endif %}
                 </div>
@@ -55,80 +55,80 @@
         </div>
         
         <!-- Category Details -->
-        <div class="col-lg-8 col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">{% trans "Category Details" %}</h5>
+        <div class="ff-col-8 ff-col-12">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h5 class="ff-seg-title ff-mb-0">{% trans "Category Details" %}</h5>
                 </div>
-                <div class="card-body">
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label fw-bold">{% trans "Category Name" %}:</label>
+                <div >
+                    <div class="ff-row">
+                        <div class="ff-col-6">
+                            <div class="field">
+                                <label class="ff-bold">{% trans "Category Name" %}:</label>
                                 <p>{{ object.name }}</p>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label fw-bold">{% trans "Category Code" %}:</label>
+                        <div class="ff-col-6">
+                            <div class="field">
+                                <label class="ff-bold">{% trans "Category Code" %}:</label>
                                 <p>{{ object.code }}</p>
                             </div>
                         </div>
-                        <div class="col-12">
-                            <div class="form-group">
-                                <label class="form-label fw-bold">{% trans "Description" %}:</label>
+                        <div class="ff-col-12">
+                            <div class="field">
+                                <label class="ff-bold">{% trans "Description" %}:</label>
                                 <p>{{ object.description|default:"-" }}</p>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label fw-bold">{% trans "Parent Category" %}:</label>
+                        <div class="ff-col-6">
+                            <div class="field">
+                                <label class="ff-bold">{% trans "Parent Category" %}:</label>
                                 <p>{{ object.parent.name if object.parent else "-" }}</p>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label fw-bold">{% trans "Icon" %}:</label>
+                        <div class="ff-col-6">
+                            <div class="field">
+                                <label class="ff-bold">{% trans "Icon" %}:</label>
                                 <p>{{ object.icon|default:"-" }}</p>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label fw-bold">{% trans "Color" %}:</label>
+                        <div class="ff-col-6">
+                            <div class="field">
+                                <label class="ff-bold">{% trans "Color" %}:</label>
                                 <p>{{ object.color|default:"-" }}</p>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label fw-bold">{% trans "Status" %}:</label>
+                        <div class="ff-col-6">
+                            <div class="field">
+                                <label class="ff-bold">{% trans "Status" %}:</label>
                                 <p>
-                                    <span class="badge {% if object.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                    <span class="ff-status {% if object.is_active %}bg-success{% else %}bg-secondary{% endif %}">
                                         {% if object.is_active %}{% trans "Active" %}{% else %}{% trans "Inactive" %}{% endif %}
                                     </span>
                                 </p>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label fw-bold">{% trans "Organization" %}:</label>
+                        <div class="ff-col-6">
+                            <div class="field">
+                                <label class="ff-bold">{% trans "Organization" %}:</label>
                                 <p>{{ object.organization.name if object.organization else "-" }}</p>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label fw-bold">{% trans "Branch" %}:</label>
+                        <div class="ff-col-6">
+                            <div class="field">
+                                <label class="ff-bold">{% trans "Branch" %}:</label>
                                 <p>{{ object.branch.name if object.branch else "-" }}</p>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label fw-bold">{% trans "Created At" %}:</label>
+                        <div class="ff-col-6">
+                            <div class="field">
+                                <label class="ff-bold">{% trans "Created At" %}:</label>
                                 <p>{{ object.created_at|date:"Y-m-d H:i" }}</p>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label fw-bold">{% trans "Updated At" %}:</label>
+                        <div class="ff-col-6">
+                            <div class="field">
+                                <label class="ff-bold">{% trans "Updated At" %}:</label>
                                 <p>{{ object.updated_at|date:"Y-m-d H:i" }}</p>
                             </div>
                         </div>

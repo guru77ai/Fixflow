@@ -1,46 +1,46 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Stock Transfer Details" %}{% endblock %}
 
 {% block page_header %}
-<div class="page-header d-flex justify-content-between align-items-center">
+<div class="page-header ff-flex ff-between ff-items-center">
     <div>
         <h1 class="page-title">{% trans "Stock Transfer" %} #{{ object.transfer_number }}</h1>
         <p class="page-subtitle">{{ object.date|date:"Y-m-d" }} - {{ object.from_warehouse.name }}  {{ object.to_warehouse.name }}</p>
     </div>
-    <div class="btn-group" role="group">
+    <div class="ff-btn-group" role="group">
         {% if object.status == 'DRAFT' %}
-        <a href="{% url 'inventory:stocktransfer_form' object.pk %}" class="btn btn-primary">
-            <i class="bi bi-pencil me-1"></i>{% trans "Edit" %}
+        <a href="{% url 'inventory:stocktransfer_form' object.pk %}" class="ui primary button">
+            <i class="bi bi-pencil ff-me-1"></i>{% trans "Edit" %}
         </a>
         {% endif %}
-        <a href="{% url 'inventory:stocktransfer_list' %}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i>{% trans "Back" %}
+        <a href="{% url 'inventory:stocktransfer_list' %}" class="ui basic button">
+            <i class="bi bi-arrow-left ff-me-1"></i>{% trans "Back" %}
         </a>
     </div>
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="row">
+<div class="ff-container ff-px-4">
+    <div class="ff-row">
         <!-- Transfer Information -->
-        <div class="col-lg-8 col-12 mb-4">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">{% trans "Transfer Information" %}</h5>
+        <div class="ff-col-8 ff-col-12 ff-mb-4">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h5 class="ff-mb-0">{% trans "Transfer Information" %}</h5>
                 </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
+                <div >
+                    <div class="ff-row">
+                        <div class="ff-col-6 ff-mb-3">
                             <p><strong>{% trans "Transfer Number" %}:</strong> {{ object.transfer_number }}</p>
                             <p><strong>{% trans "Date" %}:</strong> {{ object.date|date:"Y-m-d" }}</p>
                             <p><strong>{% trans "Status" %}:</strong> 
-                                <span class="badge bg-{{ object.get_status_badge_class }}">{{ object.get_status_display }}</span>
+                                <span class="ff-status bg-{{ object.get_status_badge_class }}">{{ object.get_status_display }}</span>
                             </p>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="ff-col-6 ff-mb-3">
                             <p><strong>{% trans "From Warehouse" %}:</strong> {{ object.from_warehouse.name }}</p>
                             <p><strong>{% trans "To Warehouse" %}:</strong> {{ object.to_warehouse.name }}</p>
                         </div>
@@ -53,11 +53,11 @@
                     
                     <hr>
                     
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
+                    <div class="ff-row">
+                        <div class="ff-col-6 ff-mb-3">
                             <p><strong>{% trans "Created By" %}:</strong> {{ object.created_by|default:"-" }}</p>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="ff-col-6 ff-mb-3">
                             <p><strong>{% trans "Created At" %}:</strong> {{ object.created_at|date:"Y-m-d H:i:s" }}</p>
                         </div>
                     </div>
@@ -66,29 +66,29 @@
         </div>
         
         <!-- Summary -->
-        <div class="col-lg-4 col-12 mb-4">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h5 class="mb-0">{% trans "Summary" %}</h5>
+        <div class="ff-col-4 ff-col-12 ff-mb-4">
+            <div class="ui segment ff-h-full">
+                <div class="ff-seg-head">
+                    <h5 class="ff-mb-0">{% trans "Summary" %}</h5>
                 </div>
-                <div class="card-body">
-                    <div class="d-grid gap-3">
-                        <div class="stat-card bg-light p-3 rounded">
-                            <div class="d-flex justify-content-between align-items-center">
+                <div >
+                    <div class="ff-d-grid ff-gap-3">
+                        <div class="ff-kpi neutral ff-p-3 ff-rounded">
+                            <div class="ff-flex ff-between ff-items-center">
                                 <div>
-                                    <h6 class="mb-0 text-muted">{% trans "Total Items" %}</h6>
-                                    <h4 class="mb-0">{{ object.items.count }}</h4>
+                                    <h6 class="ff-mb-0 ff-muted">{% trans "Total Items" %}</h6>
+                                    <h4 class="ff-mb-0">{{ object.items.count }}</h4>
                                 </div>
-                                <i class="bi bi-box-seam text-primary" style="font-size: 2rem;"></i>
+                                <i class="bi bi-box-seam ff-text-info" style="font-size: 2rem;"></i>
                             </div>
                         </div>
-                        <div class="stat-card bg-light p-3 rounded">
-                            <div class="d-flex justify-content-between align-items-center">
+                        <div class="ff-kpi neutral ff-p-3 ff-rounded">
+                            <div class="ff-flex ff-between ff-items-center">
                                 <div>
-                                    <h6 class="mb-0 text-muted">{% trans "Total Quantity" %}</h6>
-                                    <h4 class="mb-0">{{ object.get_total_quantity }}</h4>
+                                    <h6 class="ff-mb-0 ff-muted">{% trans "Total Quantity" %}</h6>
+                                    <h4 class="ff-mb-0">{{ object.get_total_quantity }}</h4>
                                 </div>
-                                <i class="bi bi-inboxes text-success" style="font-size: 2rem;"></i>
+                                <i class="bi bi-inboxes ff-text-success" style="font-size: 2rem;"></i>
                             </div>
                         </div>
                     </div>
@@ -98,14 +98,14 @@
     </div>
     
     <!-- Transfer Items -->
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">{% trans "Transfer Items" %}</h5>
+    <div class="ui segment">
+        <div class="ff-seg-head">
+            <h5 class="ff-mb-0">{% trans "Transfer Items" %}</h5>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead class="table-light">
+        <div >
+            <div class="ff-table-wrap">
+                <table class="ui table">
+                    <thead >
                         <tr>
                             <th>{% trans "#" %}</th>
                             <th>{% trans "Product" %}</th>
@@ -125,7 +125,7 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="5" class="text-center text-muted py-3">
+                            <td colspan="5" class="ff-text-center ff-muted ff-py-3">
                                 {% trans "No items in this transfer." %}
                             </td>
                         </tr>

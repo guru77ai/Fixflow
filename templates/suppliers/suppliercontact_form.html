@@ -1,4 +1,4 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% if object %}{% trans "Edit Supplier Contact" %}{% else %}{% trans "Add Supplier Contact" %}{% endif %}{% endblock %}
@@ -11,46 +11,46 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="row">
-        <div class="col-lg-8 col-md-10 col-12 mx-auto">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">{% if object %}{% trans "Edit Supplier Contact" %}{% else %}{% trans "Add Supplier Contact" %}{% endif %}</h5>
+<div class="ff-container ff-px-4">
+    <div class="ff-row">
+        <div class="ff-col-8 ff-col-10 ff-col-12 ff-mx-auto">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h5 class="ff-mb-0">{% if object %}{% trans "Edit Supplier Contact" %}{% else %}{% trans "Add Supplier Contact" %}{% endif %}</h5>
                 </div>
-                <div class="card-body">
-                    <form method="post" action="" novalidate>
+                <div >
+                    <form class="ui form" method="post" action="" novalidate>
                         {% csrf_token %}
                         
                         <!-- Supplier -->
-                        <div class="mb-4">
-                            <label for="{{ form.supplier.id_for_label }}" class="form-label fw-semibold">{% trans "Supplier" %} <span class="text-danger">*</span></label>
+                        <div class="ff-mb-4">
+                            <label for="{{ form.supplier.id_for_label }}" class="ff-semibold">{% trans "Supplier" %} <span class="ff-text-danger">*</span></label>
                             {{ form.supplier }}
                             {% if form.supplier.errors %}
-                            <div class="invalid-feedback d-block">
+                            <div class="invalid-feedback ff-block">
                                 {% for error in form.supplier.errors %}{{ error }}{% endfor %}
                             </div>
                             {% endif %}
                         </div>
                         
-                        <div class="row">
+                        <div class="ff-row">
                             <!-- First Name -->
-                            <div class="col-md-6 mb-4">
-                                <label for="{{ form.first_name.id_for_label }}" class="form-label fw-semibold">{% trans "First Name" %} <span class="text-danger">*</span></label>
+                            <div class="ff-col-6 ff-mb-4">
+                                <label for="{{ form.first_name.id_for_label }}" class="ff-semibold">{% trans "First Name" %} <span class="ff-text-danger">*</span></label>
                                 {{ form.first_name }}
                                 {% if form.first_name.errors %}
-                                <div class="invalid-feedback d-block">
+                                <div class="invalid-feedback ff-block">
                                     {% for error in form.first_name.errors %}{{ error }}{% endfor %}
                                 </div>
                                 {% endif %}
                             </div>
                             
                             <!-- Last Name -->
-                            <div class="col-md-6 mb-4">
-                                <label for="{{ form.last_name.id_for_label }}" class="form-label fw-semibold">{% trans "Last Name" %} <span class="text-danger">*</span></label>
+                            <div class="ff-col-6 ff-mb-4">
+                                <label for="{{ form.last_name.id_for_label }}" class="ff-semibold">{% trans "Last Name" %} <span class="ff-text-danger">*</span></label>
                                 {{ form.last_name }}
                                 {% if form.last_name.errors %}
-                                <div class="invalid-feedback d-block">
+                                <div class="invalid-feedback ff-block">
                                     {% for error in form.last_name.errors %}{{ error }}{% endfor %}
                                 </div>
                                 {% endif %}
@@ -58,35 +58,35 @@
                         </div>
                         
                         <!-- Position -->
-                        <div class="mb-4">
-                            <label for="{{ form.position.id_for_label }}" class="form-label fw-semibold">{% trans "Position" %}</label>
+                        <div class="ff-mb-4">
+                            <label for="{{ form.position.id_for_label }}" class="ff-semibold">{% trans "Position" %}</label>
                             {{ form.position }}
                             {% if form.position.errors %}
-                            <div class="invalid-feedback d-block">
+                            <div class="invalid-feedback ff-block">
                                 {% for error in form.position.errors %}{{ error }}{% endfor %}
                             </div>
                             {% endif %}
-                            <div class="form-text text-muted">{% trans "Job title or position" %}</div>
+                            <div class="ff-help ff-muted">{% trans "Job title or position" %}</div>
                         </div>
                         
-                        <div class="row">
+                        <div class="ff-row">
                             <!-- Email -->
-                            <div class="col-md-6 mb-4">
-                                <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold">{% trans "Email" %}</label>
+                            <div class="ff-col-6 ff-mb-4">
+                                <label for="{{ form.email.id_for_label }}" class="ff-semibold">{% trans "Email" %}</label>
                                 {{ form.email }}
                                 {% if form.email.errors %}
-                                <div class="invalid-feedback d-block">
+                                <div class="invalid-feedback ff-block">
                                     {% for error in form.email.errors %}{{ error }}{% endfor %}
                                 </div>
                                 {% endif %}
                             </div>
                             
                             <!-- Phone -->
-                            <div class="col-md-6 mb-4">
-                                <label for="{{ form.phone.id_for_label }}" class="form-label fw-semibold">{% trans "Phone" %}</label>
+                            <div class="ff-col-6 ff-mb-4">
+                                <label for="{{ form.phone.id_for_label }}" class="ff-semibold">{% trans "Phone" %}</label>
                                 {{ form.phone }}
                                 {% if form.phone.errors %}
-                                <div class="invalid-feedback d-block">
+                                <div class="invalid-feedback ff-block">
                                     {% for error in form.phone.errors %}{{ error }}{% endfor %}
                                 </div>
                                 {% endif %}
@@ -94,42 +94,42 @@
                         </div>
                         
                         <!-- Mobile -->
-                        <div class="mb-4">
-                            <label for="{{ form.mobile.id_for_label }}" class="form-label fw-semibold">{% trans "Mobile" %}</label>
+                        <div class="ff-mb-4">
+                            <label for="{{ form.mobile.id_for_label }}" class="ff-semibold">{% trans "Mobile" %}</label>
                             {{ form.mobile }}
                             {% if form.mobile.errors %}
-                            <div class="invalid-feedback d-block">
+                            <div class="invalid-feedback ff-block">
                                 {% for error in form.mobile.errors %}{{ error }}{% endfor %}
                             </div>
                             {% endif %}
                         </div>
                         
                         <!-- Is Primary -->
-                        <div class="mb-4 form-check form-switch">
+                        <div class="ff-mb-4 ff-check">
                             {{ form.is_primary }}
-                            <label class="form-check-label" for="{{ form.is_primary.id_for_label }}">{% trans "Is Primary Contact" %}</label>
+                            <label  for="{{ form.is_primary.id_for_label }}">{% trans "Is Primary Contact" %}</label>
                             {% if form.is_primary.errors %}
-                            <div class="invalid-feedback d-block">
+                            <div class="invalid-feedback ff-block">
                                 {% for error in form.is_primary.errors %}{{ error }}{% endfor %}
                             </div>
                             {% endif %}
                         </div>
                         
                         <!-- Notes -->
-                        <div class="mb-4">
-                            <label for="{{ form.notes.id_for_label }}" class="form-label fw-semibold">{% trans "Notes" %}</label>
+                        <div class="ff-mb-4">
+                            <label for="{{ form.notes.id_for_label }}" class="ff-semibold">{% trans "Notes" %}</label>
                             {{ form.notes }}
                             {% if form.notes.errors %}
-                            <div class="invalid-feedback d-block">
+                            <div class="invalid-feedback ff-block">
                                 {% for error in form.notes.errors %}{{ error }}{% endfor %}
                             </div>
                             {% endif %}
-                            <div class="form-text text-muted">{% trans "Additional notes about this contact" %}</div>
+                            <div class="ff-help ff-muted">{% trans "Additional notes about this contact" %}</div>
                         </div>
                         
                         <!-- Non-field errors -->
                         {% if form.non_field_errors %}
-                        <div class="alert alert-danger mb-4">
+                        <div class="ui message negative ff-mb-4">
                             {% for error in form.non_field_errors %}
                                 <div>{{ error }}</div>
                             {% endfor %}
@@ -137,12 +137,12 @@
                         {% endif %}
                         
                         <!-- Submit Button -->
-                        <div class="d-flex justify-content-end gap-2">
-                            <a href="{% url 'suppliers:suppliercontact_list' %}" class="btn btn-outline-secondary">
-                                <i class="bi bi-arrow-left me-1"></i>{% trans "Cancel" %}
+                        <div class="ff-flex ff-justify-end ff-gap-2">
+                            <a href="{% url 'suppliers:suppliercontact_list' %}" class="ui basic button">
+                                <i class="bi bi-arrow-left ff-me-1"></i>{% trans "Cancel" %}
                             </a>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-check-lg me-1"></i>{% if object %}{% trans "Update" %}{% else %}{% trans "Create" %}{% endif %}
+                            <button type="submit" class="ui primary button">
+                                <i class="bi bi-check-lg ff-me-1"></i>{% if object %}{% trans "Update" %}{% else %}{% trans "Create" %}{% endif %}
                             </button>
                         </div>
                     </form>

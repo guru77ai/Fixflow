@@ -1,37 +1,37 @@
-{% extends "base/base.html" %}
+{% extends 'fomantic/base.html' %}
 {% load i18n %}
 {% block title %}{% trans "New Stock Adjustment" %}{% endblock %}
 {% block page_header %}{% trans "New Stock Adjustment" %}{% endblock %}
 {% block content %}
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">{% trans "Record a manual stock correction" %}</h3>
-                    <div class="card-tools">
-                        <a href="{% url 'inventory:stockadjustment_list' %}" class="btn btn-secondary">{% trans "Back" %}</a>
+<div class="ff-container">
+    <div class="ff-row">
+        <div class="ff-col-12">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h3 class="ff-seg-title">{% trans "Record a manual stock correction" %}</h3>
+                    <div class="ff-seg-tools">
+                        <a href="{% url 'inventory:stockadjustment_list' %}" class="ui basic button">{% trans "Back" %}</a>
                     </div>
                 </div>
-                <div class="card-body">
-                    <form method="post">
+                <div >
+                    <form class="ui form" method="post">
                         {% csrf_token %}
-                        <div class="row">
-                            <div class="col-md-6">{% include 'components/form_field.html' with field=form.reason %}</div>
+                        <div class="ff-row">
+                            <div class="ff-col-6">{% include 'components/form_field.html' with field=form.reason %}</div>
                         </div>
-                        <div class="row">
-                            <div class="col-12">{% include 'components/form_field.html' with field=form.notes %}</div>
+                        <div class="ff-row">
+                            <div class="ff-col-12">{% include 'components/form_field.html' with field=form.notes %}</div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-6">{% include 'components/form_field.html' with field=item_form.product %}</div>
-                            <div class="col-md-6">{% include 'components/form_field.html' with field=item_form.new_quantity %}</div>
+                        <div class="ff-row">
+                            <div class="ff-col-6">{% include 'components/form_field.html' with field=item_form.product %}</div>
+                            <div class="ff-col-6">{% include 'components/form_field.html' with field=item_form.new_quantity %}</div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-6">{% include 'components/form_field.html' with field=item_form.unit_cost %}</div>
-                            <div class="col-md-6">{% include 'components/form_field.html' with field=item_form.notes %}</div>
+                        <div class="ff-row">
+                            <div class="ff-col-6">{% include 'components/form_field.html' with field=item_form.unit_cost %}</div>
+                            <div class="ff-col-6">{% include 'components/form_field.html' with field=item_form.notes %}</div>
                         </div>
-                        <div class="d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary">{% trans "Apply Adjustment" %}</button>
+                        <div class="ff-flex ff-justify-end">
+                            <button type="submit" class="ui primary button">{% trans "Apply Adjustment" %}</button>
                         </div>
                     </form>
                 </div>
