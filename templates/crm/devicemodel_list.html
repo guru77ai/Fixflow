@@ -1,31 +1,31 @@
-{% extends "base/base.html" %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 {% block title %}{% trans "Device Models" %}{% endblock %}
 
 {% block page_header %}
-<div class="page-header d-flex justify-content-between align-items-center">
+<div class="page-header ff-flex ff-between ff-items-center">
     <div>
         <h1 class="page-title">{% trans "Device Models" %}</h1>
         <p class="page-subtitle">{% trans "Manage device models for better organization" %}</p>
     </div>
     <div>
-        <a href="{% url 'crm:devicemodel_create' %}" class="btn btn-primary">
-            <i class="bi bi-plus-circle me-2"></i>{% trans "Add Model" %}
+        <a href="{% url 'crm:devicemodel_create' %}" class="ui primary button">
+            <i class="bi bi-plus-circle ff-me-2"></i>{% trans "Add Model" %}
         </a>
     </div>
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="card-title mb-0">{% trans "Device Models" %} ({{ paginator.count }})</h5>
+<div class="ff-container ff-px-4">
+    <div class="ui segment">
+        <div class="ff-seg-head ff-flex ff-between ff-items-center">
+            <h5 class="ff-seg-title ff-mb-0">{% trans "Device Models" %} ({{ paginator.count }})</h5>
         </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
+        <div class="ff-p-0">
+            <div class="ff-table-wrap">
+                <table class="ui table ff-mb-0">
+                    <thead >
                         <tr>
                             <th>{% trans "ID" %}</th>
                             <th>{% trans "Brand" %}</th>
@@ -44,17 +44,17 @@
                             <td><code>{{ model.code }}</code></td>
                             <td>{{ model.description|truncatechars:50|default:"-" }}</td>
                             <td>
-                                <div class="btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group btn-group-sm" role="group">
                                     <a href="{% url 'crm:devicemodel_detail' model.pk %}" 
-                                       class="btn btn-sm btn-outline-info" title="{% trans 'View' %}">
+                                       class="ui tiny basic button" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>
                                     </a>
                                     <a href="{% url 'crm:devicemodel_edit' model.pk %}" 
-                                       class="btn btn-sm btn-outline-primary" title="{% trans 'Edit' %}">
+                                       class="ui tiny basic button" title="{% trans 'Edit' %}">
                                         <i class="bi bi-pencil"></i>
                                     </a>
                                     <a href="{% url 'crm:devicemodel_delete' model.pk %}" 
-                                       class="btn btn-sm btn-outline-danger" title="{% trans 'Delete' %}">
+                                       class="ui tiny negative basic button" title="{% trans 'Delete' %}">
                                         <i class="bi bi-trash"></i>
                                     </a>
                                 </div>
@@ -62,7 +62,7 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">
+                            <td colspan="6" class="ff-text-center ff-muted ff-py-4">
                                 {% trans "No device models found." %}
                             </td>
                         </tr>
@@ -72,28 +72,28 @@
             </div>
         </div>
         {% if is_paginated %}
-        <div class="card-footer">
+        <div class="ff-seg-foot">
             <nav aria-label="Device models navigation">
-                <ul class="pagination justify-content-center mb-0">
+                <ul class="ff-pag ff-justify-center ff-mb-0">
                     {% if page_obj.has_previous %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page=1">&laquo; {% trans "First" %}</a>
+                    <li class="ff-pag-item">
+                        <a class="ff-pag-link" href="?page=1">&laquo; {% trans "First" %}</a>
                     </li>
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">{% trans "Previous" %}</a>
+                    <li class="ff-pag-item">
+                        <a class="ff-pag-link" href="?page={{ page_obj.previous_page_number }}">{% trans "Previous" %}</a>
                     </li>
                     {% endif %}
-                    <li class="page-item disabled">
-                        <span class="page-link">
+                    <li class="ff-pag-item disabled">
+                        <span class="ff-pag-link">
                             {% trans "Page" %} {{ page_obj.number }} {% trans "of" %} {{ page_obj.paginator.num_pages }}
                         </span>
                     </li>
                     {% if page_obj.has_next %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">{% trans "Next" %}</a>
+                    <li class="ff-pag-item">
+                        <a class="ff-pag-link" href="?page={{ page_obj.next_page_number }}">{% trans "Next" %}</a>
                     </li>
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">{% trans "Last" %} &raquo;</a>
+                    <li class="ff-pag-item">
+                        <a class="ff-pag-link" href="?page={{ page_obj.paginator.num_pages }}">{% trans "Last" %} &raquo;</a>
                     </li>
                     {% endif %}
                 </ul>

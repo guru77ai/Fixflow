@@ -1,4 +1,4 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Organizations" %}{% endblock %}
@@ -7,7 +7,7 @@
 <div class="page-header">
     <h1 class="page-title">{% trans "Organizations" %}</h1>
     <div class="page-tools">
-        <a href="{% url 'organizations:create' %}" class="btn btn-primary">
+        <a href="{% url 'organizations:create' %}" class="ui primary button">
             <i class="fas fa-plus"></i> {% trans "Add Organization" %}
         </a>
     </div>
@@ -19,14 +19,14 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="card">
-        <div class="card-header">
-            <h3 class="card-title">{% trans "Organization List" %}</h3>
+<div class="ff-container ff-px-4">
+    <div class="ui segment">
+        <div class="ff-seg-head">
+            <h3 class="ff-seg-title">{% trans "Organization List" %}</h3>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-bordered table-hover" id="organizationTable">
+        <div >
+            <div class="ff-table-wrap">
+                <table class="ui table" id="organizationTable">
                     <thead>
                         <tr>
                             <th>{% trans "Name" %}</th>
@@ -49,27 +49,27 @@
                             <td>{{ org.currency|default:"-" }}</td>
                             <td>
                                 {% if org.is_active %}
-                                    <span class="badge bg-success">{% trans "Yes" %}</span>
+                                    <span class="ff-status success">{% trans "Yes" %}</span>
                                 {% else %}
-                                    <span class="badge bg-secondary">{% trans "No" %}</span>
+                                    <span class="ff-status neutral">{% trans "No" %}</span>
                                 {% endif %}
                             </td>
                             <td>{{ org.created_at|date:"Y-m-d"|default:"-" }}</td>
                             <td>
-                                <a href="{% url 'organizations:detail' org.id %}" class="btn btn-sm btn-info">
+                                <a href="{% url 'organizations:detail' org.id %}" class="ui tiny basic button">
                                     <i class="fas fa-eye"></i>
                                 </a>
-                                <a href="{% url 'organizations:edit' org.id %}" class="btn btn-sm btn-warning">
+                                <a href="{% url 'organizations:edit' org.id %}" class="ui tiny basic button">
                                     <i class="fas fa-edit"></i>
                                 </a>
-                                <a href="{% url 'organizations:delete' org.id %}" class="btn btn-sm btn-danger">
+                                <a href="{% url 'organizations:delete' org.id %}" class="ui tiny negative button">
                                     <i class="fas fa-trash"></i>
                                 </a>
                             </td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="8" class="text-center text-muted">{% trans "No organizations found" %}</td>
+                            <td colspan="8" class="ff-text-center ff-muted">{% trans "No organizations found" %}</td>
                         </tr>
                         {% endfor %}
                     </tbody>

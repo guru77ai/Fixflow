@@ -1,4 +1,4 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}
@@ -6,7 +6,7 @@
 {% endblock %}
 
 {% block page_header %}
-<div class="page-header d-flex justify-content-between align-items-center">
+<div class="page-header ff-flex ff-between ff-items-center">
     <div>
         <h1 class="page-title">
             {% if object %}{% trans "Edit Device" %}{% else %}{% trans "Add Device" %}{% endif %}
@@ -14,112 +14,112 @@
         <p class="page-subtitle">{% trans "Create or update device information" %}</p>
     </div>
     <div>
-        <a href="{% url 'crm:device_list' %}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-2"></i>{% trans "Back to List" %}
+        <a href="{% url 'crm:device_list' %}" class="ui basic button">
+            <i class="bi bi-arrow-left ff-me-2"></i>{% trans "Back to List" %}
         </a>
     </div>
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <form method="post" class="needs-validation" novalidate>
+<div class="ff-container ff-px-4">
+    <form method="post" class="ui form needs-validation" novalidate>
         {% csrf_token %}
         
-        <div class="row">
-            <div class="col-lg-8 col-md-12">
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">{% trans "Device Information" %}</h5>
+        <div class="ff-row">
+            <div class="ff-col-8 ff-col-12">
+                <div class="ui segment ff-mb-4">
+                    <div class="ff-seg-head">
+                        <h5 class="ff-seg-title ff-mb-0">{% trans "Device Information" %}</h5>
                     </div>
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label for="{{ form.name.id_for_label }}" class="form-label">
+                    <div >
+                        <div class="ff-row">
+                            <div class="ff-col-6">
+                                <label for="{{ form.name.id_for_label }}" >
                                     {% trans "Device Name" %}
                                 </label>
                                 {{ form.name }}
                                 <div class="invalid-feedback">{{ form.name.errors|first }}</div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.device_number.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.device_number.id_for_label }}" >
                                     {% trans "Device Number" %}
                                 </label>
                                 {{ form.device_number }}
                                 <div class="invalid-feedback">{{ form.device_number.errors|first }}</div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.device_type.id_for_label }}" class="form-label">
-                                    {% trans "Device Type" %} <span class="text-danger">*</span>
+                            <div class="ff-col-6">
+                                <label for="{{ form.device_type.id_for_label }}" >
+                                    {% trans "Device Type" %} <span class="ff-text-danger">*</span>
                                 </label>
                                 {{ form.device_type }}
                                 <div class="invalid-feedback">{{ form.device_type.errors|first }}</div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.category.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.category.id_for_label }}" >
                                     {% trans "Category" %}
                                 </label>
                                 {{ form.category }}
                                 <div class="invalid-feedback">{{ form.category.errors|first }}</div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.brand.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.brand.id_for_label }}" >
                                     {% trans "Brand" %}
                                 </label>
                                 {{ form.brand }}
                                 <div class="invalid-feedback">{{ form.brand.errors|first }}</div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.model.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.model.id_for_label }}" >
                                     {% trans "Model" %}
                                 </label>
                                 {{ form.model }}
                                 <div class="invalid-feedback">{{ form.model.errors|first }}</div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.serial_number.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.serial_number.id_for_label }}" >
                                     {% trans "Serial Number" %}
                                 </label>
                                 {{ form.serial_number }}
                                 <div class="invalid-feedback">{{ form.serial_number.errors|first }}</div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.imei.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.imei.id_for_label }}" >
                                     {% trans "IMEI" %}
                                 </label>
                                 {{ form.imei }}
                                 <div class="invalid-feedback">{{ form.imei.errors|first }}</div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.color.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.color.id_for_label }}" >
                                     {% trans "Color" %}
                                 </label>
                                 {{ form.color }}
                                 <div class="invalid-feedback">{{ form.color.errors|first }}</div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.storage.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.storage.id_for_label }}" >
                                     {% trans "Storage" %}
                                 </label>
                                 {{ form.storage }}
                                 <div class="invalid-feedback">{{ form.storage.errors|first }}</div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.os_version.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.os_version.id_for_label }}" >
                                     {% trans "OS Version" %}
                                 </label>
                                 {{ form.os_version }}
                                 <div class="invalid-feedback">{{ form.os_version.errors|first }}</div>
                             </div>
-                            <div class="col-12">
-                                <label for="{{ form.description.id_for_label }}" class="form-label">
+                            <div class="ff-col-12">
+                                <label for="{{ form.description.id_for_label }}" >
                                     {% trans "Description" %}
                                 </label>
                                 {{ form.description }}
                                 <div class="invalid-feedback">{{ form.description.errors|first }}</div>
                             </div>
-                            <div class="col-12">
-                                <label for="{{ form.accessories.id_for_label }}" class="form-label">
+                            <div class="ff-col-12">
+                                <label for="{{ form.accessories.id_for_label }}" >
                                     {% trans "Accessories" %}
                                 </label>
                                 {{ form.accessories }}
@@ -129,42 +129,42 @@
                     </div>
                 </div>
                 
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">{% trans "Ownership & Warranty" %}</h5>
+                <div class="ui segment ff-mb-4">
+                    <div class="ff-seg-head">
+                        <h5 class="ff-seg-title ff-mb-0">{% trans "Ownership & Warranty" %}</h5>
                     </div>
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label for="{{ form.customer.id_for_label }}" class="form-label">
+                    <div >
+                        <div class="ff-row">
+                            <div class="ff-col-6">
+                                <label for="{{ form.customer.id_for_label }}" >
                                     {% trans "Customer" %}
                                 </label>
                                 {{ form.customer }}
                                 <div class="invalid-feedback">{{ form.customer.errors|first }}</div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.purchase_date.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.purchase_date.id_for_label }}" >
                                     {% trans "Purchase Date" %}
                                 </label>
                                 {{ form.purchase_date }}
                                 <div class="invalid-feedback">{{ form.purchase_date.errors|first }}</div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.warranty_status.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.warranty_status.id_for_label }}" >
                                     {% trans "Warranty Status" %}
                                 </label>
                                 {{ form.warranty_status }}
                                 <div class="invalid-feedback">{{ form.warranty_status.errors|first }}</div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.warranty_expiry.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.warranty_expiry.id_for_label }}" >
                                     {% trans "Warranty Expiry" %}
                                 </label>
                                 {{ form.warranty_expiry }}
                                 <div class="invalid-feedback">{{ form.warranty_expiry.errors|first }}</div>
                             </div>
-                            <div class="col-12">
-                                <label for="{{ form.warranty_provider.id_for_label }}" class="form-label">
+                            <div class="ff-col-12">
+                                <label for="{{ form.warranty_provider.id_for_label }}" >
                                     {% trans "Warranty Provider" %}
                                 </label>
                                 {{ form.warranty_provider }}
@@ -174,21 +174,21 @@
                     </div>
                 </div>
                 
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">{% trans "Status" %}</h5>
+                <div class="ui segment ff-mb-4">
+                    <div class="ff-seg-head">
+                        <h5 class="ff-seg-title ff-mb-0">{% trans "Status" %}</h5>
                     </div>
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label for="{{ form.status.id_for_label }}" class="form-label">
+                    <div >
+                        <div class="ff-row">
+                            <div class="ff-col-6">
+                                <label for="{{ form.status.id_for_label }}" >
                                     {% trans "Device Status" %}
                                 </label>
                                 {{ form.status }}
                                 <div class="invalid-feedback">{{ form.status.errors|first }}</div>
                             </div>
-                            <div class="col-12">
-                                <label for="{{ form.notes.id_for_label }}" class="form-label">
+                            <div class="ff-col-12">
+                                <label for="{{ form.notes.id_for_label }}" >
                                     {% trans "Notes" %}
                                 </label>
                                 {{ form.notes }}
@@ -198,14 +198,14 @@
                     </div>
                 </div>
                 
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-end gap-2">
-                            <button type="reset" class="btn btn-outline-secondary">
-                                <i class="bi bi-x-circle me-2"></i>{% trans "Reset" %}
+                <div class="ui segment">
+                    <div >
+                        <div class="ff-flex ff-justify-end ff-gap-2">
+                            <button type="reset" class="ui basic button">
+                                <i class="bi bi-x-circle ff-me-2"></i>{% trans "Reset" %}
                             </button>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-check-circle me-2"></i>
+                            <button type="submit" class="ui primary button">
+                                <i class="bi bi-check-circle ff-me-2"></i>
                                 {% if object %}{% trans "Update Device" %}{% else %}{% trans "Create Device" %}{% endif %}
                             </button>
                         </div>
@@ -213,38 +213,38 @@
                 </div>
             </div>
             
-            <div class="col-lg-4 col-md-12">
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">{% trans "Quick Actions" %}</h5>
+            <div class="ff-col-4 ff-col-12">
+                <div class="ui segment ff-mb-4">
+                    <div class="ff-seg-head">
+                        <h5 class="ff-seg-title ff-mb-0">{% trans "Quick Actions" %}</h5>
                     </div>
-                    <div class="card-body">
-                        <div class="d-grid gap-2">
-                            <a href="{% url 'crm:device_list' %}" class="btn btn-outline-primary">
-                                <i class="bi bi-list me-2"></i>{% trans "View All Devices" %}
+                    <div >
+                        <div class="ff-d-grid ff-gap-2">
+                            <a href="{% url 'crm:device_list' %}" class="ui basic button">
+                                <i class="bi bi-list ff-me-2"></i>{% trans "View All Devices" %}
                             </a>
-                            <a href="{% url 'crm:customer_list' %}" class="btn btn-outline-primary">
-                                <i class="bi bi-people me-2"></i>{% trans "View Customers" %}
+                            <a href="{% url 'crm:customer_list' %}" class="ui basic button">
+                                <i class="bi bi-people ff-me-2"></i>{% trans "View Customers" %}
                             </a>
-                            <a href="{% url 'crm:devicebrand_list' %}" class="btn btn-outline-primary">
-                                <i class="bi bi-tags me-2"></i>{% trans "Manage Brands" %}
+                            <a href="{% url 'crm:devicebrand_list' %}" class="ui basic button">
+                                <i class="bi bi-tags ff-me-2"></i>{% trans "Manage Brands" %}
                             </a>
-                            <a href="{% url 'crm:devicemodel_list' %}" class="btn btn-outline-primary">
-                                <i class="bi bi-cpu me-2"></i>{% trans "Manage Models" %}
+                            <a href="{% url 'crm:devicemodel_list' %}" class="ui basic button">
+                                <i class="bi bi-cpu ff-me-2"></i>{% trans "Manage Models" %}
                             </a>
                         </div>
                     </div>
                 </div>
                 
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">{% trans "Information" %}</h5>
+                <div class="ui segment">
+                    <div class="ff-seg-head">
+                        <h5 class="ff-seg-title ff-mb-0">{% trans "Information" %}</h5>
                     </div>
-                    <div class="card-body">
-                        <p class="text-muted small">
+                    <div >
+                        <p class="ff-muted ff-small">
                             {% trans "Fill in all required fields marked with an asterisk (*)." %}
                         </p>
-                        <p class="text-muted small">
+                        <p class="ff-muted ff-small">
                             {% trans "Device data will be associated with your current organization and branch." %}
                         </p>
                     </div>
