@@ -1,0 +1,158 @@
+{% extends 'fomantic/base.html' %}
+{% load i18n static %}
+
+{% block title %}{% trans "Dashboard" %} - FixSoftRepair Pro{% endblock %}
+
+{% block page_header %}
+<header class="ff-page-header">
+    <div class="ff-page-actions-wrap">
+        <h1 class="ff-title">{% trans "Dashboard" %}</h1>
+        <p class="ff-subtitle">{% trans "Welcome back" %}, {{ user.get_short_name|default:user.username }} — {% now "j F Y" %}</p>
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="ff-kpi-grid">
+    <div class="ff-kpi">
+        <div class="ff-kpi-top">
+            <span class="ff-kpi-label">{% trans "Total Repairs" %}</span>
+            <span class="ff-kpi-icon blue"><i class="bi bi-tools" aria-hidden="true"></i></span>
+        </div>
+        <div class="ff-kpi-value">{{ stats.total_repairs|default:0 }}</div>
+        <div class="ff-kpi-hint">{{ stats.today_repairs|default:0 }} {% trans "today" %}</div>
+    </div>
+    <div class="ff-kpi">
+        <div class="ff-kpi-top">
+            <span class="ff-kpi-label">{% trans "Pending Repairs" %}</span>
+            <span class="ff-kpi-icon orange"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+        </div>
+        <div class="ff-kpi-value">{{ stats.pending_repairs|default:0 }}</div>
+        <div class="ff-kpi-hint">
+            {% if stats.pending_repairs > 0 %}{% trans "In progress" %}{% else %}{% trans "All caught up" %}{% endif %}
+        </div>
+    </div>
+    <div class="ff-kpi">
+        <div class="ff-kpi-top">
+            <span class="ff-kpi-label">{% trans "Completed Repairs" %}</span>
+            <span class="ff-kpi-icon green"><i class="bi bi-check-circle" aria-hidden="true"></i></span>
+        </div>
+        <div class="ff-kpi-value">{{ stats.completed_repairs|default:0 }}</div>
+        <div class="ff-kpi-hint">
+            {% widthratio stats.completed_repairs stats.total_repairs 100 %}% {% trans "of total" %}
+        </div>
+    </div>
+    <div class="ff-kpi">
+        <div class="ff-kpi-top">
+            <span class="ff-kpi-label">{% trans "Total Customers" %}</span>
+            <span class="ff-kpi-icon blue"><i class="bi bi-people" aria-hidden="true"></i></span>
+        </div>
+        <div class="ff-kpi-value">{{ stats.total_customers|default:0 }}</div>
+    </div>
+    <div class="ff-kpi">
+        <div class="ff-kpi-top">
+            <span class="ff-kpi-label">{% trans "Sales Today" %}</span>
+            <span class="ff-kpi-icon green"><i class="bi bi-cash-stack" aria-hidden="true"></i></span>
+        </div>
+        <div class="ff-kpi-value">{{ stats.today_sales|default:0|floatformat:2 }} {{ default_currency }}</div>
+    </div>
+</div>
+
+<div class="ui stackable two column grid">
+    <div class="column">
+        <div class="ui card fluid">
+            <div class="content">
+                <div class="header">{% trans "Sales — last 7 days" %}</div>
+            </div>
+            <div class="content">
+                <div style="position:relative;height:240px">
+                    <canvas id="ff-sales-chart" role="img" aria-label="{% trans 'Bar chart of sales totals for the last seven days' %}"></canvas>
+                </div>
+                <p class="ff-chart-fallback" data-ff-chart-fallback hidden></p>
+            </div>
+        </div>
+    </div>
+    <div class="column">
+        <div class="ui card fluid">
+            <div class="content">
+                <div class="header">{% trans "Repairs by status" %}</div>
+            </div>
+            <div class="content">
+                <div style="position:relative;height:240px">
+                    <canvas id="ff-repairs-chart" role="img" aria-label="{% trans 'Doughnut chart of repairs grouped by status' %}"></canvas>
+                </div>
+                <p class="ff-chart-fallback" data-ff-chart-fallback hidden></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="ui stackable two column grid">
+    <div class="column">
+        <div class="ui card fluid">
+            <div class="content">
+                <div class="header">{% trans "Top Products" %}</div>
+            </div>
+            <div class="content">
+                <table class="ui very basic table">
+                    <thead>
+                        <tr><th scope="col">{% trans "Product" %}</th><th scope="col" class="right aligned">{% trans "Quantity" %}</th><th scope="col" class="right aligned">{% trans "Total" %}</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for product in charts.top_products %}
+                        <tr>
+                            <td>{{ product.name }}</td>
+                            <td class="right aligned">{{ product.quantity }}</td>
+                            <td class="right aligned">{{ product.total|floatformat:2 }} {{ default_currency }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3">
+                            <div class="ff-empty">
+                                <i class="bi bi-inbox icon" aria-hidden="true"></i>
+                                <div class="title">{% trans "No sales data" %}</div>
+                            </div>
+                        </td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="extra">
+                <a href="{% url 'inventory:product_list' %}">{% trans "View all products" %} <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </div>
+        </div>
+    </div>
+    <div class="column">
+        <div class="ui card fluid">
+            <div class="content">
+                <div class="header">{% trans "Recent Activity" %}</div>
+            </div>
+            <div class="content">
+                {% if recent_activity %}
+                <div class="ui relaxed divided list">
+                    {% for activity in recent_activity %}
+                    <div class="item">
+                        <div class="content">
+                            <div class="header">{{ activity.title|default:activity.description|default:activity }}</div>
+                            <div class="description">{{ activity.date|default:activity.created_at }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="ff-empty">
+                    <i class="bi bi-activity icon" aria-hidden="true"></i>
+                    <div class="title">{% trans "No recent activity" %}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ charts.sales_by_day|json_script:"ff-sales-data" }}
+{{ charts.repairs_by_status|json_script:"ff-repairs-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/fixflow/dashboard-charts.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% load static i18n %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}<!DOCTYPE html>
+<html lang="{{ request.LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FixSoftRepair Pro{% endblock %}</title>
+
+    <link rel="icon" href="{% static 'img/favicon.ico' %}" type="image/x-icon">
+
+    {# FixFlow design tokens — must load before Fomantic #}
+    <link rel="stylesheet" href="{% static 'css/fixflow/tokens.css' %}">
+
+    {# Fomantic-UI (self-hosted, 2.9.3) #}
+    <link rel="stylesheet" href="{% static 'fomantic/semantic.min.css' %}">
+
+    {# Bootstrap Icons — retained temporarily until the controlled icon migration #}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css">
+
+    {# FixFlow identity layer #}
+    <link rel="stylesheet" href="{% static 'css/fixflow/fixflow.css' %}">
+
+    {# Pre-paint theme application (prevents FOUC) #}
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('fixflow-theme') || 'system';
+                var dark = t === 'dark' || (t === 'system' &&
+                    window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+            } catch (e) { /* no storage: keep light default */ }
+        })();
+    </script>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="ff-body" x-data="{ }">
+    {# hx-boost intentionally disabled during the mixed-framework migration #}
+
+    <div class="ff-shell">
+        {% include 'fomantic/components/sidebar.html' %}
+
+        <button class="ff-backdrop" id="ff-backdrop" aria-label="{% trans 'Close navigation' %}" tabindex="-1"></button>
+
+        <div class="ff-main">
+            {% include 'fomantic/components/topnav.html' %}
+
+            {% include 'fomantic/components/breadcrumbs.html' %}
+
+            {% block page_header %}{% endblock %}
+
+            <main class="ff-content" id="main-content">
+                {% include 'fomantic/components/messages.html' %}
+
+                {% block content %}{% endblock %}
+            </main>
+
+            {% include 'fomantic/components/footer.html' %}
+        </div>
+    </div>
+
+    {% include 'fomantic/components/confirm_modal.html' %}
+
+    {# jQuery first — single instance shared by Fomantic and DataTables #}
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    {# Fomantic-UI (self-hosted) #}
+    <script src="{% static 'fomantic/semantic.min.js' %}"></script>
+
+    {# HTMX — hx-boost disabled during migration #}
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+    {# Alpine.js — deferred, shell state only #}
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+
+    {# Chart.js #}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    {# FixFlow runtime #}
+    <script src="{% static 'js/fixflow/fixflow.js' %}"></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

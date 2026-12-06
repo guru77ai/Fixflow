@@ -1,0 +1,14 @@
+{% load i18n %}
+{# Breadcrumbs — expects a `breadcrumbs` list of {name, url} dicts. #}
+{% if breadcrumbs %}
+<nav class="ff-breadcrumbs" aria-label="{% trans 'Breadcrumb' %}">
+    {% for crumb in breadcrumbs %}
+        {% if crumb.url %}
+            <a href="{{ crumb.url }}">{{ crumb.name }}</a>
+        {% else %}
+            <span aria-current="page">{{ crumb.name }}</span>
+        {% endif %}
+        {% if not forloop.last %}<span class="divider" aria-hidden="true">/</span>{% endif %}
+    {% endfor %}
+</nav>
+{% endif %}

@@ -115,3 +115,14 @@ on changed files, and the same suite on PostgreSQL 16.
 Per the migration plan, no mass template conversion begins until the Phase 1 POC and
 the FixFlow design system (Phase 2) are approved. The next step is the technical and
 visual proof of concept on a dedicated feature branch.
+
+## 10. Addendum — defects discovered during Phase 1/2 execution
+
+- `request.LANGUAGE_BIDI` does not exist on `HttpRequest` in Django 5.2: Arabic pages
+  currently render `dir="ltr"` application-wide (legacy `base.html`). Verified live.
+- View-test collection defect: `TenantTestCaseMixin` subclasses without a
+  `TestCase` base are silently skipped by the test runner; the 390-test baseline
+  excludes all such view tests. See `architecture-decisions.md` (D-1).
+- Inventory create/update views crash with `TypeError` on GET (form kwargs) — D-2.
+- Product/service detail and stock-movement API crash on a non-existent `date`
+  field ordering — D-3 (fixed in this branch).

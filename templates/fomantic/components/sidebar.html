@@ -1,0 +1,68 @@
+{% load static i18n %}
+{# FixFlow pilot sidebar — nav visibility is never an authorization mechanism; backend permission checks remain authoritative. #}
+<aside class="ff-sidebar" id="sidebar" aria-label="{% trans 'Main navigation' %}">
+    <div class="ff-sidebar-header">
+        <a class="ff-sidebar-logo" href="{% url 'dashboard' %}" aria-hidden="true" tabindex="-1">F</a>
+        <span class="ff-sidebar-brand">{% trans "FixSoftRepair Pro" %}</span>
+    </div>
+
+    <nav class="ff-sidebar-nav">
+        <a href="{% url 'dashboard' %}" class="ff-nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>
+            <i class="bi bi-speedometer2 icon"></i>
+            <span>{% trans "Dashboard" %}</span>
+        </a>
+
+        <div class="ff-nav-section">{% trans "Operations" %}</div>
+        <a href="{% url 'repair:dashboard' %}" class="ff-nav-item {% if request.resolver_match.url_name|slice:':6' == 'repair' %}active{% endif %}">
+            <i class="bi bi-tools icon"></i>
+            <span>{% trans "Repairs" %}</span>
+        </a>
+        <a href="{% url 'pos:dashboard' %}" class="ff-nav-item {% if request.resolver_match.url_name|slice:':3' == 'pos' or request.resolver_match.url_name|slice:':4' == 'sale' %}active{% endif %}">
+            <i class="bi bi-cart3 icon"></i>
+            <span>{% trans "Point of Sale" %}</span>
+        </a>
+
+        <div class="ff-nav-section">{% trans "Customers" %}</div>
+        <a href="{% url 'crm:customer_list' %}" class="ff-nav-item {% if request.resolver_match.url_name|slice:':8' == 'customer' %}active{% endif %}">
+            <i class="bi bi-people icon"></i>
+            <span>{% trans "Customers" %}</span>
+        </a>
+        <a href="{% url 'crm:device_list' %}" class="ff-nav-item {% if request.resolver_match.url_name|slice:':6' == 'device' %}active{% endif %}">
+            <i class="bi bi-phone icon"></i>
+            <span>{% trans "Devices" %}</span>
+        </a>
+
+        <div class="ff-nav-section">{% trans "Inventory" %}</div>
+        <a href="{% url 'inventory:product_list' %}" class="ff-nav-item {% if request.resolver_match.url_name|slice:':7' == 'product' %}active{% endif %}">
+            <i class="bi bi-box-seam icon"></i>
+            <span>{% trans "Products" %}</span>
+        </a>
+        <a href="{% url 'inventory:warehouse_list' %}" class="ff-nav-item {% if request.resolver_match.url_name|slice:':9' == 'warehouse' %}active{% endif %}">
+            <i class="bi bi-buildings icon"></i>
+            <span>{% trans "Warehouses" %}</span>
+        </a>
+
+        <div class="ff-nav-section">{% trans "Purchasing" %}</div>
+        <a href="{% url 'suppliers:supplier_list' %}" class="ff-nav-item {% if request.resolver_match.url_name|slice:':8' == 'supplier' %}active{% endif %}">
+            <i class="bi bi-truck icon"></i>
+            <span>{% trans "Suppliers" %}</span>
+        </a>
+
+        <div class="ff-nav-section">{% trans "System" %}</div>
+        <a href="{% url 'report_dashboard' %}" class="ff-nav-item {% if request.resolver_match.url_name|slice:':7' == 'report' %}active{% endif %}">
+            <i class="bi bi-graph-up icon"></i>
+            <span>{% trans "Reports" %}</span>
+        </a>
+        <a href="{% url 'notification_list' %}" class="ff-nav-item {% if request.resolver_match.url_name|slice:':12' == 'notification' %}active{% endif %}">
+            <i class="bi bi-bell icon"></i>
+            <span>{% trans "Notifications" %}</span>
+            {% if unread_notifications > 0 %}
+                <span class="ff-nav-badge">{{ unread_notifications }}</span>
+            {% endif %}
+        </a>
+        <a href="{% url 'general_settings' %}" class="ff-nav-item {% if request.resolver_match.url_name|slice:':8' == 'settings' %}active{% endif %}">
+            <i class="bi bi-gear icon"></i>
+            <span>{% trans "Settings" %}</span>
+        </a>
+    </nav>
+</aside>

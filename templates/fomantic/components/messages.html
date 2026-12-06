@@ -1,0 +1,17 @@
+{% load i18n %}
+{# Django messages rendered as persistent inline notices; transient feedback uses toasts. #}
+{% if messages %}
+<div class="ff-messages" role="status" aria-live="polite">
+    {% for message in messages %}
+        {% if message.tags == 'success' %}
+            <div class="ui positive message ff-msg"><i class="bi bi-check-circle icon"></i>{{ message }}</div>
+        {% elif message.tags == 'error' %}
+            <div class="ui negative message ff-msg"><i class="bi bi-x-circle icon"></i>{{ message }}</div>
+        {% elif message.tags == 'warning' %}
+            <div class="ui warning message ff-msg"><i class="bi bi-exclamation-triangle icon"></i>{{ message }}</div>
+        {% else %}
+            <div class="ui info message ff-msg"><i class="bi bi-info-circle icon"></i>{{ message }}</div>
+        {% endif %}
+    {% endfor %}
+</div>
+{% endif %}

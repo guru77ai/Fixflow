@@ -1,0 +1,27 @@
+{% load i18n %}
+{# Pagination — include with page_obj and a `querystring` template variable without the page parameter. #}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="ff-pagination" aria-label="{% trans 'Pagination' %}">
+    <div class="ui small pagination menu">
+        {% if page_obj.has_previous %}
+            <a class="item" href="?{{ querystring }}page={{ page_obj.previous_page_number }}" rel="prev">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i> <span class="visually-hidden">{% trans "Previous" %}</span>
+            </a>
+        {% else %}
+            <span class="item disabled"><i class="bi bi-chevron-left" aria-hidden="true"></i></span>
+        {% endif %}
+
+        <span class="item active" aria-current="page">
+            {% blocktrans with number=page_obj.number total=page_obj.paginator.num_pages %}Page {{ number }} of {{ total }}{% endblocktrans %}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a class="item" href="?{{ querystring }}page={{ page_obj.next_page_number }}" rel="next">
+                <i class="bi bi-chevron-right" aria-hidden="true"></i> <span class="visually-hidden">{% trans "Next" %}</span>
+            </a>
+        {% else %}
+            <span class="item disabled"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}

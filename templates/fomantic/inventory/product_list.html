@@ -1,0 +1,61 @@
+{% extends 'fomantic/base.html' %}
+{% load i18n static %}
+
+{% block title %}{% trans "Products" %} - FixSoftRepair Pro{% endblock %}
+
+{% block page_header %}
+<header class="ff-page-header" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
+    <div>
+        <h1 class="ff-title">{% trans "Products" %}</h1>
+        <p class="ff-subtitle">
+            {% blocktrans count counter=page_obj.paginator.count %}{{ counter }} product{% plural %}{{ counter }} products{% endblocktrans %}
+        </p>
+    </div>
+    <div class="ff-page-actions">
+        <a href="{% url 'inventory:product_create' %}" class="ui primary button">
+            <i class="bi bi-plus-lg icon" aria-hidden="true"></i> {% trans "Add Product" %}
+        </a>
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="ui segment">
+    <form class="ui form ff-filter-bar" method="get" action="{% url 'inventory:product_table_partial' %}"
+          hx-get="{% url 'inventory:product_table_partial' %}" hx-trigger="submit"
+          hx-target="#ff-product-table-region" hx-swap="innerHTML"
+          aria-label="{% trans 'Filter products' %}">
+        <div class="three fields" style="align-items:flex-end">
+            <div class="field">
+                <label for="ff-q">{% trans "Search" %}</label>
+                <input type="search" id="ff-q" name="q" value="{{ request.GET.q|default:'' }}"
+                       placeholder="{% trans 'Code, name, barcode…' %}">
+            </div>
+            <div class="field">
+                <label for="ff-category">{% trans "Category" %}</label>
+                <select id="ff-category" name="category" class="ui dropdown">
+                    <option value="">{% trans "All categories" %}</option>
+                    {% for category in categories %}
+                        <option value="{{ category.pk }}" {% if request.GET.category|stringformat:"s" == category.pk|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <button type="submit" class="ui basic button"><i class="bi bi-funnel icon" aria-hidden="true"></i> {% trans "Apply" %}</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="ui segment" id="ff-product-table-region">
+    <div hx-get="{% url 'inventory:product_table_partial' %}?{{ request.GET.urlencode }}"
+         hx-trigger="load"
+         hx-target="this"
+         hx-swap="outerHTML"
+         aria-busy="true">
+        <div class="ff-skeleton" style="height:18px;width:60%;margin-bottom:10px"></div>
+        <div class="ff-skeleton" style="height:18px;width:90%;margin-bottom:10px"></div>
+        <div class="ff-skeleton" style="height:120px;width:100%"></div>
+    </div>
+</div>
+{% endblock %}

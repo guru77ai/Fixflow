@@ -1,0 +1,12 @@
+{% load i18n %}
+{# Shared confirmation modal; driven by FixFlow.confirm(). Never auto-opens. #}
+<div class="ui small modal" id="ff-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="ff-confirm-title">
+    <div class="header" id="ff-confirm-title">{% trans "Please confirm" %}</div>
+    <div class="content">
+        <p class="ff-confirm-message"></p>
+    </div>
+    <div class="actions">
+        <button class="ui basic button" type="button" data-ff-cancel>{% trans "Cancel" %}</button>
+        <button class="ui primary button" type="button" data-ff-ok>{% trans "Confirm" %}</button>
+    </div>
+</div>

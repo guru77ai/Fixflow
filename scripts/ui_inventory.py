@@ -10,11 +10,12 @@ plus a short human-readable summary:
 
 Read-only: it never modifies repository files.
 """
+
 from __future__ import annotations
 
 import json
 import re
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -59,10 +60,18 @@ def iter_static():
 
 def scan():
     report: dict = {
-        "templates": {"count": 0, "extends": Counter(), "bootstrap_classes": Counter(),
-                      "class_usage_by_template": {}, "icons": Counter(),
-                      "data_bs_attrs": Counter(), "inline_styles": {}, "inline_scripts": {},
-                      "safe_filter": [], "urls": Counter()},
+        "templates": {
+            "count": 0,
+            "extends": Counter(),
+            "bootstrap_classes": Counter(),
+            "class_usage_by_template": {},
+            "icons": Counter(),
+            "data_bs_attrs": Counter(),
+            "inline_styles": {},
+            "inline_scripts": {},
+            "safe_filter": [],
+            "urls": Counter(),
+        },
         "static": {"files": {}, "urls": Counter()},
         "generated_by": "scripts/ui_inventory.py (Phase 0 baseline)",
     }
@@ -90,9 +99,13 @@ def scan():
             report["templates"]["data_bs_attrs"][m.group(0)] += 1
 
         if INLINE_STYLE_RE.search(text):
-            report["templates"]["inline_styles"][rel] = len(INLINE_STYLE_RE.findall(text))
+            report["templates"]["inline_styles"][rel] = len(
+                INLINE_STYLE_RE.findall(text)
+            )
         if INLINE_SCRIPT_RE.search(text):
-            report["templates"]["inline_scripts"][rel] = len(INLINE_SCRIPT_RE.findall(text))
+            report["templates"]["inline_scripts"][rel] = len(
+                INLINE_SCRIPT_RE.findall(text)
+            )
         if SAFE_FILTER_RE.search(text):
             report["templates"]["safe_filter"].append(rel)
 

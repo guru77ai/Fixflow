@@ -1,0 +1,52 @@
+{% load static i18n %}
+<header class="ff-topbar" role="banner">
+    <button class="ff-icon-btn ff-sidebar-toggle" id="ff-sidebar-toggle" aria-label="{% trans 'Toggle navigation' %}" aria-controls="sidebar">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <div class="spacer"></div>
+
+    <div class="ui dropdown" data-ff-theme-menu>
+        <button class="ff-icon-btn" aria-label="{% trans 'Change theme' %}" aria-haspopup="true">
+            <i class="bi bi-circle-half"></i>
+        </button>
+        <div class="menu">
+            <div class="item" data-set-theme="light"><i class="bi bi-sun icon"></i> {% trans "Light" %}</div>
+            <div class="item" data-set-theme="dark"><i class="bi bi-moon icon"></i> {% trans "Dark" %}</div>
+            <div class="item" data-set-theme="system"><i class="bi bi-circle-half icon"></i> {% trans "System" %}</div>
+        </div>
+    </div>
+
+    <div class="ui dropdown" data-ff-lang-menu>
+        <button class="ff-icon-btn" aria-label="{% trans 'Change language' %}" aria-haspopup="true">
+            <i class="bi bi-translate"></i>
+        </button>
+        <div class="menu">
+            <form method="post" action="{% url 'set_language' %}">
+                {% csrf_token %}
+                <input type="hidden" name="language" value="en">
+                <button class="item" type="submit">English</button>
+            </form>
+            <form method="post" action="{% url 'set_language' %}">
+                {% csrf_token %}
+                <input type="hidden" name="language" value="fr">
+                <button class="item" type="submit">Français</button>
+            </form>
+            <form method="post" action="{% url 'set_language' %}">
+                {% csrf_token %}
+                <input type="hidden" name="language" value="ar">
+                <button class="item" type="submit">العربية</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="ui dropdown" data-ff-user-menu>
+        <button class="ff-icon-btn" aria-label="{% trans 'Account menu' %}" aria-haspopup="true">
+            <i class="bi bi-person-circle"></i>
+        </button>
+        <div class="menu">
+            <div class="header">{{ user.get_full_name|default:user.username }}</div>
+            <a class="item" href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-right icon"></i> {% trans "Log out" %}</a>
+        </div>
+    </div>
+</header>

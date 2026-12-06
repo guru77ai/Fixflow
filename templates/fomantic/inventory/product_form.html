@@ -1,0 +1,110 @@
+{% extends 'fomantic/base.html' %}
+{% load i18n static %}
+
+{% block title %}{% if object %}{% trans "Edit Product" %}{% else %}{% trans "Add Product" %}{% endif %} - FixSoftRepair Pro{% endblock %}
+
+{% block breadcrumbs_extra %}{% endblock %}
+
+{% block page_header %}
+<header class="ff-page-header">
+    <h1 class="ff-title">{% if object %}{% trans "Edit Product" %}{% else %}{% trans "Add Product" %}{% endif %}</h1>
+    <p class="ff-subtitle">{% trans "Fields marked with * are required." %}</p>
+</header>
+{% endblock %}
+
+{% block content %}
+{% if form.non_field_errors %}
+<div class="ui negative message" role="alert">
+    <ul class="list">{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<form class="ui form" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    <div class="ui segment" style="margin-bottom:16px">
+        <h2 class="ui small header">{% trans "Identity" %}</h2>
+        <div class="two fields">
+            {% include 'fomantic/components/form_field.html' with field=form.code required=True %}
+            {% include 'fomantic/components/form_field.html' with field=form.sku %}
+        </div>
+        <div class="two fields">
+            {% include 'fomantic/components/form_field.html' with field=form.name required=True %}
+            {% include 'fomantic/components/form_field.html' with field=form.barcode %}
+        </div>
+        <div class="two fields">
+            {% include 'fomantic/components/form_field.html' with field=form.category %}
+            {% include 'fomantic/components/form_field.html' with field=form.brand %}
+        </div>
+        <div class="two fields">
+            {% include 'fomantic/components/form_field.html' with field=form.product_type %}
+            {% include 'fomantic/components/form_field.html' with field=form.unit %}
+        </div>
+        <div class="field">
+            {% include 'fomantic/components/form_field.html' with field=form.description %}
+        </div>
+    </div>
+
+    <div class="ui segment" style="margin-bottom:16px">
+        <h2 class="ui small header">{% trans "Pricing" %}</h2>
+        <div class="four fields">
+            {% include 'fomantic/components/form_field.html' with field=form.purchase_price %}
+            {% include 'fomantic/components/form_field.html' with field=form.selling_price %}
+            {% include 'fomantic/components/form_field.html' with field=form.wholesale_price %}
+            {% include 'fomantic/components/form_field.html' with field=form.cost_price %}
+        </div>
+        <div class="two fields">
+            {% include 'fomantic/components/form_field.html' with field=form.tax_rate %}
+            {% include 'fomantic/components/form_field.html' with field=form.is_taxable %}
+        </div>
+    </div>
+
+    <div class="ui segment" style="margin-bottom:16px">
+        <h2 class="ui small header">{% trans "Stock" %}</h2>
+        <div class="four fields">
+            {% include 'fomantic/components/form_field.html' with field=form.stock_type %}
+            {% include 'fomantic/components/form_field.html' with field=form.initial_stock %}
+            {% include 'fomantic/components/form_field.html' with field=form.minimum_stock %}
+            {% include 'fomantic/components/form_field.html' with field=form.maximum_stock %}
+        </div>
+        <div class="two fields">
+            {% include 'fomantic/components/form_field.html' with field=form.warehouse %}
+            {% include 'fomantic/components/form_field.html' with field=form.location %}
+        </div>
+    </div>
+
+    <div class="ui segment" style="margin-bottom:16px">
+        <h2 class="ui small header">{% trans "Details" %}</h2>
+        <div class="four fields">
+            {% include 'fomantic/components/form_field.html' with field=form.model %}
+            {% include 'fomantic/components/form_field.html' with field=form.part_number %}
+            {% include 'fomantic/components/form_field.html' with field=form.color %}
+            {% include 'fomantic/components/form_field.html' with field=form.weight %}
+        </div>
+        <div class="two fields">
+            {% include 'fomantic/components/form_field.html' with field=form.dimensions %}
+            {% include 'fomantic/components/form_field.html' with field=form.supplier_code %}
+        </div>
+        <div class="two fields">
+            {% include 'fomantic/components/form_field.html' with field=form.image %}
+            {% include 'fomantic/components/form_field.html' with field=form.tags %}
+        </div>
+        <div class="three fields">
+            {% include 'fomantic/components/form_field.html' with field=form.is_serialized %}
+            {% include 'fomantic/components/form_field.html' with field=form.is_active %}
+            {% include 'fomantic/components/form_field.html' with field=form.is_for_sale %}
+        </div>
+        <div class="two fields">
+            {% include 'fomantic/components/form_field.html' with field=form.is_for_purchase %}
+            {% include 'fomantic/components/form_field.html' with field=form.is_for_repair %}
+        </div>
+    </div>
+
+    <div class="ff-page-actions">
+        <button type="submit" class="ui primary button">
+            <i class="bi bi-check-lg icon" aria-hidden="true"></i> {% trans "Save" %}
+        </button>
+        <a href="{% if object %}{% url 'inventory:product_detail' object.uuid %}{% else %}{% url 'inventory:product_list' %}{% endif %}" class="ui basic button">{% trans "Cancel" %}</a>
+    </div>
+</form>
+{% endblock %}
