@@ -1,8 +1,14 @@
 # QA Matrix — pilot evidence
 
-Executed: full suite `python manage.py test` → **Ran 406 tests, OK (skipped=1)**
-(390 baseline + 16 pilot). `manage.py check` clean; `makemigrations --check` clean;
-flake8 clean on changed files (max-line-length=100, E203/W503 ignored).
+Executed: full suite `python manage.py test` → **Ran 448 tests, OK (skipped=1)**
+(406 previous + 42 view/API tests recovered by the D-1 test-collection fix).
+`manage.py check` clean; `makemigrations --check` clean; flake8 clean on changed
+files (max-line-length=100, E203/W503 ignored).
+
+The D-1 fix surfaced and fixed 6 pre-existing production bugs (D-2, D-3, D-5,
+D-6, D-7, D-8 in `architecture-decisions.md`): inventory/warehouse form kwarg
+crashes, supplier crispy-form crash, supplier-category tenant filter crash, POS
+sale-detail missing-receipt crash, and non-existent `date` field ordering.
 
 ## Automated pilot tests (16)
 

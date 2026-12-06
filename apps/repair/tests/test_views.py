@@ -1,6 +1,7 @@
 """
 Tests for Repair frontend views.
 """
+from django.test import TestCase
 from django.urls import reverse
 
 from apps.core.tests.utils import TenantTestCaseMixin
@@ -10,7 +11,7 @@ from apps.repair.models import (
 )
 
 
-class RepairViewsTestCase(TenantTestCaseMixin):
+class RepairViewsTestCase(TenantTestCaseMixin, TestCase):
     """Base: authenticated admin user with a resolved tenant context."""
 
     def setUp(self):

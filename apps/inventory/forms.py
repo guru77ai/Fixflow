@@ -16,7 +16,7 @@ from .models import (
 )
 
 
-class WarehouseForm(UploadPolicyMixin, forms.ModelForm):
+class WarehouseForm(UploadPolicyMixin, TenantFormKwargsMixin, forms.ModelForm):
     """Form for creating and updating warehouses."""
 
     class Meta:
@@ -39,7 +39,7 @@ class WarehouseForm(UploadPolicyMixin, forms.ModelForm):
         }
 
 
-class ProductCategoryForm(forms.ModelForm):
+class ProductCategoryForm(TenantFormKwargsMixin, forms.ModelForm):
     """Form for creating and updating product categories."""
 
     class Meta:
@@ -60,7 +60,7 @@ class ProductCategoryForm(forms.ModelForm):
         }
 
 
-class ProductBrandForm(UploadPolicyMixin, forms.ModelForm):
+class ProductBrandForm(UploadPolicyMixin, TenantFormKwargsMixin, forms.ModelForm):
     """Form for creating and updating product brands."""
 
     class Meta:
@@ -132,7 +132,7 @@ class ProductForm(UploadPolicyMixin, TenantFormKwargsMixin, forms.ModelForm):
         }
 
 
-class ServiceForm(forms.ModelForm):
+class ServiceForm(TenantFormKwargsMixin, forms.ModelForm):
     """Form for creating and updating services."""
 
     class Meta:
@@ -157,7 +157,7 @@ class ServiceForm(forms.ModelForm):
         }
 
 
-class ServiceCategoryForm(forms.ModelForm):
+class ServiceCategoryForm(TenantFormKwargsMixin, forms.ModelForm):
     """Form for creating and updating service categories."""
 
     class Meta:

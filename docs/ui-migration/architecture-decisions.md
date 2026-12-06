@@ -95,21 +95,38 @@ legacy base template in the wave that migrates it.
 
 These are production bugs uncovered because view tests never ran (see D-1):
 
-- **D-1 — Test collection bug:** classes declared as
+- **D-1 — Test collection bug (FIXED):** classes declared as
   `class X(TenantTestCaseMixin):` do not inherit `unittest.TestCase`, so the
-  unittest loader silently skips them. Modules affected include
-  `apps/inventory/tests/test_views.py` and `apps/dashboard` (no tests existed
-  before this branch). The 390-test "green" baseline never executed any of these
-  view tests. Remediation: add `django.test.TestCase` as a base to each affected
-  class (pattern already used in `apps/pos/tests/test_services.py`), then
-  triage the newly executed tests. Not done in this phase to keep the migration
-  diff reviewable; pilot tests are written correctly
-  (`TenantTestCaseMixin, TestCase`).
-- **D-2 — Product/service create & update views crash (500):** 14 views in
-  `apps/inventory/views.py` inject `organization`/`branch` kwargs that their
-  ModelForms do not accept (`TypeError`). Fixed for the pilot path via
-  `TenantFormKwargsMixin` in `apps/core/forms.py` applied to `ProductForm`; the
-  same mixin must be applied to the remaining inventory forms.
-- **D-3 — Product detail / service detail / API stock movements crash (500):**
+  unittest loader silently skips them. 20 test modules were affected
+  (`apps/inventory`, `apps/pos`, `apps/crm`, `apps/repair`, `apps/suppliers`,
+  `apps/hr`, `apps/financial`, `apps/accounting`, `apps/documents`,
+  `apps/backups`, `apps/core`). The 390-test "green" baseline never executed any
+  of these view tests. Fixed by a mechanical codemod adding `TestCase` as a base
+  plus import where missing; the suite grew from 406 to 448 collected tests. The
+  newly executed tests surfaced six real production bugs (see D-2, D-3, D-5,
+  D-6, D-7, D-8); all fixed and the full 448-test suite now passes.
+- **D-2 — Product/service create & update views crash (500) (FIXED):** 14 views
+  in `apps/inventory/views.py` inject `organization`/`branch` kwargs that their
+  ModelForms do not accept (`TypeError`). Fixed via `TenantFormKwargsMixin` in
+  `apps/core/forms.py`, now applied to all affected inventory forms
+  (`ProductForm`, `WarehouseForm`, `ProductCategoryForm`, `ProductBrandForm`,
+  `ServiceForm`, `ServiceCategoryForm`).
+- **D-3 — Product detail / service detail / API stock movements crash (500) (FIXED):**
   `StockMovement` querysets ordered by the non-existent `date` field. Fixed by
   ordering on `created_at` (3 call sites).
+- **D-5 — Supplier create view crash (500) (FIXED):** `supplier_form.html` used
+  the `as_crispy_field` filter, but `django-crispy-forms` was never an installed
+  dependency — any render of the form 500'd with `TemplateSyntaxError`. Fixed by
+  a `templates/components/form_field.html` partial that replaces the filter and
+  is now used by all 10 previously-crispy templates (suppliers, 4 repair forms,
+  POS sale form, product/warehouse/organization/user forms).
+- **D-6 — Supplier category list crash (500) (FIXED):**
+  `SupplierCategoryListView.get_queryset` filtered on an `organization` field
+  that the model does not have (`FieldError`); it is a global taxonomy. Fixed by
+  ordering on `code` without tenant filtering.
+- **D-7 — POS sale detail crash (500) (FIXED):** `SaleDetailView.get_context_data`
+  accessed the reverse one-to-one `sale.receipt`, which raises
+  `RelatedObjectDoesNotExist` for any sale without a receipt record (receipts
+  are created separately). Fixed with `getattr(sale, 'receipt', None)`.
+- **D-8 — Warehouse create crash (500) (FIXED):** same `organization` kwarg
+  defect class as D-2 on `WarehouseForm`; fixed by the same mixin.

@@ -1,5 +1,5 @@
 {% extends 'base/base.html' %}
-{% load i18n static crispy_forms_tags %}
+{% load i18n static %}
 
 {% block title %}
 {% if object %}{% trans "Edit Organization" %}{% else %}{% trans "Create Organization" %}{% endif %}
@@ -50,20 +50,20 @@
                     </div>
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-md-4">{{ form.name|as_crispy_field }}</div>
-                            <div class="col-md-4">{{ form.legal_name|as_crispy_field }}</div>
-                            <div class="col-md-4">{{ form.code|as_crispy_field }}</div>
+                            <div class="col-md-4">{% include 'components/form_field.html' with field=form.name %}</div>
+                            <div class="col-md-4">{% include 'components/form_field.html' with field=form.legal_name %}</div>
+                            <div class="col-md-4">{% include 'components/form_field.html' with field=form.code %}</div>
                         </div>
                         <div class="row">
-                            <div class="col-md-4">{{ form.industry|as_crispy_field }}</div>
-                            <div class="col-md-4">{{ form.business_activity|as_crispy_field }}</div>
-                            <div class="col-md-4">{{ form.is_active|as_crispy_field }}</div>
+                            <div class="col-md-4">{% include 'components/form_field.html' with field=form.industry %}</div>
+                            <div class="col-md-4">{% include 'components/form_field.html' with field=form.business_activity %}</div>
+                            <div class="col-md-4">{% include 'components/form_field.html' with field=form.is_active %}</div>
                         </div>
                         <div class="row">
-                            <div class="col-md-12">{{ form.logo|as_crispy_field }}</div>
+                            <div class="col-md-12">{% include 'components/form_field.html' with field=form.logo %}</div>
                         </div>
                         <div class="row">
-                            <div class="col-md-12">{{ form.notes|as_crispy_field }}</div>
+                            <div class="col-md-12">{% include 'components/form_field.html' with field=form.notes %}</div>
                         </div>
                     </div>
                 </div>
@@ -80,12 +80,12 @@
                     </div>
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-md-4">{{ form.phone|as_crispy_field }}</div>
-                            <div class="col-md-4">{{ form.mobile|as_crispy_field }}</div>
-                            <div class="col-md-4">{{ form.email|as_crispy_field }}</div>
+                            <div class="col-md-4">{% include 'components/form_field.html' with field=form.phone %}</div>
+                            <div class="col-md-4">{% include 'components/form_field.html' with field=form.mobile %}</div>
+                            <div class="col-md-4">{% include 'components/form_field.html' with field=form.email %}</div>
                         </div>
                         <div class="row">
-                            <div class="col-md-6">{{ form.website|as_crispy_field }}</div>
+                            <div class="col-md-6">{% include 'components/form_field.html' with field=form.website %}</div>
                         </div>
                     </div>
                 </div>
@@ -102,15 +102,15 @@
                     </div>
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-md-12">{{ form.address|as_crispy_field }}</div>
+                            <div class="col-md-12">{% include 'components/form_field.html' with field=form.address %}</div>
                         </div>
                         <div class="row">
-                            <div class="col-md-4">{{ form.city|as_crispy_field }}</div>
-                            <div class="col-md-4">{{ form.state|as_crispy_field }}</div>
-                            <div class="col-md-4">{{ form.postal_code|as_crispy_field }}</div>
+                            <div class="col-md-4">{% include 'components/form_field.html' with field=form.city %}</div>
+                            <div class="col-md-4">{% include 'components/form_field.html' with field=form.state %}</div>
+                            <div class="col-md-4">{% include 'components/form_field.html' with field=form.postal_code %}</div>
                         </div>
                         <div class="row">
-                            <div class="col-md-6">{{ form.country|as_crispy_field }}</div>
+                            <div class="col-md-6">{% include 'components/form_field.html' with field=form.country %}</div>
                         </div>
                     </div>
                 </div>
@@ -127,12 +127,12 @@
                     </div>
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-md-6">{{ form.tax_identification_number|as_crispy_field }}</div>
-                            <div class="col-md-6">{{ form.tax_authority|as_crispy_field }}</div>
+                            <div class="col-md-6">{% include 'components/form_field.html' with field=form.tax_identification_number %}</div>
+                            <div class="col-md-6">{% include 'components/form_field.html' with field=form.tax_authority %}</div>
                         </div>
                         <div class="row">
-                            <div class="col-md-6">{{ form.license_id|as_crispy_field }}</div>
-                            <div class="col-md-6">{{ form.license_expiry|as_crispy_field }}</div>
+                            <div class="col-md-6">{% include 'components/form_field.html' with field=form.license_id %}</div>
+                            <div class="col-md-6">{% include 'components/form_field.html' with field=form.license_expiry %}</div>
                         </div>
                     </div>
                 </div>
@@ -149,14 +149,14 @@
                     </div>
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-md-3">{{ form.currency|as_crispy_field }}</div>
-                            <div class="col-md-3">{{ form.default_language|as_crispy_field }}</div>
-                            <div class="col-md-3">{{ form.timezone|as_crispy_field }}</div>
-                            <div class="col-md-3">{{ form.date_format|as_crispy_field }}</div>
+                            <div class="col-md-3">{% include 'components/form_field.html' with field=form.currency %}</div>
+                            <div class="col-md-3">{% include 'components/form_field.html' with field=form.default_language %}</div>
+                            <div class="col-md-3">{% include 'components/form_field.html' with field=form.timezone %}</div>
+                            <div class="col-md-3">{% include 'components/form_field.html' with field=form.date_format %}</div>
                         </div>
                         <div class="row mt-3">
-                            <div class="col-md-3">{{ form.accounting_method|as_crispy_field }}</div>
-                            <div class="col-md-3">{{ form.fiscal_year_start|as_crispy_field }}</div>
+                            <div class="col-md-3">{% include 'components/form_field.html' with field=form.accounting_method %}</div>
+                            <div class="col-md-3">{% include 'components/form_field.html' with field=form.fiscal_year_start %}</div>
                         </div>
                     </div>
                 </div>
@@ -173,10 +173,10 @@
                     </div>
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-md-3">{{ form.invoice_prefix|as_crispy_field }}</div>
-                            <div class="col-md-3">{{ form.repair_prefix|as_crispy_field }}</div>
-                            <div class="col-md-3">{{ form.next_invoice_number|as_crispy_field }}</div>
-                            <div class="col-md-3">{{ form.next_repair_number|as_crispy_field }}</div>
+                            <div class="col-md-3">{% include 'components/form_field.html' with field=form.invoice_prefix %}</div>
+                            <div class="col-md-3">{% include 'components/form_field.html' with field=form.repair_prefix %}</div>
+                            <div class="col-md-3">{% include 'components/form_field.html' with field=form.next_invoice_number %}</div>
+                            <div class="col-md-3">{% include 'components/form_field.html' with field=form.next_repair_number %}</div>
                         </div>
                     </div>
                 </div>

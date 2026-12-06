@@ -17,19 +17,19 @@
                     <form method="post">
                         {% csrf_token %}
                         <div class="row">
-                            <div class="col-md-6">{{ form.name|as_crispy_field }}</div>
-                            <div class="col-md-6">{{ form.code|as_crispy_field }}</div>
+                            <div class="col-md-6">{% include 'components/form_field.html' with field=form.name %}</div>
+                            <div class="col-md-6">{% include 'components/form_field.html' with field=form.code %}</div>
                         </div>
                         <div class="row">
-                            <div class="col-md-6">{{ form.parent|as_crispy_field }}</div>
-                            <div class="col-md-6">{{ form.color|as_crispy_field }}</div>
+                            <div class="col-md-6">{% include 'components/form_field.html' with field=form.parent %}</div>
+                            <div class="col-md-6">{% include 'components/form_field.html' with field=form.color %}</div>
                         </div>
                         <div class="row">
-                            <div class="col-md-6">{{ form.icon|as_crispy_field }}</div>
-                            <div class="col-md-6">{{ form.is_active|as_crispy_field }}</div>
+                            <div class="col-md-6">{% include 'components/form_field.html' with field=form.icon %}</div>
+                            <div class="col-md-6">{% include 'components/form_field.html' with field=form.is_active %}</div>
                         </div>
                         <div class="row">
-                            <div class="col-12">{{ form.description|as_crispy_field }}</div>
+                            <div class="col-12">{% include 'components/form_field.html' with field=form.description %}</div>
                         </div>
                         <div class="d-flex justify-content-end">
                             <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {% trans "Save" %}</button>

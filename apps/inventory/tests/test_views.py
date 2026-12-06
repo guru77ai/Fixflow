@@ -1,13 +1,14 @@
 """
 Tests for Inventory frontend views.
 """
+from django.test import TestCase
 from django.urls import reverse
 
 from apps.core.tests.utils import TenantTestCaseMixin
 from apps.inventory.models import Product, ProductCategory, Warehouse
 
 
-class InventoryViewsTestCase(TenantTestCaseMixin):
+class InventoryViewsTestCase(TenantTestCaseMixin, TestCase):
 
     def setUp(self):
         self.login()
