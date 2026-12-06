@@ -1,4 +1,4 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Register" %}{% endblock %}
@@ -11,28 +11,28 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-6 col-md-8 col-12">
-            <div class="card">
-                <div class="card-body p-5">
+<div class="ff-container ff-px-4">
+    <div class="ff-row ff-justify-center">
+        <div class="ff-col-6 ff-col-8 ff-col-12">
+            <div class="ui segment">
+                <div class="ff-p-5">
                     <!-- Logo -->
-                    <div class="text-center mb-5">
-                        <img src="{% static 'img/logo.png' %}" alt="FixSoftRepair Pro" class="logo-img mb-3" style="max-height: 60px;">
+                    <div class="ff-text-center ff-mb-5">
+                        <img src="{% static 'img/logo.png' %}" alt="FixSoftRepair Pro" class="logo-img ff-mb-3" style="max-height: 60px;">
                         <h2 class="h3">{% trans "Create Your Account" %}</h2>
-                        <p class="text-muted">{% trans "Fill in the form below to get started" %}</p>
+                        <p class="ff-muted">{% trans "Fill in the form below to get started" %}</p>
                     </div>
                     
                     <!-- Registration Form -->
-                    <form method="post" action="{% url 'accounts:register' %}" novalidate>
+                    <form class="ui form" method="post" action="{% url 'accounts:register' %}" novalidate>
                         {% csrf_token %}
                         
-                        <div class="row">
+                        <div class="ff-row">
                             <!-- First Name -->
-                            <div class="col-md-6 mb-4">
-                                <label for="first_name" class="form-label fw-semibold">{% trans "First Name" %}</label>
+                            <div class="ff-col-6 ff-mb-4">
+                                <label for="first_name" class="ff-semibold">{% trans "First Name" %}</label>
                                 <input type="text" 
-                                       class="form-control {% if form.first_name.errors %}is-invalid{% endif %}" 
+                                       class="{% if form.first_name.errors %}is-invalid{% endif %}" 
                                        id="first_name" 
                                        name="first_name" 
                                        value="{{ form.first_name.value|default:'' }}" 
@@ -46,10 +46,10 @@
                             </div>
                             
                             <!-- Last Name -->
-                            <div class="col-md-6 mb-4">
-                                <label for="last_name" class="form-label fw-semibold">{% trans "Last Name" %}</label>
+                            <div class="ff-col-6 ff-mb-4">
+                                <label for="last_name" class="ff-semibold">{% trans "Last Name" %}</label>
                                 <input type="text" 
-                                       class="form-control {% if form.last_name.errors %}is-invalid{% endif %}" 
+                                       class="{% if form.last_name.errors %}is-invalid{% endif %}" 
                                        id="last_name" 
                                        name="last_name" 
                                        value="{{ form.last_name.value|default:'' }}" 
@@ -64,12 +64,12 @@
                         </div>
                         
                         <!-- Email -->
-                        <div class="mb-4">
-                            <label for="email" class="form-label fw-semibold">{% trans "Email Address" %}</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                        <div class="ff-mb-4">
+                            <label for="email" class="ff-semibold">{% trans "Email Address" %}</label>
+                            <div class="ff-input-group">
+                                <span class="ff-input-addon"><i class="bi bi-envelope"></i></span>
                                 <input type="email" 
-                                       class="form-control {% if form.email.errors %}is-invalid{% endif %}" 
+                                       class="{% if form.email.errors %}is-invalid{% endif %}" 
                                        id="email" 
                                        name="email" 
                                        value="{{ form.email.value|default:'' }}" 
@@ -84,12 +84,12 @@
                         </div>
                         
                         <!-- Username -->
-                        <div class="mb-4">
-                            <label for="username" class="form-label fw-semibold">{% trans "Username" %}</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-person"></i></span>
+                        <div class="ff-mb-4">
+                            <label for="username" class="ff-semibold">{% trans "Username" %}</label>
+                            <div class="ff-input-group">
+                                <span class="ff-input-addon"><i class="bi bi-person"></i></span>
                                 <input type="text" 
-                                       class="form-control {% if form.username.errors %}is-invalid{% endif %}" 
+                                       class="{% if form.username.errors %}is-invalid{% endif %}" 
                                        id="username" 
                                        name="username" 
                                        value="{{ form.username.value|default:'' }}" 
@@ -103,14 +103,14 @@
                             </div>
                         </div>
                         
-                        <div class="row">
+                        <div class="ff-row">
                             <!-- Password -->
-                            <div class="col-md-6 mb-4">
-                                <label for="password1" class="form-label fw-semibold">{% trans "Password" %}</label>
-                                <div class="input-group">
-                                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <div class="ff-col-6 ff-mb-4">
+                                <label for="password1" class="ff-semibold">{% trans "Password" %}</label>
+                                <div class="ff-input-group">
+                                    <span class="ff-input-addon"><i class="bi bi-lock"></i></span>
                                     <input type="password" 
-                                           class="form-control {% if form.password1.errors %}is-invalid{% endif %}" 
+                                           class="{% if form.password1.errors %}is-invalid{% endif %}" 
                                            id="password1" 
                                            name="password1" 
                                            placeholder="{% trans 'Create a password' %}" 
@@ -121,16 +121,16 @@
                                     </div>
                                     {% endif %}
                                 </div>
-                                <div class="form-text text-muted">{% trans "Minimum 8 characters" %}</div>
+                                <div class="ff-help ff-muted">{% trans "Minimum 8 characters" %}</div>
                             </div>
                             
                             <!-- Confirm Password -->
-                            <div class="col-md-6 mb-4">
-                                <label for="password2" class="form-label fw-semibold">{% trans "Confirm Password" %}</label>
-                                <div class="input-group">
-                                    <span class="input-group-text"><i class="bi bi-lock-fill"></i></span>
+                            <div class="ff-col-6 ff-mb-4">
+                                <label for="password2" class="ff-semibold">{% trans "Confirm Password" %}</label>
+                                <div class="ff-input-group">
+                                    <span class="ff-input-addon"><i class="bi bi-lock-fill"></i></span>
                                     <input type="password" 
-                                           class="form-control {% if form.password2.errors %}is-invalid{% endif %}" 
+                                           class="{% if form.password2.errors %}is-invalid{% endif %}" 
                                            id="password2" 
                                            name="password2" 
                                            placeholder="{% trans 'Confirm your password' %}" 
@@ -145,12 +145,12 @@
                         </div>
                         
                         <!-- Phone -->
-                        <div class="mb-4">
-                            <label for="phone" class="form-label fw-semibold">{% trans "Phone Number" %} <span class="text-muted">({% trans "optional" %})</span></label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                        <div class="ff-mb-4">
+                            <label for="phone" class="ff-semibold">{% trans "Phone Number" %} <span class="ff-muted">({% trans "optional" %})</span></label>
+                            <div class="ff-input-group">
+                                <span class="ff-input-addon"><i class="bi bi-telephone"></i></span>
                                 <input type="tel" 
-                                       class="form-control {% if form.phone.errors %}is-invalid{% endif %}" 
+                                       class="{% if form.phone.errors %}is-invalid{% endif %}" 
                                        id="phone" 
                                        name="phone" 
                                        value="{{ form.phone.value|default:'' }}" 
@@ -165,7 +165,7 @@
                         
                         <!-- Non-field errors -->
                         {% if form.non_field_errors %}
-                        <div class="alert alert-danger mb-4">
+                        <div class="ui message negative ff-mb-4">
                             {% for error in form.non_field_errors %}
                                 <div>{{ error }}</div>
                             {% endfor %}
@@ -173,31 +173,31 @@
                         {% endif %}
                         
                         <!-- Terms -->
-                        <div class="mb-4 form-check">
+                        <div class="ff-mb-4 ff-check">
                             <input type="checkbox" 
-                                   class="form-check-input {% if form.terms.errors %}is-invalid{% endif %}" 
+                                   class="{% if form.terms.errors %}is-invalid{% endif %}" 
                                    id="terms" 
                                    name="terms" 
                                    {% if form.terms.value %}checked{% endif %}>
-                            <label class="form-check-label" for="terms">
+                            <label  for="terms">
                                 {% trans "I agree to the" %} <a href="#" class="text-decoration-none">{% trans "Terms and Conditions" %}</a>
                             </label>
                             {% if form.terms.errors %}
-                            <div class="invalid-feedback d-block">
+                            <div class="invalid-feedback ff-block">
                                 {% for error in form.terms.errors %}{{ error }}{% endfor %}
                             </div>
                             {% endif %}
                         </div>
                         
                         <!-- Submit Button -->
-                        <button type="submit" class="btn btn-primary btn-lg w-100">
-                            <i class="bi bi-person-plus me-2"></i>{% trans "Create Account" %}
+                        <button type="submit" class="ui primary large button">
+                            <i class="bi bi-person-plus ff-me-2"></i>{% trans "Create Account" %}
                         </button>
                         
                         <!-- Login Link -->
-                        <div class="text-center mt-4">
-                            <span class="text-muted">{% trans "Already have an account?" %}</span>
-                            <a href="{% url 'accounts:login' %}" class="text-decoration-none ms-2">
+                        <div class="ff-text-center ff-mt-4">
+                            <span class="ff-muted">{% trans "Already have an account?" %}</span>
+                            <a href="{% url 'accounts:login' %}" class="text-decoration-none ff-ms-2">
                                 {% trans "Sign In" %}
                             </a>
                         </div>

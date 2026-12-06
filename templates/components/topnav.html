@@ -9,14 +9,14 @@
         <!-- Organization Selector -->
         {% if organizations %}
         <div class="org-selector dropdown">
-            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <button class="ui tiny basic button" type="button" data-ff="dropdown" aria-expanded="false">
                 <i class="bi bi-building"></i>
                 {{ current_organization.name|truncatechars:20 }}
             </button>
-            <ul class="dropdown-menu dropdown-menu-start">
+            <ul class="ff-menu dropdown-menu-start">
                 {% for org in organizations %}
                 <li>
-                    <a class="dropdown-item {% if org.id == current_organization.id %}active{% endif %}" 
+                    <a class="ff-menu-item {% if org.id == current_organization.id %}active{% endif %}" 
                        href="?organization={{ org.id }}">
                         {{ org.name }}
                     </a>
@@ -29,14 +29,14 @@
         <!-- Branch Selector -->
         {% if branches %}
         <div class="branch-selector dropdown">
-            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <button class="ui tiny basic button" type="button" data-ff="dropdown" aria-expanded="false">
                 <i class="bi bi-shop"></i>
                 {{ current_branch.name|truncatechars:20 }}
             </button>
-            <ul class="dropdown-menu dropdown-menu-start">
+            <ul class="ff-menu dropdown-menu-start">
                 {% for branch in branches %}
                 <li>
-                    <a class="dropdown-item {% if branch.id == current_branch.id %}active{% endif %}" 
+                    <a class="ff-menu-item {% if branch.id == current_branch.id %}active{% endif %}" 
                        href="?branch={{ branch.id }}">
                         {{ branch.name }}
                     </a>
@@ -50,11 +50,11 @@
     <div class="topnav-right">
         <!-- Global Search -->
         <div class="search-box">
-            <form action="{% url 'dashboard' %}" method="get">
-                <div class="input-group input-group-sm">
-                    <input type="text" class="form-control" name="q" 
+            <form class="ui form" action="{% url 'dashboard' %}" method="get">
+                <div class="ff-input-group input-group-sm">
+                    <input type="text"  name="q" 
                            placeholder="{% trans 'Search...' %}" aria-label="Search">
-                    <button class="btn btn-outline-secondary" type="submit">
+                    <button class="ui basic button" type="submit">
                         <i class="bi bi-search"></i>
                     </button>
                 </div>
@@ -63,23 +63,23 @@
         
         <!-- Language Selector -->
         <div class="lang-selector dropdown">
-            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <button class="ui tiny basic button" type="button" data-ff="dropdown" aria-expanded="false">
                 <i class="bi bi-globe"></i>
                 {{ request.LANGUAGE_CODE|upper }}
             </button>
-            <ul class="dropdown-menu dropdown-menu-end">
+            <ul class="ff-menu">
                 <li>
-                    <a class="dropdown-item" href="#" onclick="changeLanguage('fr')">
+                    <a class="ff-menu-item" href="#" onclick="changeLanguage('fr')">
                         <span class="flag-icon">🇫🇷</span> Français
                     </a>
                 </li>
                 <li>
-                    <a class="dropdown-item" href="#" onclick="changeLanguage('ar')">
+                    <a class="ff-menu-item" href="#" onclick="changeLanguage('ar')">
                         <span class="flag-icon">🇸🇦</span> العربية
                     </a>
                 </li>
                 <li>
-                    <a class="dropdown-item" href="#" onclick="changeLanguage('en')">
+                    <a class="ff-menu-item" href="#" onclick="changeLanguage('en')">
                         <span class="flag-icon">🇬🇧</span> English
                     </a>
                 </li>
@@ -88,16 +88,16 @@
         
         <!-- Notifications -->
         <div class="notifications dropdown">
-            <button class="btn btn-sm btn-outline-secondary position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <button class="ui tiny basic button" type="button" data-ff="dropdown" aria-expanded="false">
                 <i class="bi bi-bell"></i>
                 {% if unread_notifications > 0 %}
-                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                <span class="ff-pos-absolute top-0 start-100 translate-middle ff-status danger">
                     {{ unread_notifications }}
                     <span class="visually-hidden">{% trans "unread notifications" %}</span>
                 </span>
                 {% endif %}
             </button>
-            <div class="dropdown-menu dropdown-menu-end notification-dropdown">
+            <div class="ff-menu notification-dropdown">
                 <div class="notification-header">
                     <h6>{% trans "Notifications" %}</h6>
                     {% if unread_notifications > 0 %}
@@ -115,7 +115,7 @@
                             <div class="notification-time">{{ notification.created_at|timesince }} {% trans "ago" %}</div>
                         </div>
                         <div class="notification-actions">
-                            <a href="{{ notification.entity_url|default:'#' }}" class="btn btn-sm btn-outline-primary">
+                            <a href="{{ notification.entity_url|default:'#' }}" class="ui tiny basic button">
                                 {% trans "View" %}
                             </a>
                         </div>
@@ -138,7 +138,7 @@
         
         <!-- User Menu -->
         <div class="user-menu dropdown">
-            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <button class="ui tiny basic button" type="button" data-ff="dropdown" aria-expanded="false">
                 {% if user.avatar %}
                 <img src="{{ user.avatar.url }}" alt="{{ user.get_short_name }}" class="user-avatar-sm">
                 {% else %}
@@ -146,24 +146,24 @@
                 {% endif %}
                 <span class="user-name-sm">{{ user.get_short_name }}</span>
             </button>
-            <ul class="dropdown-menu dropdown-menu-end">
+            <ul class="ff-menu">
                 <li>
-                    <a class="dropdown-item" href="{% url 'accounts:profile' %}">
+                    <a class="ff-menu-item" href="{% url 'accounts:profile' %}">
                         <i class="bi bi-person"></i> {% trans "Profile" %}
                     </a>
                 </li>
                 <li>
-                    <a class="dropdown-item" href="{% url 'accounts:settings' %}">
+                    <a class="ff-menu-item" href="{% url 'accounts:settings' %}">
                         <i class="bi bi-gear"></i> {% trans "Settings" %}
                     </a>
                 </li>
                 <li>
-                    <hr class="dropdown-divider">
+                    <hr class="ff-menu-divider">
                 </li>
                 <li>
-                    <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+                    <form method="post" action="{% url 'accounts:logout' %}" class="ui form ff-inline-block">
                         {% csrf_token %}
-                        <button type="submit" class="dropdown-item btn btn-link text-decoration-none">
+                        <button type="submit" class="ui basic button">
                             <i class="bi bi-box-arrow-right"></i> {% trans "Logout" %}
                         </button>
                     </form>

@@ -1,4 +1,4 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}
@@ -11,7 +11,7 @@
         {% if object %}{% trans "Edit User" %}{% else %}{% trans "Create User" %}{% endif %}
     </h1>
     <div class="page-tools">
-        <a href="{% url 'accounts:user_list' %}" class="btn btn-secondary">
+        <a href="{% url 'accounts:user_list' %}" class="ui basic button">
             <i class="fas fa-list"></i> {% trans "Back to List" %}
         </a>
     </div>
@@ -43,92 +43,92 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <form method="post" enctype="multipart/form-data">
+<div class="ff-container ff-px-4">
+    <form class="ui form" method="post" enctype="multipart/form-data">
         {% csrf_token %}
         
         <!-- Personal Information -->
-        <div class="row">
-            <div class="col-12">
-                <div class="card form-card">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="card-title mb-0">
+        <div class="ff-row">
+            <div class="ff-col-12">
+                <div class="ui segment form-card">
+                    <div class="ff-seg-head info ff-text-inverse">
+                        <h5 class="ff-seg-title ff-mb-0">
                             <i class="fas fa-user"></i> {% trans "Personal Information" %}
                         </h5>
                     </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-2">
-                                <div class="mb-3">
-                                    <label for="photo" class="form-label">{% trans "Photo" %}</label>
-                                    <input type="file" class="form-control" id="photo" name="photo" accept="image/*">
+                    <div >
+                        <div class="ff-row">
+                            <div class="ff-col-2">
+                                <div class="ff-mb-3">
+                                    <label for="photo" >{% trans "Photo" %}</label>
+                                    <input type="file"  id="photo" name="photo" accept="image/*">
                                     {% if object.photo %}
-                                    <div class="mt-2">
+                                    <div class="ff-mt-2">
                                         <img src="{{ object.photo.url }}" alt="{{ object.get_full_name }}" class="photo-preview">
-                                        <div class="form-check mt-2">
-                                            <input class="form-check-input" type="checkbox" id="remove_photo" name="remove_photo">
-                                            <label class="form-check-label" for="remove_photo">{% trans "Remove current photo" %}</label>
+                                        <div class="ff-check ff-mt-2">
+                                            <input  type="checkbox" id="remove_photo" name="remove_photo">
+                                            <label  for="remove_photo">{% trans "Remove current photo" %}</label>
                                         </div>
                                     </div>
                                     {% endif %}
                                 </div>
                             </div>
-                            <div class="col-md-5">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label for="first_name" class="form-label">{% trans "First Name" %}</label>
-                                            <input type="text" class="form-control" id="first_name" name="first_name" 
+                            <div class="ff-col-5">
+                                <div class="ff-row">
+                                    <div class="ff-col-6">
+                                        <div class="ff-mb-3">
+                                            <label for="first_name" >{% trans "First Name" %}</label>
+                                            <input type="text"  id="first_name" name="first_name" 
                                                    value="{{ object.first_name|default:'' }}" required>
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label for="last_name" class="form-label">{% trans "Last Name" %}</label>
-                                            <input type="text" class="form-control" id="last_name" name="last_name" 
+                                    <div class="ff-col-6">
+                                        <div class="ff-mb-3">
+                                            <label for="last_name" >{% trans "Last Name" %}</label>
+                                            <input type="text"  id="last_name" name="last_name" 
                                                    value="{{ object.last_name|default:'' }}" required>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label for="email" class="form-label">{% trans "Email" %}</label>
-                                            <input type="email" class="form-control" id="email" name="email" 
+                                <div class="ff-row">
+                                    <div class="ff-col-6">
+                                        <div class="ff-mb-3">
+                                            <label for="email" >{% trans "Email" %}</label>
+                                            <input type="email"  id="email" name="email" 
                                                    value="{{ object.email|default:'' }}" required>
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label for="username" class="form-label">{% trans "Username" %}</label>
-                                            <input type="text" class="form-control" id="username" name="username" 
+                                    <div class="ff-col-6">
+                                        <div class="ff-mb-3">
+                                            <label for="username" >{% trans "Username" %}</label>
+                                            <input type="text"  id="username" name="username" 
                                                    value="{{ object.username|default:'' }}" required>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-5">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label for="phone" class="form-label">{% trans "Phone" %}</label>
-                                            <input type="tel" class="form-control" id="phone" name="phone" 
+                            <div class="ff-col-5">
+                                <div class="ff-row">
+                                    <div class="ff-col-6">
+                                        <div class="ff-mb-3">
+                                            <label for="phone" >{% trans "Phone" %}</label>
+                                            <input type="tel"  id="phone" name="phone" 
                                                    value="{{ object.phone|default:'' }}">
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label for="mobile" class="form-label">{% trans "Mobile" %}</label>
-                                            <input type="tel" class="form-control" id="mobile" name="mobile" 
+                                    <div class="ff-col-6">
+                                        <div class="ff-mb-3">
+                                            <label for="mobile" >{% trans "Mobile" %}</label>
+                                            <input type="tel"  id="mobile" name="mobile" 
                                                    value="{{ object.mobile|default:'' }}">
                                         </div>
                                     </div>
                                 </div>
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <div class="mb-3">
-                                            <label for="secondary_email" class="form-label">{% trans "Secondary Email" %}</label>
-                                            <input type="email" class="form-control" id="secondary_email" name="secondary_email" 
+                                <div class="ff-row">
+                                    <div class="ff-col-12">
+                                        <div class="ff-mb-3">
+                                            <label for="secondary_email" >{% trans "Secondary Email" %}</label>
+                                            <input type="email"  id="secondary_email" name="secondary_email" 
                                                    value="{{ object.secondary_email|default:'' }}">
                                         </div>
                                     </div>
@@ -141,49 +141,49 @@
         </div>
 
         <!-- Address Information -->
-        <div class="row mt-3">
-            <div class="col-12">
-                <div class="card form-card">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="card-title mb-0">
+        <div class="ff-row ff-mt-3">
+            <div class="ff-col-12">
+                <div class="ui segment form-card">
+                    <div class="ff-seg-head info ff-text-inverse">
+                        <h5 class="ff-seg-title ff-mb-0">
                             <i class="fas fa-map-marker-alt"></i> {% trans "Address Information" %}
                         </h5>
                     </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-12">
-                                <div class="mb-3">
-                                    <label for="address" class="form-label">{% trans "Address" %}</label>
-                                    <textarea class="form-control" id="address" name="address" rows="2">{{ object.address|default:'' }}</textarea>
+                    <div >
+                        <div class="ff-row">
+                            <div class="ff-col-12">
+                                <div class="ff-mb-3">
+                                    <label for="address" >{% trans "Address" %}</label>
+                                    <textarea  id="address" name="address" rows="2">{{ object.address|default:'' }}</textarea>
                                 </div>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="city" class="form-label">{% trans "City" %}</label>
-                                    <input type="text" class="form-control" id="city" name="city" 
+                        <div class="ff-row">
+                            <div class="ff-col-3">
+                                <div class="ff-mb-3">
+                                    <label for="city" >{% trans "City" %}</label>
+                                    <input type="text"  id="city" name="city" 
                                            value="{{ object.city|default:'' }}">
                                 </div>
                             </div>
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="state" class="form-label">{% trans "State" %}</label>
-                                    <input type="text" class="form-control" id="state" name="state" 
+                            <div class="ff-col-3">
+                                <div class="ff-mb-3">
+                                    <label for="state" >{% trans "State" %}</label>
+                                    <input type="text"  id="state" name="state" 
                                            value="{{ object.state|default:'' }}">
                                 </div>
                             </div>
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="postal_code" class="form-label">{% trans "Postal Code" %}</label>
-                                    <input type="text" class="form-control" id="postal_code" name="postal_code" 
+                            <div class="ff-col-3">
+                                <div class="ff-mb-3">
+                                    <label for="postal_code" >{% trans "Postal Code" %}</label>
+                                    <input type="text"  id="postal_code" name="postal_code" 
                                            value="{{ object.postal_code|default:'' }}">
                                 </div>
                             </div>
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="country" class="form-label">{% trans "Country" %}</label>
-                                    <select class="form-select" id="country" name="country">
+                            <div class="ff-col-3">
+                                <div class="ff-mb-3">
+                                    <label for="country" >{% trans "Country" %}</label>
+                                    <select  id="country" name="country">
                                         <option value="">{% trans "Select Country" %}</option>
                                         <option value="DZ" {% if object.country == 'DZ' %}selected{% endif %}>Algeria</option>
                                         <option value="FR" {% if object.country == 'FR' %}selected{% endif %}>France</option>
@@ -199,27 +199,27 @@
         </div>
 
         <!-- Employment Information -->
-        <div class="row mt-3">
-            <div class="col-12">
-                <div class="card form-card">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="card-title mb-0">
+        <div class="ff-row ff-mt-3">
+            <div class="ff-col-12">
+                <div class="ui segment form-card">
+                    <div class="ff-seg-head info ff-text-inverse">
+                        <h5 class="ff-seg-title ff-mb-0">
                             <i class="fas fa-briefcase"></i> {% trans "Employment Information" %}
                         </h5>
                     </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="employee_id" class="form-label">{% trans "Employee ID" %}</label>
-                                    <input type="text" class="form-control" id="employee_id" name="employee_id" 
+                    <div >
+                        <div class="ff-row">
+                            <div class="ff-col-3">
+                                <div class="ff-mb-3">
+                                    <label for="employee_id" >{% trans "Employee ID" %}</label>
+                                    <input type="text"  id="employee_id" name="employee_id" 
                                            value="{{ object.employee_id|default:'' }}">
                                 </div>
                             </div>
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="department" class="form-label">{% trans "Department" %}</label>
-                                    <select class="form-select" id="department" name="department">
+                            <div class="ff-col-3">
+                                <div class="ff-mb-3">
+                                    <label for="department" >{% trans "Department" %}</label>
+                                    <select  id="department" name="department">
                                         <option value="">{% trans "Select Department" %}</option>
                                         {% for dept in departments %}
                                         <option value="{{ dept.id }}" {% if object.department_id == dept.id %}selected{% endif %}>{{ dept.name }}</option>
@@ -227,26 +227,26 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="position" class="form-label">{% trans "Position" %}</label>
-                                    <input type="text" class="form-control" id="position" name="position" 
+                            <div class="ff-col-3">
+                                <div class="ff-mb-3">
+                                    <label for="position" >{% trans "Position" %}</label>
+                                    <input type="text"  id="position" name="position" 
                                            value="{{ object.position|default:'' }}">
                                 </div>
                             </div>
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="hire_date" class="form-label">{% trans "Hire Date" %}</label>
-                                    <input type="date" class="form-control" id="hire_date" name="hire_date" 
+                            <div class="ff-col-3">
+                                <div class="ff-mb-3">
+                                    <label for="hire_date" >{% trans "Hire Date" %}</label>
+                                    <input type="date"  id="hire_date" name="hire_date" 
                                            value="{{ object.hire_date|date:'Y-m-d'|default:'' }}">
                                 </div>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="manager" class="form-label">{% trans "Manager" %}</label>
-                                    <select class="form-select" id="manager" name="manager">
+                        <div class="ff-row">
+                            <div class="ff-col-3">
+                                <div class="ff-mb-3">
+                                    <label for="manager" >{% trans "Manager" %}</label>
+                                    <select  id="manager" name="manager">
                                         <option value="">{% trans "Select Manager" %}</option>
                                         {% for manager in managers %}
                                         <option value="{{ manager.id }}" {% if object.manager_id == manager.id %}selected{% endif %}>{{ manager.get_full_name }}</option>
@@ -261,20 +261,20 @@
         </div>
 
         <!-- System Information -->
-        <div class="row mt-3">
-            <div class="col-12">
-                <div class="card form-card">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="card-title mb-0">
+        <div class="ff-row ff-mt-3">
+            <div class="ff-col-12">
+                <div class="ui segment form-card">
+                    <div class="ff-seg-head info ff-text-inverse">
+                        <h5 class="ff-seg-title ff-mb-0">
                             <i class="fas fa-cog"></i> {% trans "System Information" %}
                         </h5>
                     </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="role" class="form-label">{% trans "Role" %}</label>
-                                    <select class="form-select" id="role" name="role">
+                    <div >
+                        <div class="ff-row">
+                            <div class="ff-col-3">
+                                <div class="ff-mb-3">
+                                    <label for="role" >{% trans "Role" %}</label>
+                                    <select  id="role" name="role">
                                         <option value="">{% trans "Select Role" %}</option>
                                         {% for role in roles %}
                                         <option value="{{ role.id }}" {% if object.role_id == role.id %}selected{% endif %}>{{ role.name }}</option>
@@ -282,46 +282,46 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="is_active" class="form-label">{% trans "Active" %}</label>
-                                    <select class="form-select" id="is_active" name="is_active">
+                            <div class="ff-col-3">
+                                <div class="ff-mb-3">
+                                    <label for="is_active" >{% trans "Active" %}</label>
+                                    <select  id="is_active" name="is_active">
                                         <option value="True" {% if object.is_active %}selected{% endif %}>{% trans "Yes" %}</option>
                                         <option value="False" {% if not object.is_active %}selected{% endif %}>{% trans "No" %}</option>
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="is_staff" class="form-label">{% trans "Staff Status" %}</label>
-                                    <select class="form-select" id="is_staff" name="is_staff">
+                            <div class="ff-col-3">
+                                <div class="ff-mb-3">
+                                    <label for="is_staff" >{% trans "Staff Status" %}</label>
+                                    <select  id="is_staff" name="is_staff">
                                         <option value="True" {% if object.is_staff %}selected{% endif %}>{% trans "Yes" %}</option>
                                         <option value="False" {% if not object.is_staff %}selected{% endif %}>{% trans "No" %}</option>
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-3">
-                                <div class="mb-3">
-                                    <label for="is_superuser" class="form-label">{% trans "Superuser" %}</label>
-                                    <select class="form-select" id="is_superuser" name="is_superuser">
+                            <div class="ff-col-3">
+                                <div class="ff-mb-3">
+                                    <label for="is_superuser" >{% trans "Superuser" %}</label>
+                                    <select  id="is_superuser" name="is_superuser">
                                         <option value="True" {% if object.is_superuser %}selected{% endif %}>{% trans "Yes" %}</option>
                                         <option value="False" {% if not object.is_superuser %}selected{% endif %}>{% trans "No" %}</option>
                                     </select>
                                 </div>
                             </div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="password" class="form-label">{% trans "Password" %}</label>
-                                    <input type="password" class="form-control" id="password" name="password">
-                                    <small class="form-text text-muted">{% trans "Leave blank to keep current password" %}</small>
+                        <div class="ff-row">
+                            <div class="ff-col-6">
+                                <div class="ff-mb-3">
+                                    <label for="password" >{% trans "Password" %}</label>
+                                    <input type="password"  id="password" name="password">
+                                    <small class="ff-help ff-muted">{% trans "Leave blank to keep current password" %}</small>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="password_confirm" class="form-label">{% trans "Confirm Password" %}</label>
-                                    <input type="password" class="form-control" id="password_confirm" name="password_confirm">
+                            <div class="ff-col-6">
+                                <div class="ff-mb-3">
+                                    <label for="password_confirm" >{% trans "Confirm Password" %}</label>
+                                    <input type="password"  id="password_confirm" name="password_confirm">
                                 </div>
                             </div>
                         </div>
@@ -331,13 +331,13 @@
         </div>
 
         <!-- Submit Buttons -->
-        <div class="row mt-4">
-            <div class="col-12 text-center">
-                <button type="submit" class="btn btn-primary btn-lg">
+        <div class="ff-row ff-mt-4">
+            <div class="ff-col-12 ff-text-center">
+                <button type="submit" class="ui primary large button">
                     <i class="fas fa-save"></i> 
                     {% if object %}{% trans "Update User" %}{% else %}{% trans "Create User" %}{% endif %}
                 </button>
-                <a href="{% url 'accounts:user_list' %}" class="btn btn-secondary btn-lg ms-3">
+                <a href="{% url 'accounts:user_list' %}" class="ui basic large button">
                     <i class="fas fa-times"></i> {% trans "Cancel" %}
                 </a>
             </div>

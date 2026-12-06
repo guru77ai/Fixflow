@@ -1,32 +1,33 @@
 # FixFlow UI Inventory Summary (auto-generated)
 
-Templates scanned: **153**
+Templates scanned: **170**
 
 ## Template inheritance
-- `base/base.html`: 147 templates
+- `base/base.html`: 148 templates
+- `fomantic/base.html`: 5 templates
 
 ## Top Bootstrap utility/component classes
-- `btn`: 465
-- `form-label`: 458
-- `col-md-6`: 382
-- `row`: 376
-- `card`: 354
-- `card-body`: 353
+- `btn`: 467
+- `form-label`: 459
+- `col-md-6`: 387
+- `row`: 381
+- `card`: 359
+- `card-body`: 354
 - `mb-4`: 325
 - `mb-0`: 313
-- `mb-3`: 255
+- `mb-3`: 256
 - `text-muted`: 255
-- `d-flex`: 235
-- `card-header`: 217
+- `d-flex`: 236
+- `card-header`: 218
 - `me-2`: 206
 - `align-items-center`: 193
-- `col-12`: 166
-- `card-title`: 161
+- `col-12`: 168
+- `card-title`: 162
 - `btn-sm`: 154
 - `badge`: 153
-- `container-fluid`: 151
+- `container-fluid`: 152
 - `px-4`: 121
-- `btn-primary`: 119
+- `btn-primary`: 120
 - `text-center`: 118
 - `mb-1`: 116
 - `col-md-3`: 114
@@ -35,10 +36,10 @@ Templates scanned: **153**
 - `fw-bold`: 104
 - `justify-content-between`: 100
 - `btn-outline-primary`: 96
-- `btn-outline-secondary`: 96
+- `text-danger`: 96
 
 ## Icon sets referenced
-- `bi ...`: 514 occurrences
+- `bi ...`: 561 occurrences
 - `fas ...`: 154 occurrences
 
 ## Bootstrap JS data attributes
@@ -51,11 +52,11 @@ Templates scanned: **153**
 - `cdn.datatables.net`: 6
 - `www.w3.org`: 2
 - `bootstrap`: 2
-- `bootstrap-icons`: 1
-- `unpkg.com`: 1
-- `alpinejs`: 1
-- `chart.js`: 1
-- `code.jquery.com`: 1
+- `bootstrap-icons`: 2
+- `unpkg.com`: 2
+- `alpinejs`: 2
+- `chart.js`: 2
+- `code.jquery.com`: 2
 
 ## Templates with inline <style>-style attributes (count)
 - `templates/accounts/email/password_reset_email.html`: 1
@@ -72,6 +73,11 @@ Templates scanned: **153**
 - `templates/crm/devicebrand_form.html`: 1
 - `templates/crm/devicebrand_list.html`: 1
 - `templates/dashboard/dashboard.html`: 4
+- `templates/fomantic/dashboard.html`: 2
+- `templates/fomantic/inventory/product_form.html`: 4
+- `templates/fomantic/inventory/product_list.html`: 5
+- `templates/fomantic/inventory/stockadjustment_form.html`: 2
+- `templates/fomantic/repair/repairorder_list.html`: 3
 - `templates/inventory/productbrand_detail.html`: 2
 - `templates/inventory/productbrand_form.html`: 1
 - `templates/inventory/productcategory_detail.html`: 1
@@ -109,6 +115,7 @@ Templates scanned: **153**
 - `templates/dashboard/dashboard.html`: 1
 - `templates/documents/list.html`: 1
 - `templates/financial/dashboard.html`: 1
+- `templates/fomantic/base.html`: 1
 - `templates/hr/dashboard.html`: 1
 - `templates/inventory/product_list.html`: 1
 - `templates/inventory/productbrand_list.html`: 1
@@ -148,7 +155,13 @@ Templates scanned: **153**
 
 ## Static assets (line counts)
 - `static/css/datatables.min.css`: 0 lines
+- `static/css/fixflow/fixflow.css`: 602 lines
+- `static/css/fixflow/tokens.css`: 183 lines
 - `static/css/rtl.css`: 350 lines
 - `static/css/styles.css`: 1068 lines
+- `static/fomantic/semantic.min.css`: 11 lines
+- `static/fomantic/semantic.min.js`: 11 lines
 - `static/js/datatables.min.js`: 0 lines
+- `static/js/fixflow/dashboard-charts.js`: 110 lines
+- `static/js/fixflow/fixflow.js`: 141 lines
 - `static/js/main.js`: 627 lines

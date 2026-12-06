@@ -32,10 +32,10 @@ class DashboardPilotTest(TenantTestCaseMixin, TestCase):
         self.assertContains(response, "ff-sales-data")
         self.assertContains(response, "ff-repairs-data")
 
-    def test_default_dashboard_still_uses_bootstrap_template(self):
+    def test_default_dashboard_uses_fomantic_shell(self):
         response = self.client.get(reverse("dashboard"))
         self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, "fomantic/semantic.min.css")
+        self.assertContains(response, "fomantic/semantic.min.css")
 
     def test_dashboard_requires_login(self):
         self.client.logout()

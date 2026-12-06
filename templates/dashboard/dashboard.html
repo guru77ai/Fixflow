@@ -1,17 +1,17 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Dashboard" %} - FixSoftRepair Pro{% endblock %}
 
 {% block page_header %}
-<div class="container-fluid px-4">
-    <div class="d-flex justify-content-between align-items-center">
+<div class="ff-container ff-px-4">
+    <div class="ff-flex ff-between ff-items-center">
         <div>
             <h1 class="dashboard-title">{% trans "Dashboard" %}</h1>
             <p class="dashboard-subtitle">{% trans "Welcome back" %}, {{ user.get_short_name }}!</p>
         </div>
         <div>
-            <button class="btn btn-primary btn-icon" hx-get="{% url 'dashboard' %}" hx-trigger="click">
+            <button class="ui primary button" hx-get="{% url 'dashboard' %}" hx-trigger="click">
                 <i class="bi bi-arrow-clockwise"></i>
                 <span>{% trans "Refresh" %}</span>
             </button>
@@ -21,16 +21,16 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
+<div class="ff-container ff-px-4">
     <!-- Statistics Grid -->
     <div class="stats-grid">
         <!-- Total Repairs -->
-        <div class="stat-card">
-            <div class="stat-icon blue">
+        <div class="ff-kpi">
+            <div class="ff-kpi-icon blue">
                 <i class="bi bi-tools"></i>
             </div>
-            <div class="stat-label">{% trans "Total Repairs" %}</div>
-            <div class="stat-value">{{ stats.total_repairs }}</div>
+            <div class="ff-kpi-label">{% trans "Total Repairs" %}</div>
+            <div class="ff-kpi-value">{{ stats.total_repairs }}</div>
             <div class="stat-change positive">
                 <i class="bi bi-arrow-up"></i>
                 {{ stats.today_repairs }} {% trans "today" %}
@@ -38,12 +38,12 @@
         </div>
         
         <!-- Pending Repairs -->
-        <div class="stat-card">
-            <div class="stat-icon orange">
+        <div class="ff-kpi">
+            <div class="ff-kpi-icon orange">
                 <i class="bi bi-hourglass-split"></i>
             </div>
-            <div class="stat-label">{% trans "Pending Repairs" %}</div>
-            <div class="stat-value">{{ stats.pending_repairs }}</div>
+            <div class="ff-kpi-label">{% trans "Pending Repairs" %}</div>
+            <div class="ff-kpi-value">{{ stats.pending_repairs }}</div>
             <div class="stat-change">
                 {% if stats.pending_repairs > 0 %}
                 <span class="negative">{{ stats.pending_repairs }} {% trans "in progress" %}</span>
@@ -54,12 +54,12 @@
         </div>
         
         <!-- Completed Repairs -->
-        <div class="stat-card">
-            <div class="stat-icon green">
+        <div class="ff-kpi">
+            <div class="ff-kpi-icon green">
                 <i class="bi bi-check-circle"></i>
             </div>
-            <div class="stat-label">{% trans "Completed Repairs" %}</div>
-            <div class="stat-value">{{ stats.completed_repairs }}</div>
+            <div class="ff-kpi-label">{% trans "Completed Repairs" %}</div>
+            <div class="ff-kpi-value">{{ stats.completed_repairs }}</div>
             <div class="stat-change positive">
                 <i class="bi bi-arrow-up"></i>
                 {% widthratio stats.completed_repairs stats.total_repairs 100 %}%
@@ -67,36 +67,36 @@
         </div>
         
         <!-- Total Customers -->
-        <div class="stat-card">
-            <div class="stat-icon blue">
+        <div class="ff-kpi">
+            <div class="ff-kpi-icon blue">
                 <i class="bi bi-people"></i>
             </div>
-            <div class="stat-label">{% trans "Total Customers" %}</div>
-            <div class="stat-value">{{ stats.total_customers }}</div>
+            <div class="ff-kpi-label">{% trans "Total Customers" %}</div>
+            <div class="ff-kpi-value">{{ stats.total_customers }}</div>
             <div class="stat-change">
                 {% trans "Active customers" %}
             </div>
         </div>
         
         <!-- Total Products -->
-        <div class="stat-card">
-            <div class="stat-icon green">
+        <div class="ff-kpi">
+            <div class="ff-kpi-icon green">
                 <i class="bi bi-box-seam"></i>
             </div>
-            <div class="stat-label">{% trans "Total Products" %}</div>
-            <div class="stat-value">{{ stats.total_products }}</div>
+            <div class="ff-kpi-label">{% trans "Total Products" %}</div>
+            <div class="ff-kpi-value">{{ stats.total_products }}</div>
             <div class="stat-change">
                 {% trans "In catalog" %}
             </div>
         </div>
         
         <!-- Today's Sales -->
-        <div class="stat-card">
-            <div class="stat-icon green">
+        <div class="ff-kpi">
+            <div class="ff-kpi-icon green">
                 <i class="bi bi-cash-coin"></i>
             </div>
-            <div class="stat-label">{% trans "Today's Sales" %}</div>
-            <div class="stat-value">{{ stats.today_sales|floatformat:2 }} {{ default_currency }}</div>
+            <div class="ff-kpi-label">{% trans "Today's Sales" %}</div>
+            <div class="ff-kpi-value">{{ stats.today_sales|floatformat:2 }} {{ default_currency }}</div>
             <div class="stat-change positive">
                 <i class="bi bi-arrow-up"></i>
                 {% trans "Good day" %}
@@ -105,14 +105,14 @@
     </div>
     
     <!-- Charts Row -->
-    <div class="row mb-4">
+    <div class="ff-row ff-mb-4">
         <!-- Repairs by Status Chart -->
-        <div class="col-lg-6 mb-4">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">{% trans "Repairs by Status" %}</h5>
+        <div class="ff-col-6 ff-mb-4">
+            <div class="ui segment ff-h-full">
+                <div class="ff-seg-head">
+                    <h5 class="ff-seg-title ff-mb-0">{% trans "Repairs by Status" %}</h5>
                 </div>
-                <div class="card-body">
+                <div >
                     <div class="chart-container">
                         <canvas 
                             data-chart-config='{
@@ -162,12 +162,12 @@
         </div>
         
         <!-- Sales by Day Chart -->
-        <div class="col-lg-6 mb-4">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">{% trans "Sales by Day" %}</h5>
+        <div class="ff-col-6 ff-mb-4">
+            <div class="ui segment ff-h-full">
+                <div class="ff-seg-head">
+                    <h5 class="ff-seg-title ff-mb-0">{% trans "Sales by Day" %}</h5>
                 </div>
-                <div class="card-body">
+                <div >
                     <div class="chart-container">
                         <canvas 
                             data-chart-config='{
@@ -217,18 +217,18 @@
     </div>
     
     <!-- Recent Activity -->
-    <div class="row mb-4">
-        <div class="col-lg-6 mb-4">
-            <div class="card h-100">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0">{% trans "Recent Activity" %}</h5>
-                    <a href="{% url 'audit_log_list' %}" class="btn btn-sm btn-outline-primary">
+    <div class="ff-row ff-mb-4">
+        <div class="ff-col-6 ff-mb-4">
+            <div class="ui segment ff-h-full">
+                <div class="ff-seg-head ff-flex ff-between ff-items-center">
+                    <h5 class="ff-seg-title ff-mb-0">{% trans "Recent Activity" %}</h5>
+                    <a href="{% url 'audit_log_list' %}" class="ui tiny basic button">
                         {% trans "View All" %}
                     </a>
                 </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-hover">
+                <div >
+                    <div class="ff-table-wrap">
+                        <table class="ui table">
                             <thead>
                                 <tr>
                                     <th>{% trans "Action" %}</th>
@@ -241,7 +241,7 @@
                                 {% for activity in recent_activity %}
                                 <tr>
                                     <td>
-                                        <span class="badge bg-primary">
+                                        <span class="ff-status info">
                                             {{ activity.action }}
                                         </span>
                                     </td>
@@ -251,7 +251,7 @@
                                 </tr>
                                 {% empty %}
                                 <tr>
-                                    <td colspan="4" class="text-center text-muted">
+                                    <td colspan="4" class="ff-text-center ff-muted">
                                         {% trans "No recent activity" %}
                                     </td>
                                 </tr>
@@ -264,17 +264,17 @@
         </div>
         
         <!-- Top Products -->
-        <div class="col-lg-6 mb-4">
-            <div class="card h-100">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0">{% trans "Top Products" %}</h5>
-                    <a href="{% url 'inventory:product_list' %}" class="btn btn-sm btn-outline-primary">
+        <div class="ff-col-6 ff-mb-4">
+            <div class="ui segment ff-h-full">
+                <div class="ff-seg-head ff-flex ff-between ff-items-center">
+                    <h5 class="ff-seg-title ff-mb-0">{% trans "Top Products" %}</h5>
+                    <a href="{% url 'inventory:product_list' %}" class="ui tiny basic button">
                         {% trans "View All" %}
                     </a>
                 </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-hover">
+                <div >
+                    <div class="ff-table-wrap">
+                        <table class="ui table">
                             <thead>
                                 <tr>
                                     <th>{% trans "Product" %}</th>
@@ -291,7 +291,7 @@
                                 </tr>
                                 {% empty %}
                                 <tr>
-                                    <td colspan="3" class="text-center text-muted">
+                                    <td colspan="3" class="ff-text-center ff-muted">
                                         {% trans "No sales data" %}
                                     </td>
                                 </tr>
@@ -305,43 +305,43 @@
     </div>
     
     <!-- Quick Actions -->
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">{% trans "Quick Actions" %}</h5>
+    <div class="ff-row">
+        <div class="ff-col-12">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h5 class="ff-seg-title ff-mb-0">{% trans "Quick Actions" %}</h5>
                 </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-3 col-6 mb-3">
+                <div >
+                    <div class="ff-row">
+                        <div class="ff-col-3 ff-col-6 ff-mb-3">
                             <a href="{% url 'repair:repairorder_create' %}" class="text-decoration-none">
-                                <div class="p-3 bg-light rounded border text-center">
-                                    <i class="bi bi-plus-circle-fill text-primary" style="font-size: 2rem;"></i>
-                                    <div class="mt-2 fw-bold">{% trans "New Repair" %}</div>
+                                <div class="ff-p-3 neutral ff-rounded ff-border ff-text-center">
+                                    <i class="bi bi-plus-circle-fill ff-text-info" style="font-size: 2rem;"></i>
+                                    <div class="ff-mt-2 ff-bold">{% trans "New Repair" %}</div>
                                 </div>
                             </a>
                         </div>
-                        <div class="col-md-3 col-6 mb-3">
+                        <div class="ff-col-3 ff-col-6 ff-mb-3">
                             <a href="{% url 'crm:customer_list' %}" class="text-decoration-none">
-                                <div class="p-3 bg-light rounded border text-center">
-                                    <i class="bi bi-person-plus-fill text-success" style="font-size: 2rem;"></i>
-                                    <div class="mt-2 fw-bold">{% trans "New Customer" %}</div>
+                                <div class="ff-p-3 neutral ff-rounded ff-border ff-text-center">
+                                    <i class="bi bi-person-plus-fill ff-text-success" style="font-size: 2rem;"></i>
+                                    <div class="ff-mt-2 ff-bold">{% trans "New Customer" %}</div>
                                 </div>
                             </a>
                         </div>
-                        <div class="col-md-3 col-6 mb-3">
+                        <div class="ff-col-3 ff-col-6 ff-mb-3">
                             <a href="{% url 'dashboard' %}" class="text-decoration-none">
-                                <div class="p-3 bg-light rounded border text-center">
-                                    <i class="bi bi-cash-coin text-warning" style="font-size: 2rem;"></i>
-                                    <div class="mt-2 fw-bold">{% trans "POS" %}</div>
+                                <div class="ff-p-3 neutral ff-rounded ff-border ff-text-center">
+                                    <i class="bi bi-cash-coin ff-text-warning" style="font-size: 2rem;"></i>
+                                    <div class="ff-mt-2 ff-bold">{% trans "POS" %}</div>
                                 </div>
                             </a>
                         </div>
-                        <div class="col-md-3 col-6 mb-3">
+                        <div class="ff-col-3 ff-col-6 ff-mb-3">
                             <a href="{% url 'report_dashboard' %}" class="text-decoration-none">
-                                <div class="p-3 bg-light rounded border text-center">
-                                    <i class="bi bi-bar-chart-fill text-info" style="font-size: 2rem;"></i>
-                                    <div class="mt-2 fw-bold">{% trans "Reports" %}</div>
+                                <div class="ff-p-3 neutral ff-rounded ff-border ff-text-center">
+                                    <i class="bi bi-bar-chart-fill ff-text-info" style="font-size: 2rem;"></i>
+                                    <div class="ff-mt-2 ff-bold">{% trans "Reports" %}</div>
                                 </div>
                             </a>
                         </div>

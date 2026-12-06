@@ -56,7 +56,80 @@
             if ($el.data('module-checkbox')) { return; }
             $el.checkbox();
         });
+
+        FIXFLOW.bindLegacyBehaviors($scope);
     };
+
+    /* ---------------- Legacy behavior adapters ----------------
+       Converted templates keep their original DOM shape but carry
+       data-ff-* attributes instead of Bootstrap's data-bs-* plugin
+       attributes. These adapters provide the interactions. */
+    FIXFLOW.bindLegacyBehaviors = function ($scope) {
+        var $root = $scope && $scope.length ? $scope : $(document);
+
+        // Menus: [data-ff="dropdown"] toggles the adjacent .ff-menu
+        $root.find('[data-ff="dropdown"]').not('[data-ff-bound]').each(function () {
+            var $trigger = $(this);
+            $trigger.attr('data-ff-bound', '1');
+            $trigger.attr('aria-haspopup', 'true').attr('aria-expanded', 'false');
+            $trigger.on('click.ffmenu', function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                var $menu = $trigger.parent().children('.ff-menu').first();
+                if (!$menu.length) { return; }
+                var willOpen = !$menu.hasClass('ff-open');
+                $('.ff-menu').removeClass('ff-open');
+                $('[data-ff="dropdown"]').attr('aria-expanded', 'false');
+                if (willOpen) {
+                    $menu.addClass('ff-open');
+                    $trigger.attr('aria-expanded', 'true');
+                }
+            });
+        });
+
+        // Modals: [data-ff="modal"] opens the Fomantic modal in data-ff-target
+        $root.find('[data-ff="modal"]').not('[data-ff-bound]').each(function () {
+            var $trigger = $(this);
+            $trigger.attr('data-ff-bound', '1');
+            $trigger.on('click.ffmodal', function (event) {
+                event.preventDefault();
+                var target = $trigger.attr('data-ff-target');
+                if (target) { $(target).modal('show'); }
+            });
+        });
+
+        // Tabs: [data-ff="tab"] toggles panes referenced by data-ff-target
+        $root.find('[data-ff="tab"]').not('[data-ff-bound]').each(function () {
+            var $trigger = $(this);
+            $trigger.attr('data-ff-bound', '1');
+            $trigger.attr('role', 'tab');
+            $trigger.on('click.fftabs', function (event) {
+                event.preventDefault();
+                var target = $trigger.attr('data-ff-target');
+                if (!target) { return; }
+                $trigger.closest('.ff-tabs').find('.ff-tab-link').removeClass('active');
+                $trigger.addClass('active');
+                $('.ff-tab-pane').removeClass('active');
+                $(target).addClass('active');
+            });
+        });
+
+        // Dismissals: [data-ff-dismiss="modal"] closes the enclosing modal
+        $root.find('[data-ff-dismiss="modal"]').not('[data-ff-bound]').each(function () {
+            var $el = $(this);
+            $el.attr('data-ff-bound', '1');
+            $el.on('click.ffdismiss', function (event) {
+                event.preventDefault();
+                $el.closest('.ui.modal').modal('hide');
+            });
+        });
+    };
+
+    // One delegated document-level close for open menus
+    $(document).on('click.ffmenuclose', function () {
+        $('.ff-menu.ff-open').removeClass('ff-open');
+        $('[data-ff="dropdown"]').attr('aria-expanded', 'false');
+    });
 
     /* ---------------- Confirmation modal ----------------
        Usage: form[data-confirm] is intercepted on submit and a themed
