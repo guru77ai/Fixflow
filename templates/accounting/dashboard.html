@@ -18,7 +18,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-wallet2"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -33,7 +33,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon success bg-opacity-10 ff-text-success">
+                        <div class="ff-kpi-icon success ff-text-success">
                             <i class="bi bi-currency-dollar"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -48,7 +48,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon warning bg-opacity-10 ff-text-warning">
+                        <div class="ff-kpi-icon warning ff-text-warning">
                             <i class="bi bi-journal-text"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -63,7 +63,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-bank"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -98,12 +98,12 @@
                                 {% for account in recent_accounts %}
                                 <tr>
                                     <td>
-                                        <a href="#" class="text-decoration-none">
+                                        <a href="#" class="ff-no-underline">
                                             {{ account.code }} - {{ account.name }}
                                         </a>
                                     </td>
                                     <td>
-                                        <span class="ff-status bg-{{ account.get_account_type_display|lower }}">
+                                        <span class="ff-status ff-{{ account.get_account_type_display|lower }}">
                                             {{ account.get_account_type_display }}
                                         </span>
                                     </td>
@@ -153,14 +153,14 @@
                                 {% for entry in recent_entries %}
                                 <tr>
                                     <td>
-                                        <a href="#" class="text-decoration-none">
+                                        <a href="#" class="ff-no-underline">
                                             {{ entry.entry_number }}
                                         </a>
                                     </td>
                                     <td>{{ entry.entry_date|date:"Y-m-d" }}</td>
                                     <td>{{ entry.description|truncatechars:50 }}</td>
                                     <td>
-                                        <span class="ff-status bg-{{ entry.get_is_posted_display|lower }}">
+                                        <span class="ff-status ff-{{ entry.get_is_posted_display|lower }}">
                                             {% if entry.is_posted %}{% trans "Posted" %}{% else %}{% trans "Draft" %}{% endif %}
                                         </span>
                                     </td>
@@ -225,37 +225,37 @@
                     <div class="ff-row">
                         <div class="ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-plus-circle ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-plus-circle ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Create Journal Entry" %}
                             </a>
                         </div>
                         <div class="ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-plus-circle ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-plus-circle ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Add Account" %}
                             </a>
                         </div>
                         <div class="ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-bank ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-bank ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Bank Reconciliation" %}
                             </a>
                         </div>
                         <div class="ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-file-earmark-text ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-file-earmark-text ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Financial Statements" %}
                             </a>
                         </div>
                         <div class="ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-graph-up ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-graph-up ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Trial Balance" %}
                             </a>
                         </div>
                         <div class="ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-currency-exchange ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-currency-exchange ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Currency Exchange" %}
                             </a>
                         </div>

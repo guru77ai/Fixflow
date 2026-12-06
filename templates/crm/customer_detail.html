@@ -37,8 +37,8 @@
                             {% if customer.avatar %}
                             <img src="{{ customer.avatar.url }}" alt="{{ customer.full_name }}" class="ff-rounded-circle ff-w-full ff-h-full">
                             {% else %}
-                            <div class="ff-rounded-circle info bg-opacity-10 ff-flex ff-items-center ff-justify-center ff-w-full ff-h-full">
-                                <span class="ff-text-info fs-1">{{ customer.first_name|slice:":1"|upper }}{{ customer.last_name|slice:":1"|upper }}</span>
+                            <div class="ff-rounded-circle info ff-flex ff-items-center ff-justify-center ff-w-full ff-h-full">
+                                <span class="ff-text-info ff-fs-xl">{{ customer.first_name|slice:":1"|upper }}{{ customer.last_name|slice:":1"|upper }}</span>
                             </div>
                             {% endif %}
                         </div>
@@ -118,7 +118,7 @@
         <div class="ff-col-8 ff-col-12">
             <div class="ui segment">
                 <div class="ff-seg-head">
-                    <ul class="ff-tabs card-header-tabs" id="customerTabs" role="tablist">
+                    <ul class="ff-tabs" id="customerTabs" role="tablist">
                         <li  role="presentation">
                             <button class="ff-tab-link active" id="devices-tab" data-ff="tab" 
                                     data-ff-target="#devices" type="button" role="tab">
@@ -181,7 +181,7 @@
                                             <td>{{ device.model|default:"-" }}</td>
                                             <td>{{ device.serial_number|default:"-" }}</td>
                                             <td>
-                                                <span class="ff-status bg-{{ device.get_status_display|lower }}">
+                                                <span class="ff-status ff-{{ device.get_status_display|lower }}">
                                                     {% trans device.get_status_display %}
                                                 </span>
                                             </td>
@@ -219,7 +219,7 @@
                                     <div class="ff-flex ff-between ff-items-start">
                                         <div class="ff-grow">
                                             <div class="ff-flex ff-items-center ff-mb-2">
-                                                <span class="ff-status bg-{{ comm.get_type_display|lower }} ff-me-2">
+                                                <span class="ff-status ff-{{ comm.get_type_display|lower }} ff-me-2">
                                                     {% trans comm.get_type_display %}
                                                 </span>
                                                 <small class="ff-muted">{{ comm.created_at|date:"Y-m-d H:i" }}</small>
@@ -227,7 +227,7 @@
                                             <p class="ff-mb-1">{{ comm.subject }}</p>
                                             <p class="ff-mb-0 ff-muted ff-small">{{ comm.message|truncatechars:100 }}</p>
                                         </div>
-                                        <div class="dropdown">
+                                        <div class="ff-dd">
                                             <button class="ui tiny basic button" type="button" 
                                                     data-ff="dropdown">
                                                 <i class="bi bi-three-dots"></i>

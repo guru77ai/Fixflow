@@ -25,7 +25,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-tools"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -40,7 +40,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon success bg-opacity-10 ff-text-success">
+                        <div class="ff-kpi-icon success ff-text-success">
                             <i class="bi bi-check-circle-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -55,7 +55,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon warning bg-opacity-10 ff-text-warning">
+                        <div class="ff-kpi-icon warning ff-text-warning">
                             <i class="bi bi-clock-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -70,7 +70,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon danger bg-opacity-10 ff-text-danger">
+                        <div class="ff-kpi-icon danger ff-text-danger">
                             <i class="bi bi-exclamation-circle-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -158,26 +158,26 @@
                         {% for repair in object_list %}
                         <tr>
                             <td>
-                                <a href="{% url 'repair:repairorder_detail' repair.pk %}" class="text-decoration-none">
+                                <a href="{% url 'repair:repairorder_detail' repair.pk %}" class="ff-no-underline">
                                     {{ repair.order_number }}
                                 </a>
                             </td>
                             <td>{{ repair.customer.full_name|default:"-" }}</td>
                             <td>{{ repair.device.name|default:repair.device_name|default:"-" }}</td>
                             <td>
-                                <span class="ff-status bg-{{ repair.status.color|default:'primary' }}">
+                                <span class="ff-status ff-{{ repair.status.color|default:'primary' }}">
                                     {{ repair.status.name|default:"-" }}
                                 </span>
                             </td>
                             <td>
-                                <span class="ff-status bg-{{ repair.priority.color|default:'warning' }}">
+                                <span class="ff-status ff-{{ repair.priority.color|default:'warning' }}">
                                     {{ repair.priority.name|default:"-" }}
                                 </span>
                             </td>
                             <td>{{ repair.assigned_to.get_full_name|default:"-" }}</td>
                             <td>{{ repair.received_date|date:"Y-m-d" }}</td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'repair:repairorder_detail' repair.pk %}" 
                                        class="ui tiny basic button" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>

@@ -225,6 +225,24 @@ SINGLETON = {
     'visually-hidden-focusable': 'visually-hidden',
     'img-fluid': 'ff-fluid-img',
     'img-thumbnail': 'ff-fluid-img',
+    # residual legacy tokens (post-wave scan)
+    'bg-opacity-10': '', 'bg-opacity-25': '', 'bg-opacity-50': '', 'bg-opacity-75': '',
+    'btn-group-sm': '', 'btn-group-lg': '',
+    'flex-shrink-0': 'ff-shrink-0', 'flex-grow-0': '',
+    'text-decoration-none': 'ff-no-underline',
+    'text-decoration-underline': '',
+    'd-inline-flex': 'ff-inline-flex',
+    'fs-1': 'ff-fs-xl', 'fs-2': 'ff-fs-lg', 'fs-3': 'ff-fs-md',
+    'fs-4': 'ff-fs-base', 'fs-5': 'ff-fs-sm', 'fs-6': 'ff-fs-xs',
+    'card-header-tabs': '',
+    'dropdown-menu-start': 'ff-menu',
+    'breadcrumb': 'ff-crumbs',
+    'breadcrumb-item': 'ff-crumbs-item',
+    'text-md-start': 'ff-text-start', 'text-md-end': 'ff-text-end',
+    'text-sm-start': 'ff-text-start', 'text-sm-end': 'ff-text-end',
+    'dropdown': 'ff-dd',
+    'nav-pills': '', 'nav-fill': '',
+    'progress': 'ff-progress', 'progress-bar': 'ff-progress-bar',
 }
 
 SPACING = re.compile(r'^(m|mt|mb|ms|me|mx|my|p|pt|pb|ps|pe|px|py)-([0-5])$')
@@ -374,10 +392,7 @@ def main():
             if 'fomantic' in rel.parts:
                 continue
             original = path.read_text()
-            if 'base/base.html' not in original and 'data-bs-' not in original:
-                converted = original
-            else:
-                converted = convert_html(original)
+            converted = convert_html(original)
             if converted != original:
                 path.write_text(converted)
                 changed += 1

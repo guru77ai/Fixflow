@@ -52,7 +52,7 @@
                             <td>{{ brand.devices_count|default:0 }}</td>
                             <td>
                                 {% if brand.website %}
-                                <a href="{{ brand.website }}" target="_blank" class="text-decoration-none">
+                                <a href="{{ brand.website }}" target="_blank" class="ff-no-underline">
                                     <i class="bi bi-globe"></i>
                                 </a>
                                 {% else %}
@@ -60,7 +60,7 @@
                                 {% endif %}
                             </td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'crm:devicebrand_edit' brand.pk %}" 
                                        class="ui tiny basic button" title="{% trans 'Edit' %}">
                                         <i class="bi bi-pencil"></i>

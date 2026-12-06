@@ -37,7 +37,7 @@
                             <p><strong>{% trans "Transfer Number" %}:</strong> {{ object.transfer_number }}</p>
                             <p><strong>{% trans "Date" %}:</strong> {{ object.date|date:"Y-m-d" }}</p>
                             <p><strong>{% trans "Status" %}:</strong> 
-                                <span class="ff-status bg-{{ object.get_status_badge_class }}">{{ object.get_status_display }}</span>
+                                <span class="ff-status ff-{{ object.get_status_badge_class }}">{{ object.get_status_display }}</span>
                             </p>
                         </div>
                         <div class="ff-col-6 ff-mb-3">

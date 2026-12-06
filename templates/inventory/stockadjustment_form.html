@@ -25,7 +25,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-clipboard-check-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -40,7 +40,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon success bg-opacity-10 ff-text-success">
+                        <div class="ff-kpi-icon success ff-text-success">
                             <i class="bi bi-plus-circle-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -55,7 +55,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon danger bg-opacity-10 ff-text-danger">
+                        <div class="ff-kpi-icon danger ff-text-danger">
                             <i class="bi bi-dash-circle-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -70,7 +70,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon warning bg-opacity-10 ff-text-warning">
+                        <div class="ff-kpi-icon warning ff-text-warning">
                             <i class="bi bi-exclamation-circle-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -164,7 +164,7 @@
                         {% for adjustment in object_list %}
                         <tr>
                             <td>
-                                <a href="{% url 'inventory:stockadjustment_detail' adjustment.pk %}" class="text-decoration-none">
+                                <a href="{% url 'inventory:stockadjustment_detail' adjustment.pk %}" class="ff-no-underline">
                                     {{ adjustment.adjustment_number }}
                                 </a>
                             </td>
@@ -180,7 +180,7 @@
                                 {% endif %}
                             </td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'inventory:stockadjustment_detail' adjustment.pk %}" 
                                        class="ui tiny basic button" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>

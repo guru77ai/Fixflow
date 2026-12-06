@@ -17,8 +17,8 @@
             <div class="ui segment">
                 <div class="ff-text-center">
                     <div class="ff-mb-4">
-                        <div class="icon-lg danger bg-opacity-10 ff-text-danger ff-rounded-circle d-inline-flex ff-items-center ff-justify-center">
-                            <i class="bi bi-exclamation-triangle-fill fs-1"></i>
+                        <div class="icon-lg danger ff-text-danger ff-rounded-circle ff-inline-flex ff-items-center ff-justify-center">
+                            <i class="bi bi-exclamation-triangle-fill ff-fs-xl"></i>
                         </div>
                     </div>
                     <h4 class="ff-mb-3">{% trans "Are you sure?" %}</h4>
@@ -31,11 +31,11 @@
                             {% trans "Customer" %}: {{ object.customer.full_name|default:"-" }}<br>
                             {% trans "Device" %}: {{ object.device.name|default:object.device_name|default:"-" }}<br>
                             {% trans "Status" %}: 
-                            <span class="ff-status bg-{{ object.status.color|default:'primary' }}">
+                            <span class="ff-status ff-{{ object.status.color|default:'primary' }}">
                                 {{ object.status.name|default:"-" }}
                             </span><br>
                             {% trans "Priority" %}: 
-                            <span class="ff-status bg-{{ object.priority.color|default:'warning' }}">
+                            <span class="ff-status ff-{{ object.priority.color|default:'warning' }}">
                                 {{ object.priority.name|default:"-" }}
                             </span><br>
                             {% trans "Received" %}: {{ object.received_date|date:"Y-m-d" }}<br>

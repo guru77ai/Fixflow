@@ -42,12 +42,12 @@
                             <td>{{ brand.description|truncatechars:50 }}</td>
                             <td>{{ brand.website|default:"-" }}</td>
                             <td>
-                                <span class="ff-status bg-{{ brand.is_active|yesno:'success,danger' }}">
+                                <span class="ff-status ff-{{ brand.is_active|yesno:'success,danger' }}">
                                     {{ brand.is_active|yesno:"Active,Inactive" }}
                                 </span>
                             </td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'inventory:productbrand_detail' brand.pk %}" class="ui tiny basic button" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>
                                     </a>

@@ -42,12 +42,12 @@
                             <td>{{ unit.symbol }}</td>
                             <td>{{ unit.description|truncatechars:50 }}</td>
                             <td>
-                                <span class="ff-status bg-{{ unit.is_active|yesno:'success,danger' }}">
+                                <span class="ff-status ff-{{ unit.is_active|yesno:'success,danger' }}">
                                     {{ unit.is_active|yesno:"Active,Inactive" }}
                                 </span>
                             </td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'inventory:unitofmeasure_form' unit.pk %}" class="ui tiny basic button" title="{% trans 'Edit' %}">
                                         <i class="bi bi-pencil"></i>
                                     </a>

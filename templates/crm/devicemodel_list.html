@@ -44,7 +44,7 @@
                             <td><code>{{ model.code }}</code></td>
                             <td>{{ model.description|truncatechars:50|default:"-" }}</td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'crm:devicemodel_detail' model.pk %}" 
                                        class="ui tiny basic button" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>

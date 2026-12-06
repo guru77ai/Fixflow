@@ -37,7 +37,7 @@
                                 <p><strong>{% trans "Email" %}:</strong> {{ object.email|default:"-" }}</p>
                                 <p><strong>{% trans "Phone" %}:</strong> {{ object.phone|default:"-" }}</p>
                                 <p><strong>{% trans "Primary" %}:</strong> 
-                                    <span class="ff-status bg-{{ object.is_primary|yesno:'success,secondary' }}">
+                                    <span class="ff-status ff-{{ object.is_primary|yesno:'success,secondary' }}">
                                         {{ object.is_primary|yesno:"Yes,No" }}
                                     </span>
                                 </p>

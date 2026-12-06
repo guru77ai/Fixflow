@@ -24,7 +24,7 @@
                         <h6>{% trans "Current Status" %}</h6>
                         <div class="ui message info">
                             <i class="bi bi-info-circle ff-me-2"></i>
-                            <span class="ff-status bg-{{ repair_order.status.get_badge_class|default:'secondary' }}">
+                            <span class="ff-status ff-{{ repair_order.status.get_badge_class|default:'secondary' }}">
                                 {{ repair_order.status.name|default:repair_order.status }}
                             </span>
                         </div>

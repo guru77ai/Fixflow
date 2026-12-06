@@ -44,12 +44,12 @@
                             <td>{{ service.price|currency }}</td>
                             <td>{{ service.duration_minutes|default:"-" }} {% trans "min" %}</td>
                             <td>
-                                <span class="ff-status bg-{{ service.is_active|yesno:'success,danger' }}">
+                                <span class="ff-status ff-{{ service.is_active|yesno:'success,danger' }}">
                                     {{ service.is_active|yesno:"Active,Inactive" }}
                                 </span>
                             </td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'inventory:service_detail' service.pk %}" class="ui tiny basic button" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>
                                     </a>

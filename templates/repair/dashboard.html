@@ -70,7 +70,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0 ff-me-3">
+                        <div class="ff-shrink-0 ff-me-3">
                             <div class="ff-kpi-icon info">
                                 <i class="fas fa-tools"></i>
                             </div>
@@ -87,7 +87,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0 ff-me-3">
+                        <div class="ff-shrink-0 ff-me-3">
                             <div class="ff-kpi-icon warning">
                                 <i class="fas fa-hourglass-half"></i>
                             </div>
@@ -104,7 +104,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0 ff-me-3">
+                        <div class="ff-shrink-0 ff-me-3">
                             <div class="ff-kpi-icon success">
                                 <i class="fas fa-check-circle"></i>
                             </div>
@@ -121,7 +121,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0 ff-me-3">
+                        <div class="ff-shrink-0 ff-me-3">
                             <div class="ff-kpi-icon danger">
                                 <i class="fas fa-exclamation-triangle"></i>
                             </div>
@@ -138,7 +138,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0 ff-me-3">
+                        <div class="ff-shrink-0 ff-me-3">
                             <div class="ff-kpi-icon info">
                                 <i class="fas fa-clock"></i>
                             </div>
@@ -155,7 +155,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0 ff-me-3">
+                        <div class="ff-shrink-0 ff-me-3">
                             <div class="ff-kpi-icon neutral">
                                 <i class="fas fa-dollar-sign"></i>
                             </div>
@@ -310,19 +310,19 @@
                                 {% for repair in recent_repairs %}
                                 <tr class="{% if repair.is_overdue %}table-warning{% endif %}">
                                     <td>
-                                        <a href="{% url 'repair:repairorder_detail' repair.id %}" class="text-decoration-none">
+                                        <a href="{% url 'repair:repairorder_detail' repair.id %}" class="ff-no-underline">
                                             {{ repair.order_number|default:"-" }}
                                         </a>
                                     </td>
                                     <td>{{ repair.customer.full_name|default:"-" }}</td>
                                     <td>{{ repair.device_display|default:"-" }}</td>
                                     <td>
-                                        <span class="repair-status-badge ff-status bg-{{ repair.status.color|default:'secondary' }}">
+                                        <span class="repair-status-badge ff-status ff-{{ repair.status.color|default:'secondary' }}">
                                             {{ repair.status.name|default:"-" }}
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="priority-badge ff-status bg-{{ repair.priority.color|default:'secondary' }}">
+                                        <span class="priority-badge ff-status ff-{{ repair.priority.color|default:'secondary' }}">
                                             {{ repair.priority.name|default:"-" }}
                                         </span>
                                     </td>
@@ -386,7 +386,7 @@
                                 {% for repair in overdue_repairs %}
                                 <tr>
                                     <td>
-                                        <a href="{% url 'repair:repairorder_detail' repair.id %}" class="text-decoration-none">
+                                        <a href="{% url 'repair:repairorder_detail' repair.id %}" class="ff-no-underline">
                                             {{ repair.order_number|default:"-" }}
                                         </a>
                                     </td>

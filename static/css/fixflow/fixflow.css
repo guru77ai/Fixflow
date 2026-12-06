@@ -840,3 +840,26 @@ body.ff-body .ui.floating.toast {
 
 /* ---- Alerts become messages ---- */
 .ui.message a { color: inherit; }
+
+/* ---- Residual legacy token replacements ---- */
+.ff-shrink-0 { flex-shrink: 0; }
+.ff-no-underline { text-decoration: none; }
+.ff-inline-flex { display: inline-flex; }
+.ff-fs-xl { font-size: 1.75rem; }
+.ff-fs-lg { font-size: 1.375rem; }
+.ff-fs-md { font-size: 1.125rem; }
+.ff-fs-base { font-size: 1rem; }
+.ff-fs-sm { font-size: var(--ff-text-sm); }
+.ff-fs-xs { font-size: var(--ff-text-xs); }
+.ff-dd { position: relative; }
+.ff-kpi .ff-kpi-icon.info    { background: var(--ff-blue-100); color: var(--ff-blue-600); }
+.ff-kpi .ff-kpi-icon.success { background: var(--ff-green-100, #E3F5E8); color: var(--ff-green-600, #2F9E5B); }
+.ff-kpi .ff-kpi-icon.warning { background: var(--ff-orange-100, #FDEFDF); color: var(--ff-orange-500); }
+.ff-kpi .ff-kpi-icon.danger  { background: var(--ff-red-100, #FDE8E8); color: var(--ff-red-600, #D64545); }
+.ff-crumbs { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 12px; font-size: var(--ff-text-xs); }
+.ff-crumbs-item { color: var(--ff-text-muted); }
+.ff-crumbs-item.active { color: var(--ff-text-primary); }
+.ff-crumbs-item + .ff-crumbs-item::before { content: "/"; margin-inline-end: 6px; color: var(--ff-border-subtle); }
+.ff-progress { height: 8px; background: var(--ff-surface-muted); border-radius: 999px; overflow: hidden; }
+.ff-progress-bar { height: 100%; background: var(--ff-action-primary); }
+.ff-fluid-img { max-width: 100%; height: auto; }

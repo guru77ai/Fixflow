@@ -33,7 +33,7 @@
                         </div>
                         <div class="ff-col-6 ff-mb-3">
                             <p><strong>{% trans "Type" %}:</strong> 
-                                <span class="ff-status bg-{{ object.get_type_badge_class }}">{{ object.get_type_display }}</span>
+                                <span class="ff-status ff-{{ object.get_type_badge_class }}">{{ object.get_type_display }}</span>
                             </p>
                             <p><strong>{% trans "Quantity" %}:</strong> {{ object.quantity }}</p>
                             <p><strong>{% trans "Unit" %}:</strong> {{ object.unit.symbol|default:"-" }}</p>

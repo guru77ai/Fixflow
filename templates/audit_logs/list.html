@@ -36,7 +36,7 @@
                             <td>{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
                             <td>{{ log.user.username|default:"System" }}</td>
                             <td>
-                                <span class="ff-status bg-{{ log.get_action_badge_class }}">
+                                <span class="ff-status ff-{{ log.get_action_badge_class }}">
                                     {{ log.get_action_display }}
                                 </span>
                             </td>

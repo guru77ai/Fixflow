@@ -73,7 +73,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0 ff-me-3">
+                        <div class="ff-shrink-0 ff-me-3">
                             <div class="ff-kpi-icon info">
                                 <i class="fas fa-shopping-cart"></i>
                             </div>
@@ -90,7 +90,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0 ff-me-3">
+                        <div class="ff-shrink-0 ff-me-3">
                             <div class="ff-kpi-icon success">
                                 <i class="fas fa-dollar-sign"></i>
                             </div>
@@ -107,7 +107,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0 ff-me-3">
+                        <div class="ff-shrink-0 ff-me-3">
                             <div class="ff-kpi-icon info">
                                 <i class="fas fa-receipt"></i>
                             </div>
@@ -124,7 +124,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0 ff-me-3">
+                        <div class="ff-shrink-0 ff-me-3">
                             <div class="ff-kpi-icon warning">
                                 <i class="fas fa-credit-card"></i>
                             </div>
@@ -141,7 +141,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0 ff-me-3">
+                        <div class="ff-shrink-0 ff-me-3">
                             <div class="ff-kpi-icon danger">
                                 <i class="fas fa-undo"></i>
                             </div>
@@ -158,7 +158,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0 ff-me-3">
+                        <div class="ff-shrink-0 ff-me-3">
                             <div class="ff-kpi-icon neutral">
                                 <i class="fas fa-users"></i>
                             </div>
@@ -345,7 +345,7 @@
                                     <td>{{ sale.total_amount|default:"0.00" }}</td>
                                     <td>{{ sale.payment_method.name|default:"-" }}</td>
                                     <td>
-                                        <span class="ff-status bg-{{ sale.status|lower }}">
+                                        <span class="ff-status ff-{{ sale.status|lower }}">
                                             {% trans sale.get_status_display %}
                                         </span>
                                     </td>

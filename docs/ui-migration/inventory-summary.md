@@ -3,53 +3,27 @@
 Templates scanned: **170**
 
 ## Template inheritance
-- `base/base.html`: 148 templates
-- `fomantic/base.html`: 5 templates
+- `fomantic/base.html`: 153 templates
 
 ## Top Bootstrap utility/component classes
-- `btn`: 467
-- `form-label`: 459
-- `col-md-6`: 387
-- `row`: 381
-- `card`: 359
-- `card-body`: 354
-- `mb-4`: 325
-- `mb-0`: 313
-- `mb-3`: 256
-- `text-muted`: 255
-- `d-flex`: 236
-- `card-header`: 218
-- `me-2`: 206
-- `align-items-center`: 193
-- `col-12`: 168
-- `card-title`: 162
-- `btn-sm`: 154
-- `badge`: 153
-- `container-fluid`: 152
-- `px-4`: 121
-- `btn-primary`: 120
-- `text-center`: 118
-- `mb-1`: 116
-- `col-md-3`: 114
-- `h-100`: 112
-- `col-6`: 111
-- `fw-bold`: 104
-- `justify-content-between`: 100
-- `btn-outline-primary`: 96
-- `text-danger`: 96
+- `table`: 79
+- `dropdown`: 6
+- `modal`: 4
+- `card`: 4
+- `alert-{{`: 1
+- `input-group-sm`: 1
+- `pagination`: 1
+- `card-img-top`: 1
 
 ## Icon sets referenced
 - `bi ...`: 561 occurrences
 - `fas ...`: 154 occurrences
 
 ## Bootstrap JS data attributes
-- `data-bs-toggle`: 43
-- `data-bs-target`: 28
-- `data-bs-dismiss`: 7
 - `data-bs-theme`: 1
 
 ## Third-party origins (templates)
-- `cdn.datatables.net`: 6
+- `cdn.datatables.net`: 9
 - `www.w3.org`: 2
 - `bootstrap`: 2
 - `bootstrap-icons`: 2
@@ -155,7 +129,7 @@ Templates scanned: **170**
 
 ## Static assets (line counts)
 - `static/css/datatables.min.css`: 0 lines
-- `static/css/fixflow/fixflow.css`: 602 lines
+- `static/css/fixflow/fixflow.css`: 865 lines
 - `static/css/fixflow/tokens.css`: 183 lines
 - `static/css/rtl.css`: 350 lines
 - `static/css/styles.css`: 1068 lines
@@ -163,5 +137,5 @@ Templates scanned: **170**
 - `static/fomantic/semantic.min.js`: 11 lines
 - `static/js/datatables.min.js`: 0 lines
 - `static/js/fixflow/dashboard-charts.js`: 110 lines
-- `static/js/fixflow/fixflow.js`: 141 lines
+- `static/js/fixflow/fixflow.js`: 214 lines
 - `static/js/main.js`: 627 lines

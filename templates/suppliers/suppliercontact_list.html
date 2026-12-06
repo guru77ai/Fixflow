@@ -44,12 +44,12 @@
                             <td>{{ contact.email|default:"-" }}</td>
                             <td>{{ contact.phone|default:"-" }}</td>
                             <td>
-                                <span class="ff-status bg-{{ contact.is_primary|yesno:'success,secondary' }}">
+                                <span class="ff-status ff-{{ contact.is_primary|yesno:'success,secondary' }}">
                                     {{ contact.is_primary|yesno:"Primary,Secondary" }}
                                 </span>
                             </td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'suppliers:suppliercontact_detail' contact.pk %}" class="ui tiny basic button" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>
                                     </a>

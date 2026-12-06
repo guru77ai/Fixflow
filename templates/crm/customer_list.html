@@ -25,7 +25,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-people-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -40,7 +40,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon success bg-opacity-10 ff-text-success">
+                        <div class="ff-kpi-icon success ff-text-success">
                             <i class="bi bi-check-circle-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -55,7 +55,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon warning bg-opacity-10 ff-text-warning">
+                        <div class="ff-kpi-icon warning ff-text-warning">
                             <i class="bi bi-clock-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -70,7 +70,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-people-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -154,7 +154,7 @@
                         <tr>
                             <td>{{ customer.customer_number|default:customer.pk }}</td>
                             <td>
-                                <a href="{% url 'crm:customer_detail' customer.pk %}" class="text-decoration-none">
+                                <a href="{% url 'crm:customer_detail' customer.pk %}" class="ff-no-underline">
                                     {{ customer.full_name }}
                                 </a>
                                 {% if customer.is_vip %}
@@ -171,7 +171,7 @@
                             <td>{{ customer.devices_count|default:0 }}</td>
                             <td>{{ customer.created_at|date:"Y-m-d" }}</td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'crm:customer_detail' customer.pk %}" 
                                        class="ui tiny basic button" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>

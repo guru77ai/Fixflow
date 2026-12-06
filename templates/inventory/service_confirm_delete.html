@@ -36,7 +36,7 @@
                             <div class="ff-col-6">
                                 <p><strong>{% trans "Price" %}:</strong> {{ object.price|currency }}</p>
                                 <p><strong>{% trans "Status" %}:</strong> 
-                                    <span class="ff-status bg-{{ object.is_active|yesno:'success,danger' }}">
+                                    <span class="ff-status ff-{{ object.is_active|yesno:'success,danger' }}">
                                         {{ object.is_active|yesno:"Active,Inactive" }}
                                     </span>
                                 </p>

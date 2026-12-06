@@ -46,12 +46,12 @@
                             <td>{{ user.last_name|default:"-" }}</td>
                             <td><span class="ff-status info">{{ user.get_role_display|default:"User" }}</span></td>
                             <td>
-                                <span class="ff-status bg-{{ user.is_active|yesno:'success,danger' }}">
+                                <span class="ff-status ff-{{ user.is_active|yesno:'success,danger' }}">
                                     {{ user.is_active|yesno:"Active,Inactive" }}
                                 </span>
                             </td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'accounts:user_form' user.pk %}" class="ui tiny basic button" title="{% trans 'Edit' %}">
                                         <i class="bi bi-pencil"></i>
                                     </a>

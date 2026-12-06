@@ -25,7 +25,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-file-earmark-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -40,7 +40,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon success bg-opacity-10 ff-text-success">
+                        <div class="ff-kpi-icon success ff-text-success">
                             <i class="bi bi-check-circle-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -55,7 +55,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon warning bg-opacity-10 ff-text-warning">
+                        <div class="ff-kpi-icon warning ff-text-warning">
                             <i class="bi bi-clock-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -70,7 +70,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-globe"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -181,7 +181,7 @@
                                 <span class="ff-status info">{{ doc.document_type|title }}</span>
                             </td>
                             <td>
-                                <a href="#" class="text-decoration-none" data-ff="modal" 
+                                <a href="#" class="ff-no-underline" data-ff="modal" 
                                    data-ff-target="#documentModal-{{ doc.id }}">
                                     {{ doc.title }}
                                 </a>
@@ -198,7 +198,7 @@
                             </td>
                             <td>{{ doc.created_at|date:"Y-m-d" }}</td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="#" class="ui tiny basic button" title="{% trans 'View' %}"
                                        data-ff="modal" data-ff-target="#documentModal-{{ doc.id }}">
                                         <i class="bi bi-eye"></i>

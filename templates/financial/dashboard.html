@@ -18,7 +18,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon success bg-opacity-10 ff-text-success">
+                        <div class="ff-kpi-icon success ff-text-success">
                             <i class="bi bi-receipt"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -33,7 +33,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-currency-dollar"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -48,7 +48,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon danger bg-opacity-10 ff-text-danger">
+                        <div class="ff-kpi-icon danger ff-text-danger">
                             <i class="bi bi-cash-coin"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -63,7 +63,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon warning bg-opacity-10 ff-text-warning">
+                        <div class="ff-kpi-icon warning ff-text-warning">
                             <i class="bi bi-credit-card"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -141,7 +141,7 @@
                                 {% for invoice in recent_invoices %}
                                 <tr>
                                     <td>
-                                        <a href="#" class="text-decoration-none">
+                                        <a href="#" class="ff-no-underline">
                                             {{ invoice.invoice_number }}
                                         </a>
                                     </td>
@@ -149,7 +149,7 @@
                                     <td>{{ invoice.invoice_date|date:"Y-m-d"|default:"-" }}</td>
                                     <td>DZD {{ invoice.total_amount|default:0|floatformat:0 }}</td>
                                     <td>
-                                        <span class="ff-status bg-{{ invoice.get_payment_status_display|lower }}">
+                                        <span class="ff-status ff-{{ invoice.get_payment_status_display|lower }}">
                                             {% trans invoice.get_payment_status_display %}
                                         </span>
                                     </td>
@@ -239,7 +239,7 @@
                                     <td>{{ method.name }}</td>
                                     <td><code>{{ method.code }}</code></td>
                                     <td>
-                                        <span class="ff-status bg-{{ method.get_type_display|lower }}">
+                                        <span class="ff-status ff-{{ method.get_type_display|lower }}">
                                             {% trans method.get_type_display %}
                                         </span>
                                     </td>
@@ -277,37 +277,37 @@
                     <div class="ff-row">
                         <div class="ff-col-2 ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-plus-circle ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-plus-circle ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Create Invoice" %}
                             </a>
                         </div>
                         <div class="ff-col-2 ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-receipt ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-receipt ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Record Expense" %}
                             </a>
                         </div>
                         <div class="ff-col-2 ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-credit-card ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-credit-card ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Record Payment" %}
                             </a>
                         </div>
                         <div class="ff-col-2 ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-tags ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-tags ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Expense Categories" %}
                             </a>
                         </div>
                         <div class="ff-col-2 ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-percent ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-percent ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Tax Rates" %}
                             </a>
                         </div>
                         <div class="ff-col-2 ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-currency-exchange ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-currency-exchange ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Budget Categories" %}
                             </a>
                         </div>

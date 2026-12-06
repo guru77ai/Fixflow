@@ -97,12 +97,12 @@
                             <td>{{ transfer.to_warehouse.name|default:"-" }}</td>
                             <td>{{ transfer.items.count }}</td>
                             <td>
-                                <span class="ff-status bg-{{ transfer.get_status_badge_class }}">
+                                <span class="ff-status ff-{{ transfer.get_status_badge_class }}">
                                     {{ transfer.get_status_display }}
                                 </span>
                             </td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'inventory:stocktransfer_detail' transfer.pk %}" class="ui tiny basic button" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>
                                     </a>

@@ -51,7 +51,7 @@
                             </td>
                             <td>{{ document.uploaded_at|date:"Y-m-d" }}</td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'suppliers:supplierdocument_detail' document.supplier.pk document.pk %}" class="ui tiny basic button" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>
                                     </a>

@@ -40,12 +40,12 @@
                             <td>{{ category.name }}</td>
                             <td>{{ category.description|truncatechars:50 }}</td>
                             <td>
-                                <span class="ff-status bg-{{ category.is_active|yesno:'success,danger' }}">
+                                <span class="ff-status ff-{{ category.is_active|yesno:'success,danger' }}">
                                     {{ category.is_active|yesno:"Active,Inactive" }}
                                 </span>
                             </td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'suppliers:suppliercategory_detail' category.pk %}" class="ui tiny basic button" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>
                                     </a>

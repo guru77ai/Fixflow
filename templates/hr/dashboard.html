@@ -18,7 +18,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-people"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -33,7 +33,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon success bg-opacity-10 ff-text-success">
+                        <div class="ff-kpi-icon success ff-text-success">
                             <i class="bi bi-person-check"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -48,7 +48,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon warning bg-opacity-10 ff-text-warning">
+                        <div class="ff-kpi-icon warning ff-text-warning">
                             <i class="bi bi-calendar-check"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -63,7 +63,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-currency-dollar"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -141,7 +141,7 @@
                                 {% for employee in recent_employees %}
                                 <tr>
                                     <td>
-                                        <a href="#" class="text-decoration-none">
+                                        <a href="#" class="ff-no-underline">
                                             {{ employee.employee_number|default:employee.pk }}
                                         </a>
                                     </td>
@@ -149,7 +149,7 @@
                                     <td>{{ employee.position|default:"-" }}</td>
                                     <td>{{ employee.department|default:"-" }}</td>
                                     <td>
-                                        <span class="ff-status bg-{{ employee.get_status_display|lower }}">
+                                        <span class="ff-status ff-{{ employee.get_status_display|lower }}">
                                             {% trans employee.get_status_display %}
                                         </span>
                                     </td>
@@ -276,7 +276,7 @@
                                 {% for payroll in recent_payrolls %}
                                 <tr>
                                     <td>
-                                        <a href="#" class="text-decoration-none">
+                                        <a href="#" class="ff-no-underline">
                                             {{ payroll.payroll_number|default:payroll.pk }}
                                         </a>
                                     </td>
@@ -287,7 +287,7 @@
                                     <td>{{ payroll.employees_count|default:0 }}</td>
                                     <td class="ff-text-end">DZD {{ payroll.total_net|default:0|floatformat:0 }}</td>
                                     <td>
-                                        <span class="ff-status bg-{{ payroll.get_status_display|lower }}">
+                                        <span class="ff-status ff-{{ payroll.get_status_display|lower }}">
                                             {% trans payroll.get_status_display %}
                                         </span>
                                     </td>
@@ -336,7 +336,7 @@
                                     </td>
                                     <td>{{ leave.days_requested|default:0 }}</td>
                                     <td>
-                                        <span class="ff-status bg-{{ leave.get_status_display|lower }}">
+                                        <span class="ff-status ff-{{ leave.get_status_display|lower }}">
                                             {% trans leave.get_status_display %}
                                         </span>
                                     </td>
@@ -367,37 +367,37 @@
                     <div class="ff-row">
                         <div class="ff-col-2 ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-person-plus ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-person-plus ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Add Employee" %}
                             </a>
                         </div>
                         <div class="ff-col-2 ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-building ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-building ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Add Department" %}
                             </a>
                         </div>
                         <div class="ff-col-2 ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-person-workspace ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-person-workspace ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Add Position" %}
                             </a>
                         </div>
                         <div class="ff-col-2 ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-calendar-check ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-calendar-check ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Record Attendance" %}
                             </a>
                         </div>
                         <div class="ff-col-2 ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-calendar-plus ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-calendar-plus ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Request Leave" %}
                             </a>
                         </div>
                         <div class="ff-col-2 ff-col-6">
                             <a href="#" class="ui basic button">
-                                <i class="bi bi-currency-dollar ff-block ff-mb-2 fs-2"></i>
+                                <i class="bi bi-currency-dollar ff-block ff-mb-2 ff-fs-lg"></i>
                                 {% trans "Process Payroll" %}
                             </a>
                         </div>

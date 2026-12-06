@@ -25,7 +25,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-shop-window"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -40,7 +40,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon success bg-opacity-10 ff-text-success">
+                        <div class="ff-kpi-icon success ff-text-success">
                             <i class="bi bi-check-circle-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -55,7 +55,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon warning bg-opacity-10 ff-text-warning">
+                        <div class="ff-kpi-icon warning ff-text-warning">
                             <i class="bi bi-star-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -70,7 +70,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-people-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -156,7 +156,7 @@
                             <td>{{ branch.organization.name }} ({{ branch.organization.code }})</td>
                             <td>{{ branch.code }}</td>
                             <td>
-                                <a href="{% url 'branch_detail' branch.id %}" class="text-decoration-none">
+                                <a href="{% url 'branch_detail' branch.id %}" class="ff-no-underline">
                                     {{ branch.name }}
                                 </a>
                             </td>
@@ -173,7 +173,7 @@
                             </td>
                             <td>{{ branch.created_at|date:"Y-m-d" }}</td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'branch_detail' branch.id %}" 
                                        class="ui tiny basic button" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>

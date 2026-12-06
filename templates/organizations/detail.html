@@ -38,8 +38,8 @@
                             {% if organization.logo %}
                             <img src="{{ organization.logo }}" alt="{{ organization.name }}" class="ff-rounded-circle ff-w-full ff-h-full">
                             {% else %}
-                            <div class="ff-rounded-circle info bg-opacity-10 ff-flex ff-items-center ff-justify-center ff-w-full ff-h-full">
-                                <span class="ff-text-info fs-1">{{ organization.name|slice:":1"|upper }}</span>
+                            <div class="ff-rounded-circle info ff-flex ff-items-center ff-justify-center ff-w-full ff-h-full">
+                                <span class="ff-text-info ff-fs-xl">{{ organization.name|slice:":1"|upper }}</span>
                             </div>
                             {% endif %}
                         </div>
@@ -106,7 +106,7 @@
         <div class="ff-col-8 ff-col-12">
             <div class="ui segment">
                 <div class="ff-seg-head">
-                    <ul class="ff-tabs card-header-tabs" id="organizationTabs" role="tablist">
+                    <ul class="ff-tabs" id="organizationTabs" role="tablist">
                         <li  role="presentation">
                             <button class="ff-tab-link active" id="overview-tab" data-ff="tab" 
                                     data-ff-target="#overview" type="button" role="tab">

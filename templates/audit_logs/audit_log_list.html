@@ -48,7 +48,7 @@
             <div class="ui segment ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0">
+                        <div class="ff-shrink-0">
                             <i class="fas fa-list fa-2x ff-text-info"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
@@ -63,7 +63,7 @@
             <div class="ui segment ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0">
+                        <div class="ff-shrink-0">
                             <i class="fas fa-user fa-2x ff-text-success"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
@@ -78,7 +78,7 @@
             <div class="ui segment ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0">
+                        <div class="ff-shrink-0">
                             <i class="fas fa-building fa-2x ff-text-info"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
@@ -93,7 +93,7 @@
             <div class="ui segment ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0">
+                        <div class="ff-shrink-0">
                             <i class="fas fa-code-branch fa-2x ff-text-warning"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
@@ -108,7 +108,7 @@
             <div class="ui segment ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0">
+                        <div class="ff-shrink-0">
                             <i class="fas fa-exclamation-triangle fa-2x ff-text-danger"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
@@ -123,7 +123,7 @@
             <div class="ui segment ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0">
+                        <div class="ff-shrink-0">
                             <i class="fas fa-clock fa-2x ff-muted"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
@@ -238,7 +238,7 @@
                                         <div>{{ log.created_at|time:"H:i:s" }}</div>
                                     </td>
                                     <td>
-                                        <span class="action-badge ff-status bg-{{ log.get_action_display|lower }}">
+                                        <span class="action-badge ff-status ff-{{ log.get_action_display|lower }}">
                                             {% trans log.get_action_display %}
                                         </span>
                                     </td>

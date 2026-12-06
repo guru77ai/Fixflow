@@ -31,8 +31,8 @@
                         {% if object.logo %}
                         <img src="{{ object.logo.url }}" alt="{{ object.name }}" class="ff-rounded-circle ff-mx-auto" style="width: 150px; height: 150px; object-fit: cover;">
                         {% else %}
-                        <div class="ff-rounded-circle info bg-opacity-10 d-inline-flex ff-items-center ff-justify-center ff-mx-auto" style="width: 150px; height: 150px;">
-                            <span class="ff-text-info fs-1">{{ object.name|slice:":1"|upper }}</span>
+                        <div class="ff-rounded-circle info ff-inline-flex ff-items-center ff-justify-center ff-mx-auto" style="width: 150px; height: 150px;">
+                            <span class="ff-text-info ff-fs-xl">{{ object.name|slice:":1"|upper }}</span>
                         </div>
                         {% endif %}
                     </div>

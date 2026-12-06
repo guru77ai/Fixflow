@@ -21,7 +21,7 @@
                         {% if user.profile_image %}
                         <img src="{{ user.profile_image.url }}" alt="{% trans 'Profile Image' %}" class="ff-rounded-circle" width="150" height="150">
                         {% else %}
-                        <div class="avatar-placeholder ff-rounded-circle info d-inline-flex ff-items-center ff-justify-center" style="width: 150px; height: 150px;">
+                        <div class="avatar-placeholder ff-rounded-circle info ff-inline-flex ff-items-center ff-justify-center" style="width: 150px; height: 150px;">
                             <i class="bi bi-person-fill ff-text-inverse" style="font-size: 3rem;"></i>
                         </div>
                         {% endif %}
@@ -123,7 +123,7 @@
                                 <tr>
                                     <td>{{ membership.organization.name }}</td>
                                     <td><span class="ff-status info">{{ membership.role.name|default:membership.role.code }}</span></td>
-                                    <td><span class="ff-status bg-{{ membership.is_active|yesno:'success,danger' }}">{{ membership.is_active|yesno:"Active,Inactive" }}</span></td>
+                                    <td><span class="ff-status ff-{{ membership.is_active|yesno:'success,danger' }}">{{ membership.is_active|yesno:"Active,Inactive" }}</span></td>
                                     <td>
                                         {% if membership.organization.pk == request.session.organization_id %}
                                         <span class="ff-status success">{% trans "Current" %}</span>

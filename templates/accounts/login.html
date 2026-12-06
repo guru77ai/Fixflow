@@ -93,7 +93,7 @@
                         
                         <!-- Forgot Password Link -->
                         <div class="ff-text-center ff-mt-4">
-                            <a href="{% url 'accounts:password_reset' %}" class="text-decoration-none">
+                            <a href="{% url 'accounts:password_reset' %}" class="ff-no-underline">
                                 {% trans "Forgot password?" %}
                             </a>
                         </div>
@@ -101,7 +101,7 @@
                         <!-- Register Link -->
                         <div class="ff-text-center ff-mt-3">
                             <span class="ff-muted">{% trans "Don't have an account?" %}</span>
-                            <a href="{% url 'accounts:register' %}" class="text-decoration-none ff-ms-2">
+                            <a href="{% url 'accounts:register' %}" class="ff-no-underline ff-ms-2">
                                 {% trans "Sign Up" %}
                             </a>
                         </div>
@@ -112,7 +112,7 @@
                     
                     <!-- Language Selector -->
                     <div class="ff-text-center">
-                        <div class="dropdown ff-inline-block">
+                        <div class="ff-dd ff-inline-block">
                             <button class="ui tiny basic button" type="button" data-ff="dropdown">
                                 <i class="bi bi-globe ff-me-1"></i>
                                 {% get_current_language as LANGUAGE_CODE %}

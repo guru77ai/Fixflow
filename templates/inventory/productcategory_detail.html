@@ -29,10 +29,10 @@
                 <div class="ff-text-center">
                     <div class="ff-mb-4">
                         {% if object.icon %}
-                        <i class="bi {{ object.icon }} ff-text-info fs-1"></i>
+                        <i class="bi {{ object.icon }} ff-text-info ff-fs-xl"></i>
                         {% else %}
-                        <div class="ff-rounded-circle info bg-opacity-10 d-inline-flex ff-items-center ff-justify-center ff-mx-auto" style="width: 150px; height: 150px;">
-                            <span class="ff-text-info fs-1">{{ object.name|slice:":1"|upper }}</span>
+                        <div class="ff-rounded-circle info ff-inline-flex ff-items-center ff-justify-center ff-mx-auto" style="width: 150px; height: 150px;">
+                            <span class="ff-text-info ff-fs-xl">{{ object.name|slice:":1"|upper }}</span>
                         </div>
                         {% endif %}
                     </div>

@@ -42,12 +42,12 @@
                             <td>{{ backup.size|filesizeformat }}</td>
                             <td>{{ backup.get_backup_type_display }}</td>
                             <td>
-                                <span class="ff-status bg-{{ backup.status|lower == 'completed'|yesno:'success,warning' }}">
+                                <span class="ff-status ff-{{ backup.status|lower == 'completed'|yesno:'success,warning' }}">
                                     {{ backup.status }}
                                 </span>
                             </td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'backup_download' backup.pk %}" class="ui tiny basic button" title="{% trans 'Download' %}">
                                         <i class="bi bi-download"></i>
                                     </a>

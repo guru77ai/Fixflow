@@ -92,7 +92,7 @@
                             <td>{{ movement.product.name }}</td>
                             <td>{{ movement.warehouse.name|default:"-" }}</td>
                             <td>
-                                <span class="ff-status bg-{{ movement.get_type_badge_class }}">
+                                <span class="ff-status ff-{{ movement.get_type_badge_class }}">
                                     {{ movement.get_type_display }}
                                 </span>
                             </td>

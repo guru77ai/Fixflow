@@ -25,7 +25,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-truck-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -40,7 +40,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon warning bg-opacity-10 ff-text-warning">
+                        <div class="ff-kpi-icon warning ff-text-warning">
                             <i class="bi bi-hourglass-split"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -55,7 +55,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-truck"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -70,7 +70,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon success bg-opacity-10 ff-text-success">
+                        <div class="ff-kpi-icon success ff-text-success">
                             <i class="bi bi-check-circle-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -167,21 +167,21 @@
                         {% for transfer in object_list %}
                         <tr>
                             <td>
-                                <a href="{% url 'inventory:stocktransfer_detail' transfer.pk %}" class="text-decoration-none">
+                                <a href="{% url 'inventory:stocktransfer_detail' transfer.pk %}" class="ff-no-underline">
                                     {{ transfer.transfer_number }}
                                 </a>
                             </td>
                             <td>{{ transfer.source_warehouse.name }}</td>
                             <td>{{ transfer.destination_warehouse.name }}</td>
                             <td>
-                                <span class="ff-status bg-{{ transfer.get_status_display|lower }}">
+                                <span class="ff-status ff-{{ transfer.get_status_display|lower }}">
                                     {% trans transfer.get_status_display %}
                                 </span>
                             </td>
                             <td>{{ transfer.items.count|default:0 }}</td>
                             <td>{{ transfer.transfer_date|date:"Y-m-d"|default:"-" }}</td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'inventory:stocktransfer_detail' transfer.pk %}" 
                                        class="ui tiny basic button" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>

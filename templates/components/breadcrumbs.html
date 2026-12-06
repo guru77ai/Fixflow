@@ -1,15 +1,15 @@
 {% load i18n %}
 <!-- Breadcrumbs -->
 {% if breadcrumbs %}
-<nav aria-label="breadcrumb" class="container-fluid px-4">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item">
+<nav aria-label="breadcrumb" class="ff-container ff-px-4">
+    <ol class="ff-crumbs">
+        <li class="ff-crumbs-item">
             <a href="{% url 'dashboard' %}">
                 <i class="bi bi-house-door"></i> {% trans "Home" %}
             </a>
         </li>
         {% for crumb in breadcrumbs %}
-        <li class="breadcrumb-item {% if forloop.last %}active{% endif %}" aria-current="page">
+        <li class="ff-crumbs-item {% if forloop.last %}active{% endif %}" aria-current="page">
             {% if not forloop.last %}
             <a href="{{ crumb.url }}">{{ crumb.name }}</a>
             {% else %}

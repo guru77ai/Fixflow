@@ -25,7 +25,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-phone-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -40,7 +40,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon success bg-opacity-10 ff-text-success">
+                        <div class="ff-kpi-icon success ff-text-success">
                             <i class="bi bi-check-circle-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -55,7 +55,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon warning bg-opacity-10 ff-text-warning">
+                        <div class="ff-kpi-icon warning ff-text-warning">
                             <i class="bi bi-clock-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -70,7 +70,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="ff-kpi-icon info bg-opacity-10 ff-text-info">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-phone-fill"></i>
                         </div>
                         <div class="ff-ms-3">
@@ -168,13 +168,13 @@
                         <tr>
                             <td>{{ device.device_number|default:device.pk }}</td>
                             <td>
-                                <a href="{% url 'crm:device_detail' device.pk %}" class="text-decoration-none">
+                                <a href="{% url 'crm:device_detail' device.pk %}" class="ff-no-underline">
                                     {{ device.name|default:device.device_type|default:"-" }}
                                 </a>
                             </td>
                             <td>
                                 {% if device.customer %}
-                                <a href="{% url 'crm:customer_detail' device.customer.pk %}" class="text-decoration-none">
+                                <a href="{% url 'crm:customer_detail' device.customer.pk %}" class="ff-no-underline">
                                     {{ device.customer.full_name|truncatechars:20 }}
                                 </a>
                                 {% else %}
@@ -185,12 +185,12 @@
                             <td>{{ device.model|default:"-" }}</td>
                             <td>{{ device.serial_number|default:"-" }}</td>
                             <td>
-                                <span class="ff-status bg-{{ device.get_status_display|lower }}">
+                                <span class="ff-status ff-{{ device.get_status_display|lower }}">
                                     {% trans device.get_status_display %}
                                 </span>
                             </td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'crm:device_detail' device.pk %}" 
                                        class="ui tiny basic button" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>

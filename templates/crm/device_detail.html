@@ -9,7 +9,7 @@
         <h1 class="page-title">{{ device.name|default:device.device_type|default:"Device" }}</h1>
         <p class="page-subtitle">
             {% trans "Device" %} #{{ device.device_number|default:device.pk }} |
-            {% trans "Status" %}: <span class="ff-status bg-{{ device.get_status_display|lower }}">
+            {% trans "Status" %}: <span class="ff-status ff-{{ device.get_status_display|lower }}">
                 {% trans device.get_status_display %}
             </span>
         </p>
@@ -33,12 +33,12 @@
             <div class="ui segment ff-h-full">
                 <div >
                     <div class="ff-text-center ff-mb-4">
-                        <div class="device-icon-lg ff-mx-auto ff-mb-3 info bg-opacity-10 ff-rounded-circle d-inline-flex ff-items-center ff-justify-center">
-                            <i class="bi bi-phone ff-text-info fs-1"></i>
+                        <div class="device-icon-lg ff-mx-auto ff-mb-3 info ff-rounded-circle ff-inline-flex ff-items-center ff-justify-center">
+                            <i class="bi bi-phone ff-text-info ff-fs-xl"></i>
                         </div>
                         <h4 class="ff-mb-1">{{ device.name|default:device.device_type|default:"Unknown Device" }}</h4>
                         <p class="ff-muted ff-mb-3">{{ device.device_number|default:"-" }}</p>
-                        <span class="ff-status bg-{{ device.get_status_display|lower }} ff-me-2">
+                        <span class="ff-status ff-{{ device.get_status_display|lower }} ff-me-2">
                             {% trans device.get_status_display %}
                         </span>
                     </div>
@@ -67,7 +67,7 @@
                         <p class="ff-mb-1">
                             <strong>{% trans "Customer" %}:</strong>
                             {% if device.customer %}
-                            <a href="{% url 'crm:customer_detail' device.customer.pk %}" class="text-decoration-none">
+                            <a href="{% url 'crm:customer_detail' device.customer.pk %}" class="ff-no-underline">
                                 {{ device.customer.full_name }}
                             </a>
                             {% else %}
@@ -83,7 +83,7 @@
                         <h6 class="ff-muted ff-mb-3">{% trans "Warranty" %}</h6>
                         <p class="ff-mb-1">
                             <strong>{% trans "Warranty Status" %}:</strong>
-                            <span class="ff-status bg-{{ device.get_warranty_status_display|lower }}">
+                            <span class="ff-status ff-{{ device.get_warranty_status_display|lower }}">
                                 {% trans device.get_warranty_status_display %}
                             </span>
                         </p>
@@ -102,7 +102,7 @@
         <div class="ff-col-8 ff-col-12">
             <div class="ui segment">
                 <div class="ff-seg-head">
-                    <ul class="ff-tabs card-header-tabs" id="deviceTabs" role="tablist">
+                    <ul class="ff-tabs" id="deviceTabs" role="tablist">
                         <li  role="presentation">
                             <button class="ff-tab-link active" id="details-tab" data-ff="tab" 
                                     data-ff-target="#details" type="button" role="tab">
@@ -197,7 +197,7 @@
                                                 </a>
                                             </td>
                                             <td>
-                                                <span class="ff-status bg-{{ repair.get_status_display|lower }}">
+                                                <span class="ff-status ff-{{ repair.get_status_display|lower }}">
                                                     {% trans repair.get_status_display %}
                                                 </span>
                                             </td>

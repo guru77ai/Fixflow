@@ -29,7 +29,7 @@
                                     {% if form.profile_image.value %}
                                     <img src="{{ form.profile_image.value.url }}" alt="{% trans 'Profile Image' %}" class="ff-rounded-circle" width="150" height="150" id="profile-image-preview">
                                     {% else %}
-                                    <div class="avatar-placeholder ff-rounded-circle info d-inline-flex ff-items-center ff-justify-center" style="width: 150px; height: 150px;" id="profile-image-preview">
+                                    <div class="avatar-placeholder ff-rounded-circle info ff-inline-flex ff-items-center ff-justify-center" style="width: 150px; height: 150px;" id="profile-image-preview">
                                         <i class="bi bi-person-fill ff-text-inverse" style="font-size: 3rem;"></i>
                                     </div>
                                     {% endif %}

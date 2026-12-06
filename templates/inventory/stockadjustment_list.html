@@ -90,13 +90,13 @@
                             <td>{{ adjustment.product.name }}</td>
                             <td>{{ adjustment.warehouse.name|default:"-" }}</td>
                             <td>
-                                <span class="ff-status bg-{{ adjustment.get_type_badge_class }}">
+                                <span class="ff-status ff-{{ adjustment.get_type_badge_class }}">
                                     {{ adjustment.get_type_display }}
                                 </span>
                             </td>
                             <td>{{ adjustment.quantity }}</td>
                             <td>
-                                <span class="ff-status bg-{{ adjustment.get_status_badge_class }}">
+                                <span class="ff-status ff-{{ adjustment.get_status_badge_class }}">
                                     {{ adjustment.get_status_display }}
                                 </span>
                             </td>

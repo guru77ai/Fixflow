@@ -34,7 +34,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0">
+                        <div class="ff-shrink-0">
                             <i class="fas fa-chart-line fa-2x ff-text-info"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
@@ -49,7 +49,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0">
+                        <div class="ff-shrink-0">
                             <i class="fas fa-dollar-sign fa-2x ff-text-success"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
@@ -64,7 +64,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0">
+                        <div class="ff-shrink-0">
                             <i class="fas fa-tools fa-2x ff-text-warning"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
@@ -79,7 +79,7 @@
             <div class="ui segment ff-kpi ff-h-full">
                 <div >
                     <div class="ff-flex ff-items-center">
-                        <div class="flex-shrink-0">
+                        <div class="ff-shrink-0">
                             <i class="fas fa-check-circle fa-2x ff-text-info"></i>
                         </div>
                         <div class="ff-grow ff-ms-3">
@@ -185,7 +185,7 @@
                                     <td>{{ transaction.amount|floatformat:2 }}</td>
                                     <td>
                                         {% if transaction.type == 'repair' %}
-                                            <span class="ff-status bg-{{ transaction.status|yesno:'success,secondary' }}">
+                                            <span class="ff-status ff-{{ transaction.status|yesno:'success,secondary' }}">
                                                 {{ transaction.status|title }}
                                             </span>
                                         {% else %}

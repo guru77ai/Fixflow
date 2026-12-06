@@ -45,7 +45,7 @@
                             <td>{{ type.description|truncatechars:50|default:"-" }}</td>
                             <td>{{ type.customers_count|default:0 }}</td>
                             <td>
-                                <div class="ff-btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'crm:customertype_edit' type.pk %}" 
                                        class="ui tiny basic button" title="{% trans 'Edit' %}">
                                         <i class="bi bi-pencil"></i>

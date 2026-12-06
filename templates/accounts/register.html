@@ -180,7 +180,7 @@
                                    name="terms" 
                                    {% if form.terms.value %}checked{% endif %}>
                             <label  for="terms">
-                                {% trans "I agree to the" %} <a href="#" class="text-decoration-none">{% trans "Terms and Conditions" %}</a>
+                                {% trans "I agree to the" %} <a href="#" class="ff-no-underline">{% trans "Terms and Conditions" %}</a>
                             </label>
                             {% if form.terms.errors %}
                             <div class="invalid-feedback ff-block">
@@ -197,7 +197,7 @@
                         <!-- Login Link -->
                         <div class="ff-text-center ff-mt-4">
                             <span class="ff-muted">{% trans "Already have an account?" %}</span>
-                            <a href="{% url 'accounts:login' %}" class="text-decoration-none ff-ms-2">
+                            <a href="{% url 'accounts:login' %}" class="ff-no-underline ff-ms-2">
                                 {% trans "Sign In" %}
                             </a>
                         </div>

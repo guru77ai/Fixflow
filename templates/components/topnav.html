@@ -8,12 +8,12 @@
         
         <!-- Organization Selector -->
         {% if organizations %}
-        <div class="org-selector dropdown">
+        <div class="org-selector ff-dd">
             <button class="ui tiny basic button" type="button" data-ff="dropdown" aria-expanded="false">
                 <i class="bi bi-building"></i>
                 {{ current_organization.name|truncatechars:20 }}
             </button>
-            <ul class="ff-menu dropdown-menu-start">
+            <ul class="ff-menu">
                 {% for org in organizations %}
                 <li>
                     <a class="ff-menu-item {% if org.id == current_organization.id %}active{% endif %}" 
@@ -28,12 +28,12 @@
         
         <!-- Branch Selector -->
         {% if branches %}
-        <div class="branch-selector dropdown">
+        <div class="branch-selector ff-dd">
             <button class="ui tiny basic button" type="button" data-ff="dropdown" aria-expanded="false">
                 <i class="bi bi-shop"></i>
                 {{ current_branch.name|truncatechars:20 }}
             </button>
-            <ul class="ff-menu dropdown-menu-start">
+            <ul class="ff-menu">
                 {% for branch in branches %}
                 <li>
                     <a class="ff-menu-item {% if branch.id == current_branch.id %}active{% endif %}" 
@@ -62,7 +62,7 @@
         </div>
         
         <!-- Language Selector -->
-        <div class="lang-selector dropdown">
+        <div class="lang-selector ff-dd">
             <button class="ui tiny basic button" type="button" data-ff="dropdown" aria-expanded="false">
                 <i class="bi bi-globe"></i>
                 {{ request.LANGUAGE_CODE|upper }}
@@ -87,7 +87,7 @@
         </div>
         
         <!-- Notifications -->
-        <div class="notifications dropdown">
+        <div class="notifications ff-dd">
             <button class="ui tiny basic button" type="button" data-ff="dropdown" aria-expanded="false">
                 <i class="bi bi-bell"></i>
                 {% if unread_notifications > 0 %}
@@ -137,7 +137,7 @@
         </div>
         
         <!-- User Menu -->
-        <div class="user-menu dropdown">
+        <div class="user-menu ff-dd">
             <button class="ui tiny basic button" type="button" data-ff="dropdown" aria-expanded="false">
                 {% if user.avatar %}
                 <img src="{{ user.avatar.url }}" alt="{{ user.get_short_name }}" class="user-avatar-sm">
