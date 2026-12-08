@@ -135,7 +135,7 @@
         $('#stocktransfer-table').DataTable({
             responsive: true,
             language: {
-                url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/{{ request.LANGUAGE_CODE }}.json'
+                url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/{% include "fomantic/_datatables_language.html" %}.json'
             },
             order: [[1, 'desc']]
         });

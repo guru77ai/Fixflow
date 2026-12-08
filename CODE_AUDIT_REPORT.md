@@ -70,11 +70,13 @@ Fix direction: pin SRI hashes for all CDN assets (or self-host under `/static/` 
 
 The new `templates/fomantic/` templates use `{% csrf_token %}` form tags; the inline-JS interpolation is gone from the base template.
 
-### LOW-3 — Minor hygiene — **STANDS (unchanged)**
+### LOW-3 — Minor hygiene — **RESOLVED (Phase 9)**
 
-- `apps/settings` as an app name is legal but perpetually one refactor away from shadowing confusion; consider `apps.appsettings`.
-- `.env.example` still documents `SECURE_BROWSER_XSS_FILTER` (deprecated/removed header in modern Django).
-- `SaleForm.__init__` filters `customer`/`cash_register` querysets by organization but not branch, while the API path enforces branch consistency for cash registers (apps/pos/services.py:74-79).
+- DataTables i18n: the 14 list templates no longer interpolate `{{ request.LANGUAGE_CODE }}` directly into the CDN URL (which 404s for Django's `fr`/`ar` codes); they now include `templates/fomantic/_datatables_language.html`, mapping `fr`→`fr-FR.json`, `ar`→`ar.json`, anything else→`en-GB.json` (all verified live on the CDN). The enforcing CSP's `connect-src` was extended with `https://cdn.datatables.net` — the Phase 6 policy would otherwise block this XHR.
+- Remaining star imports in `apps/financial/forms.py` / `apps/financial/selectors.py` removed (both were unused placeholder stubs).
+- `.env.example` no longer documents the deprecated `SECURE_BROWSER_XSS_FILTER` header.
+- `SaleForm` cash-register queryset (`Q(branch=branch) | Q(branch__isnull=True)`, org-filtered) re-verified against `SaleService` enforcement — they are consistent, no change needed.
+- Deferred: renaming the `apps/settings` app to `apps.appsettings` is a cross-cutting refactor with no runtime risk today; left as a follow-up.
 
 ---
 
@@ -86,5 +88,6 @@ The new `templates/fomantic/` templates use `{% csrf_token %}` form tags; the in
 4. ~~MEDIUM-2 (SRI + CSP)~~ — DONE (Phase 6).
 5. ~~MEDIUM-3 (per-org uniqueness on financial numbers)~~ — DONE (Phase 7).
 6. ~~LOW-1 (statistics query counts)~~ — DONE (Phase 8).
+7. ~~LOW-3 (minor hygiene: DataTables i18n mapping, dead star imports, stale env docs)~~ — DONE (Phase 9). All audit items are now resolved; only the app-rename follow-up remains deferred.
 
 No tracked-issue identifiers were found for these items; individual remediation PRs should reference this report.

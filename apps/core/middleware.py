@@ -120,7 +120,7 @@ class SecurityHeadersMiddleware:
         "https://cdn.jsdelivr.net https://cdn.datatables.net; "
         "font-src 'self' data: https://cdn.jsdelivr.net; "
         "img-src 'self' data: https://cdn.datatables.net; "
-        "connect-src 'self'; "
+        "connect-src 'self' https://cdn.datatables.net; "
         "frame-ancestors 'self'; "
         "base-uri 'self'; "
         "form-action 'self'"
