@@ -58,9 +58,9 @@ Original finding (for the record): the rewritten base template loaded Bootstrap 
 
 Fix direction: pin SRI hashes for all CDN assets (or self-host under `/static/` — the migration already self-hosts fonts, so this is consistent), then introduce a nonce-based CSP incrementally.
 
-### MEDIUM-3 — Global `unique=True` on tenant-scoped financial numbers — **STANDS (unchanged)**
+### MEDIUM-3 — Global `unique=True` on tenant-scoped financial numbers — **RESOLVED (Phase 7)**
 
-`Invoice.invoice_number`, `Payment.payment_number`, `Expense.expense_number` are globally unique (apps/financial/models.py:55, 162, 229) on `OrganizationAndBranchScopedModel` rows. The org-code prefix makes accidental collision unlikely, but a globally-scoped constraint on tenant-scoped data is the wrong invariant; it should be `unique_together = [['organization', 'invoice_number']]` to match `PaymentMethod` and to keep tenant databases independently consistent (also relevant for future per-tenant restore/merge operations).
+`Invoice.invoice_number`, `Payment.payment_number`, and `Expense.expense_number` are now unique per organization (`unique_together = [['organization', '<number>']]`, plain indexed columns, migration `0003_alter_expense_expense_number_and_more`), keeping tenant databases independently consistent for future per-tenant restore/merge and eliminating the cross-tenant pre-registration denial-of-service. The numbering services' retry-on-`IntegrityError` loops (Phase 5 / POS pattern) remain race-safe because the per-org constraint still catches collisions. Regression coverage in `apps/financial/tests/test_models.py` (`TestPerOrgFinancialNumbers`).
 
 ### LOW-1 — Statistics selectors issue one query per stat — **STANDS (unchanged)**
 
