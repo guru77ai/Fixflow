@@ -230,8 +230,12 @@ def run(admin_password):
     )
 
     print("== CRM ==")
-    type_individual, _ = seed(CustomerType, {"code": "IND"}, {"name": "Individual"})
-    type_company, _ = seed(CustomerType, {"code": "COR"}, {"name": "Corporate"})
+    type_individual, _ = seed(
+        CustomerType, {"organization": org, "code": "IND"}, {"name": "Individual"}
+    )
+    type_company, _ = seed(
+        CustomerType, {"organization": org, "code": "COR"}, {"name": "Corporate"}
+    )
     seed(CustomerSource, {"code": "WALK"}, {"name": "Walk-in"})
     source_referral, _ = seed(CustomerSource, {"code": "REF"}, {"name": "Referral"})
     seed(CustomerSource, {"code": "WEB"}, {"name": "Website"})
@@ -320,9 +324,15 @@ def run(admin_password):
         )
         customers[code] = customer
 
-    brand_apple, _ = seed(DeviceBrand, {"code": "APPLE"}, {"name": "Apple"})
-    brand_samsung, _ = seed(DeviceBrand, {"code": "SAMSUNG"}, {"name": "Samsung"})
-    brand_xiaomi, _ = seed(DeviceBrand, {"code": "XIAOMI"}, {"name": "Xiaomi"})
+    brand_apple, _ = seed(
+        DeviceBrand, {"organization": org, "code": "APPLE"}, {"name": "Apple"}
+    )
+    brand_samsung, _ = seed(
+        DeviceBrand, {"organization": org, "code": "SAMSUNG"}, {"name": "Samsung"}
+    )
+    brand_xiaomi, _ = seed(
+        DeviceBrand, {"organization": org, "code": "XIAOMI"}, {"name": "Xiaomi"}
+    )
     cat_phone, _ = seed(
         DeviceCategory, {"code": "PHONE"}, {"name": "Smartphone", "icon": "fa-mobile-alt"}
     )
@@ -331,7 +341,7 @@ def run(admin_password):
     )
     model_iphone, _ = seed(
         DeviceModel,
-        {"brand": brand_apple, "code": "IP13"},
+        {"organization": org, "brand": brand_apple, "code": "IP13"},
         {
             "name": "iPhone 13",
             "specifications": {"screen": "6.1 OLED", "chip": "A15"},
@@ -339,7 +349,7 @@ def run(admin_password):
     )
     model_galaxy, _ = seed(
         DeviceModel,
-        {"brand": brand_samsung, "code": "S22"},
+        {"organization": org, "brand": brand_samsung, "code": "S22"},
         {
             "name": "Galaxy S22",
             "specifications": {"screen": "6.1 AMOLED", "chip": "Snapdragon 8 Gen 1"},
@@ -347,7 +357,7 @@ def run(admin_password):
     )
     model_redmi, _ = seed(
         DeviceModel,
-        {"brand": brand_xiaomi, "code": "RN12"},
+        {"organization": org, "brand": brand_xiaomi, "code": "RN12"},
         {
             "name": "Redmi Note 12",
             "specifications": {"screen": "6.67 AMOLED", "chip": "Snapdragon 685"},
