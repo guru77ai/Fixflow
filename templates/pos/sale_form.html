@@ -17,19 +17,14 @@
                     <form class="ui form" method="post">
                         {% csrf_token %}
                         <div class="ff-row">
-                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.sale_number %}</div>
                             <div class="ff-col-4">{% include 'components/form_field.html' with field=form.customer %}</div>
                             <div class="ff-col-4">{% include 'components/form_field.html' with field=form.cash_register %}</div>
-                        </div>
-                        <div class="ff-row">
                             <div class="ff-col-4">{% include 'components/form_field.html' with field=form.sale_type %}</div>
-                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.status %}</div>
-                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.payment_method %}</div>
                         </div>
                         <div class="ff-row">
-                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.subtotal %}</div>
-                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.tax_amount %}</div>
-                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.discount %}</div>
+                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.payment_method %}</div>
+                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.due_date %}</div>
+                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.is_credit %}</div>
                         </div>
                         <div class="ff-row">
                             <div class="ff-col-12">{% include 'components/form_field.html' with field=form.notes %}</div>

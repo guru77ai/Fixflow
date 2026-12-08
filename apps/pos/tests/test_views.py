@@ -74,3 +74,55 @@ class SaleViewsTest(POSViewsTestCase):
     def test_sale_create_view_renders(self):
         response = self.client.get(reverse('pos:sale_create'))
         self.assertEqual(response.status_code, 200)
+
+    def test_sale_create_ignores_client_status_and_totals(self):
+        register = CashRegister.objects.create(
+            name='Register 1', code='REG001',
+            organization=self.organization, branch=self.branch,
+        )
+        customer = Customer.objects.create(
+            first_name='John', last_name='Doe',
+            organization=self.organization, branch=self.branch,
+        )
+        response = self.client.post(
+            reverse('pos:sale_create'),
+            {
+                'customer': customer.pk,
+                'cash_register': register.pk,
+                'sale_type': 'retail',
+                'status': 'confirmed',
+                'subtotal': '100.00',
+                'total_amount': '999.99',
+                'amount_paid': '999.99',
+                'payment_status': 'refunded',
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        sale = Sale.objects.get(pk=response.url.rstrip('/').rsplit('/', 1)[-1])
+        self.assertEqual(sale.status, 'draft')
+        self.assertNotEqual(sale.payment_status, 'refunded')
+        self.assertEqual(sale.total_amount, 0)
+        self.assertEqual(sale.amount_paid, 0)
+        self.assertTrue(sale.sale_number)
+        self.assertNotEqual(sale.sale_number, '')
+
+    def test_sale_create_updates_customer_purchases_atomically(self):
+        register = CashRegister.objects.create(
+            name='Register 1', code='REG001',
+            organization=self.organization, branch=self.branch,
+        )
+        customer = Customer.objects.create(
+            first_name='Jane', last_name='Roe',
+            organization=self.organization, branch=self.branch,
+            total_purchases=50,
+        )
+        self.client.post(
+            reverse('pos:sale_create'),
+            {
+                'customer': customer.pk,
+                'cash_register': register.pk,
+                'sale_type': 'retail',
+            },
+        )
+        customer.refresh_from_db()
+        self.assertEqual(customer.total_purchases, 50)
