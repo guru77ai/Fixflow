@@ -1,0 +1,92 @@
+# Code Audit Report — FixSoftRepair Pro
+
+Scope: full-repository audit as of commit `66e79a6` (Django 5.2, 22 apps, ~45k LOC).
+Perspective: Django architecture, application security, database integrity, frontend.
+
+Verification performed locally:
+
+- `python manage.py check` — clean (0 issues).
+- `python manage.py test` — **390 tests, OK (1 skipped)** on SQLite.
+- `pip-audit -r requirements.txt` — no known vulnerabilities.
+- No `raw()` SQL, no `extra()`, no `|safe` in templates, no `{% autoescape off %}` outside the standard password-reset email.
+- Migration drift check passes in CI; flake8 enforced on changed files.
+
+---
+
+## Verified strengths
+
+- **Settings hardening**: no hardcoded secret (production fails closed without `DJANGO_SECRET_KEY`, `DJANGO_JWT_SIGNING_KEY`, `DATABASE_PASSWORD`, `REDIS_URL` — config/settings/production.py:12-19, 66-76). Separate JWT signing key, HSTS preload, SSL redirect, secure cookies, `ManifestStaticFilesStorage`.
+- **Tenant isolation**: single source of truth in `apps/core/tenant.py`; HTML views and DRF both resolve org/branch server-side and fail closed (`TenantContextPermission`, `TenantScopedMixin.filter_by_tenant`/`validate_tenant` deny null ownership). Client-supplied org/branch overrides are rejected on create and update (apps/core/api_mixins.py:223-293).
+- **POS API pipeline is genuinely hardened**: server-side numbering with unique-constraint retry, server-recalculated totals, idempotent stock-out, `select_for_update` on stock (apps/pos/services.py).
+- **Upload validation** (apps/core/file_validation.py): magic bytes, Pillow decode, decompression-bomb and archive-ratio limits, basename sanitization — fail-closed.
+- **Backups**: platform-operator only, realpath containment before serving (apps/backups/views.py:28-39, 87-105).
+- **Auth**: email-or-username backend, progressive lockout + per-user/per-IP rate limits, JWT blacklist on rotation.
+- **CI**: system checks, migration drift, full suite on SQLite and PostgreSQL 16, dependency audit.
+
+---
+
+## Findings
+
+### HIGH-1 — HTML POS path bypasses the server-authoritative sale pipeline
+
+`apps/pos/services.py:1-13` documents that totals are recalculated server-side and stock moves only through the service. The HTML flow does not use that pipeline:
+
+- `SaleForm` exposes `subtotal`, `discount`, `tax_amount`, `total_amount`, `amount_paid`, `balance`, `payment_status` **and** `status` directly to the client (apps/pos/forms.py:14-38).
+- `SaleCreateView.form_valid` saves whatever the form contains (apps/pos/views.py:74-86). A request with `status=confirmed` or `paid` and arbitrary totals creates a "paid" sale with **no stock deduction, no StockMovement, no receipt, and no cash-register/branch validation** — the exact integrity gaps the API pipeline was built to prevent.
+- Compounding it, `update_customer_purchases` (apps/pos/signals.py:10-16) adds the client-controlled `total_amount` to `customer.total_purchases` with a non-atomic read-modify-write (`+=` then `save(update_fields=...)`), so the statistic is both forgeable and lost-update prone under concurrency.
+
+Fix direction: route the HTML create/update through `SaleService` (or reduce `SaleForm` to draft-only fields and recompute totals server-side); switch the signal to `F('total_purchases') + ...` or compute it as an aggregate.
+
+### HIGH-2 — Global CRM catalogs are writable by any authenticated user of any tenant
+
+`CustomerType`, `DeviceBrand`, `DeviceModel` are platform-global (globally `unique=True`, no organization FK — apps/crm/models.py:13-28, 416-478), yet `CustomerType*`, `DeviceBrand*`, `DeviceModel*` views require only `LoginRequiredMixin` (apps/crm/views.py:232-364). Any branch-level user of any organization can create, rename, or delete catalog entries that every other tenant's devices, repairs, and forms depend on — cross-tenant data corruption and a denial-of-service vector (deleting a brand cascades to its device models). There is also no branch/org context on these views, so the audit trail cannot attribute changes to a tenant.
+
+Fix direction: make these catalogs organization-scoped (like `PaymentMethod.code`, which correctly uses `unique_together = [['organization', 'code']]`), or restrict writes to organization admins/platform operators with a shared read-only seed.
+
+### MEDIUM-1 — Dead financial services contain the vulnerabilities the rest of the codebase fixed
+
+`apps/financial/services.py` is referenced nowhere (views, API, and serializers all bypass it) but is a latent reintroduction of known issues if ever wired in:
+
+- `InvoiceService.create_invoice` trusts client-supplied `subtotal/total_amount/amount_paid/balance/payment_status` (line 27-36) — contradicts the POS policy.
+- Cross-tenant object lookups without organization filters: `Customer.objects.get(id=...)`, `Supplier.objects.get(id=...)` (lines 12-14) and raw `invoice_type_id`, `status_id`, `approved_by_id`, `paid_by_id` accepted from client data.
+- `generate_invoice_number` / `generate_expense_number` / `generate_payment_number` (lines 46-60, 83-98) use the read-then-increment pattern; the equivalent POS bug was already fixed by commit `4fd3778`, these were not.
+- `apps/financial/views.py` is effectively empty (one dashboard view) and does `from .models import *` / `from .forms import *`.
+
+Fix direction: delete the dead services or rewrite them against the POS pattern before anything calls them.
+
+### MEDIUM-2 — Third-party CDN scripts without SRI, and no CSP anywhere
+
+- templates/base/base.html:27, 30, 106-109 load Alpine.js, Chart.js, jQuery and DataTables from `cdn.jsdelivr.net` / `cdn.datatables.net` **without `integrity`/`crossorigin`** (only the two Bootstrap assets have them, lines 14, 100). A CDN compromise injects script into every authenticated page, including POS.
+- No `Content-Security-Policy` is configured anywhere (`grep CSP` over settings/apps is empty), so there is no second line of defense. Note the many inline `<script>` blocks would require nonces or hashes.
+
+Fix direction: pin SRI hashes for all CDN assets (or self-host under `/static/`), then introduce a nonce-based CSP incrementally.
+
+### MEDIUM-3 — Global `unique=True` on tenant-scoped financial numbers
+
+`Invoice.invoice_number`, `Payment.payment_number`, `Expense.expense_number` are globally unique (apps/financial/models.py:55, 162, 229) on `OrganizationAndBranchScopedModel` rows. The org-code prefix makes accidental collision unlikely, but a globally-scoped constraint on tenant-scoped data is the wrong invariant; it should be `unique_together = [['organization', 'invoice_number']]` to match `PaymentMethod` and to keep tenant databases independently consistent (also relevant for future per-tenant restore/merge operations).
+
+### LOW-1 — Statistics selectors issue one query per stat
+
+`CustomerSelector.get_customer_statistics` runs 8+ separate `COUNT`/`SUM` queries per list-page render (apps/crm/selectors.py:82-97). Same pattern likely in other dashboards. One conditional `aggregate()` (`Count('id', filter=Q(...))`) reduces this to a single query. Not a security issue; noticeable at scale.
+
+### LOW-2 — `csrf_token` interpolated into inline JavaScript
+
+templates/base/base.html sets `csrfInput.value = '{{ csrf_token }}';`. Django's CSRF token is safe by construction, but this pattern blocks any future CSP (string interpolation in script) — prefer `{% csrf_token %}` in the DOM or `{{ csrf_token|json_script:"csrf" }}`.
+
+### LOW-3 — Minor hygiene
+
+- `apps/settings` as an app name is legal but perpetually one refactor away from shadowing confusion; consider `apps.appsettings`.
+- `.env.example` still documents `SECURE_BROWSER_XSS_FILTER` (deprecated/removed header in modern Django).
+- `SaleForm.__init__` filters `customer`/`cash_register` querysets by organization but not branch, while the API path enforces branch consistency for cash registers (apps/pos/services.py:74-79).
+
+---
+
+## Prioritized remediation order
+
+1. HIGH-1 (money/stock integrity on the POS HTML path) — route through `SaleService`.
+2. HIGH-2 (tenant-scoped or admin-gated CRM catalogs) — schema change + views.
+3. MEDIUM-1 (delete or rewrite dead financial services) — small, removes latent risk.
+4. MEDIUM-2 (SRI + CSP) — self-host assets is the strongest option.
+5. MEDIUM-3 + LOW items — schema/constraint and performance follow-ups.
+
+No tracked-issue identifiers were found for these items; individual remediation PRs should reference this report.
