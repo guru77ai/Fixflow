@@ -1,33 +1,29 @@
 """
 Views for CRM module
 """
-from django.shortcuts import render, get_object_or_404, redirect
+from django.shortcuts import get_object_or_404
 from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
-from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
-from django.http import JsonResponse, HttpResponse
+from django.http import JsonResponse
 from django.db import transaction
-from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_protect
 from django.contrib import messages
 from .models import (
-    Customer, Device, CustomerType, CustomerSource,
-    CustomerGroup, DeviceBrand, DeviceModel, DeviceCategory,
-    CustomerCommunication, CustomerDocument
+    Customer, Device, CustomerType, DeviceBrand,
+    DeviceModel
 )
 from .forms import (
-    CustomerForm, DeviceForm, CustomerTypeForm, CustomerSourceForm,
-    CustomerGroupForm, DeviceBrandForm, DeviceModelForm, DeviceCategoryForm,
-    CustomerCommunicationForm, CustomerDocumentForm
+    CustomerForm, DeviceForm, CustomerTypeForm, DeviceBrandForm,
+    DeviceModelForm
 )
 from .selectors import (
     CustomerSelector, DeviceSelector, CustomerTypeSelector,
-    CustomerSourceSelector, CustomerGroupSelector, DeviceBrandSelector,
-    DeviceModelSelector, DeviceCategorySelector, CommunicationSelector,
+    DeviceBrandSelector, DeviceModelSelector, CommunicationSelector,
     DocumentSelector
 )
 from .services import (
-    CustomerService, DeviceService, CommunicationService, DocumentService
+    CustomerService, DeviceService
 )
 from apps.core.mixins import OrganizationContextMixin, BranchContextMixin
 import json
@@ -40,7 +36,7 @@ class CustomerListView(LoginRequiredMixin, OrganizationContextMixin, BranchConte
     template_name = 'crm/customer_list.html'
     context_object_name = 'customers'
     paginate_by = 20
-    
+
     def get_queryset(self):
         queryset = CustomerSelector.get_all_customers(
             organization=self.request.organization,
@@ -49,7 +45,7 @@ class CustomerListView(LoginRequiredMixin, OrganizationContextMixin, BranchConte
             search=self.request.GET.get('search')
         )
         return queryset
-    
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['stats'] = CustomerSelector.get_customer_statistics(self.request.organization)
@@ -57,15 +53,16 @@ class CustomerListView(LoginRequiredMixin, OrganizationContextMixin, BranchConte
         return context
 
 
-class CustomerDetailView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin, DetailView):
+class CustomerDetailView(LoginRequiredMixin, OrganizationContextMixin,
+                         BranchContextMixin, DetailView):
     """Customer detail view."""
     model = Customer
     template_name = 'crm/customer_detail.html'
     context_object_name = 'customer'
-    
+
     def get_queryset(self):
         return Customer.objects.filter(organization=self.request.organization)
-    
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         customer = self.object
@@ -76,59 +73,62 @@ class CustomerDetailView(LoginRequiredMixin, OrganizationContextMixin, BranchCon
         return context
 
 
-class CustomerCreateView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin, CreateView):
+class CustomerCreateView(LoginRequiredMixin, OrganizationContextMixin,
+                         BranchContextMixin, CreateView):
     """Create a new customer."""
     model = Customer
     form_class = CustomerForm
     template_name = 'crm/customer_form.html'
-    
+
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs['organization'] = self.request.organization
         kwargs['branch'] = self.request.branch
         return kwargs
-    
+
     def form_valid(self, form):
         form.instance.organization = self.request.organization
         form.instance.branch = self.request.branch
         return super().form_valid(form)
-    
+
     def get_success_url(self):
         messages.success(self.request, 'Customer created successfully!')
         return reverse_lazy('crm:customer_detail', kwargs={'pk': self.object.pk})
 
 
-class CustomerUpdateView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin, UpdateView):
+class CustomerUpdateView(LoginRequiredMixin, OrganizationContextMixin,
+                         BranchContextMixin, UpdateView):
     """Update a customer."""
     model = Customer
     form_class = CustomerForm
     template_name = 'crm/customer_form.html'
-    
+
     def get_queryset(self):
         return Customer.objects.filter(organization=self.request.organization)
-    
+
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs['organization'] = self.request.organization
         kwargs['branch'] = self.request.branch
         return kwargs
-    
+
     def form_valid(self, form):
         messages.success(self.request, 'Customer updated successfully!')
         return super().form_valid(form)
-    
+
     def get_success_url(self):
         return reverse_lazy('crm:customer_detail', kwargs={'pk': self.object.pk})
 
 
-class CustomerDeleteView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin, DeleteView):
+class CustomerDeleteView(LoginRequiredMixin, OrganizationContextMixin,
+                         BranchContextMixin, DeleteView):
     """Delete a customer."""
     model = Customer
     template_name = 'crm/customer_confirm_delete.html'
-    
+
     def get_queryset(self):
         return Customer.objects.filter(organization=self.request.organization)
-    
+
     def get_success_url(self):
         messages.success(self.request, 'Customer deleted successfully!')
         return reverse_lazy('crm:customer_list')
@@ -141,7 +141,7 @@ class DeviceListView(LoginRequiredMixin, OrganizationContextMixin, BranchContext
     template_name = 'crm/device_list.html'
     context_object_name = 'devices'
     paginate_by = 20
-    
+
     def get_queryset(self):
         queryset = DeviceSelector.get_all_devices(
             organization=self.request.organization,
@@ -151,7 +151,7 @@ class DeviceListView(LoginRequiredMixin, OrganizationContextMixin, BranchContext
             search=self.request.GET.get('search')
         )
         return queryset
-    
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['stats'] = DeviceSelector.get_device_statistics(self.request.organization)
@@ -159,212 +159,285 @@ class DeviceListView(LoginRequiredMixin, OrganizationContextMixin, BranchContext
         return context
 
 
-class DeviceDetailView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin, DetailView):
+class DeviceDetailView(LoginRequiredMixin, OrganizationContextMixin,
+                       BranchContextMixin, DetailView):
     """Device detail view."""
     model = Device
     template_name = 'crm/device_detail.html'
     context_object_name = 'device'
-    
+
     def get_queryset(self):
         return Device.objects.filter(organization=self.request.organization)
 
 
-class DeviceCreateView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin, CreateView):
+class DeviceCreateView(LoginRequiredMixin, OrganizationContextMixin,
+                       BranchContextMixin, CreateView):
     """Create a new device."""
     model = Device
     form_class = DeviceForm
     template_name = 'crm/device_form.html'
-    
+
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs['organization'] = self.request.organization
         kwargs['branch'] = self.request.branch
         return kwargs
-    
+
     def form_valid(self, form):
         form.instance.organization = self.request.organization
         form.instance.branch = self.request.branch
         return super().form_valid(form)
-    
+
     def get_success_url(self):
         messages.success(self.request, 'Device created successfully!')
         return reverse_lazy('crm:device_detail', kwargs={'pk': self.object.pk})
 
 
-class DeviceUpdateView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin, UpdateView):
+class DeviceUpdateView(LoginRequiredMixin, OrganizationContextMixin,
+                       BranchContextMixin, UpdateView):
     """Update a device."""
     model = Device
     form_class = DeviceForm
     template_name = 'crm/device_form.html'
-    
+
     def get_queryset(self):
         return Device.objects.filter(organization=self.request.organization)
-    
+
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs['organization'] = self.request.organization
         kwargs['branch'] = self.request.branch
         return kwargs
-    
+
     def form_valid(self, form):
         messages.success(self.request, 'Device updated successfully!')
         return super().form_valid(form)
-    
+
     def get_success_url(self):
         return reverse_lazy('crm:device_detail', kwargs={'pk': self.object.pk})
 
 
-class DeviceDeleteView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin, DeleteView):
+class DeviceDeleteView(LoginRequiredMixin, OrganizationContextMixin,
+                       BranchContextMixin, DeleteView):
     """Delete a device."""
     model = Device
     template_name = 'crm/device_confirm_delete.html'
     context_object_name = 'device'
-    
+
     def get_queryset(self):
         return Device.objects.filter(organization=self.request.organization)
-    
+
     def get_success_url(self):
         messages.success(self.request, 'Device deleted successfully!')
         return reverse_lazy('crm:device_list')
 
 
 # Customer Type Views
-class CustomerTypeListView(LoginRequiredMixin, ListView):
-    """List all customer types."""
+class CustomerTypeListView(LoginRequiredMixin, OrganizationContextMixin, ListView):
+    """List customer types for the current organization."""
     model = CustomerType
     template_name = 'crm/customertype_list.html'
     context_object_name = 'types'
     paginate_by = 20
 
+    def get_queryset(self):
+        return CustomerTypeSelector.get_all_types(
+            organization=self.request.organization,
+            active_only=False
+        )
 
-class CustomerTypeCreateView(LoginRequiredMixin, CreateView):
+
+class CustomerTypeCreateView(LoginRequiredMixin, OrganizationContextMixin, CreateView):
     """Create a new customer type."""
     model = CustomerType
     form_class = CustomerTypeForm
     template_name = 'crm/customertype_form.html'
-    
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['organization'] = self.request.organization
+        return kwargs
+
     def get_success_url(self):
         messages.success(self.request, 'Customer type created successfully!')
         return reverse_lazy('crm:customertype_list')
 
 
-class CustomerTypeUpdateView(LoginRequiredMixin, UpdateView):
+class CustomerTypeUpdateView(LoginRequiredMixin, OrganizationContextMixin, UpdateView):
     """Update a customer type."""
     model = CustomerType
     form_class = CustomerTypeForm
     template_name = 'crm/customertype_form.html'
-    
+
+    def get_queryset(self):
+        return CustomerType.objects.filter(organization=self.request.organization)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['organization'] = self.request.organization
+        return kwargs
+
     def get_success_url(self):
         messages.success(self.request, 'Customer type updated successfully!')
         return reverse_lazy('crm:customertype_list')
 
 
-class CustomerTypeDeleteView(LoginRequiredMixin, DeleteView):
+class CustomerTypeDeleteView(LoginRequiredMixin, OrganizationContextMixin, DeleteView):
     """Delete a customer type."""
     model = CustomerType
     template_name = 'crm/customertype_confirm_delete.html'
     context_object_name = 'type'
-    
+
+    def get_queryset(self):
+        return CustomerType.objects.filter(organization=self.request.organization)
+
     def get_success_url(self):
         messages.success(self.request, 'Customer type deleted successfully!')
         return reverse_lazy('crm:customertype_list')
 
 
 # Device Brand Views
-class DeviceBrandListView(LoginRequiredMixin, ListView):
-    """List all device brands."""
+class DeviceBrandListView(LoginRequiredMixin, OrganizationContextMixin, ListView):
+    """List device brands for the current organization."""
     model = DeviceBrand
     template_name = 'crm/devicebrand_list.html'
     context_object_name = 'brands'
     paginate_by = 20
 
+    def get_queryset(self):
+        return DeviceBrandSelector.get_all_brands(
+            organization=self.request.organization,
+            active_only=False
+        )
 
-class DeviceBrandCreateView(LoginRequiredMixin, CreateView):
+
+class DeviceBrandCreateView(LoginRequiredMixin, OrganizationContextMixin, CreateView):
     """Create a new device brand."""
     model = DeviceBrand
     form_class = DeviceBrandForm
     template_name = 'crm/devicebrand_form.html'
-    
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['organization'] = self.request.organization
+        return kwargs
+
     def get_success_url(self):
         messages.success(self.request, 'Device brand created successfully!')
         return reverse_lazy('crm:devicebrand_list')
 
 
-class DeviceBrandUpdateView(LoginRequiredMixin, UpdateView):
+class DeviceBrandUpdateView(LoginRequiredMixin, OrganizationContextMixin, UpdateView):
     """Update a device brand."""
     model = DeviceBrand
     form_class = DeviceBrandForm
     template_name = 'crm/devicebrand_form.html'
-    
+
+    def get_queryset(self):
+        return DeviceBrand.objects.filter(organization=self.request.organization)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['organization'] = self.request.organization
+        return kwargs
+
     def get_success_url(self):
         messages.success(self.request, 'Device brand updated successfully!')
         return reverse_lazy('crm:devicebrand_list')
 
 
-class DeviceBrandDeleteView(LoginRequiredMixin, DeleteView):
+class DeviceBrandDeleteView(LoginRequiredMixin, OrganizationContextMixin, DeleteView):
     """Delete a device brand."""
     model = DeviceBrand
     template_name = 'crm/devicebrand_confirm_delete.html'
     context_object_name = 'brand'
-    
+
+    def get_queryset(self):
+        return DeviceBrand.objects.filter(organization=self.request.organization)
+
     def get_success_url(self):
         messages.success(self.request, 'Device brand deleted successfully!')
         return reverse_lazy('crm:devicebrand_list')
 
 
 # Device Model Views
-class DeviceModelListView(LoginRequiredMixin, ListView):
-    """List all device models."""
+class DeviceModelListView(LoginRequiredMixin, OrganizationContextMixin, ListView):
+    """List device models for the current organization."""
     model = DeviceModel
     template_name = 'crm/devicemodel_list.html'
     context_object_name = 'models'
+    paginate_by = 20
+
+    def get_queryset(self):
+        return DeviceModelSelector.get_all_models(
+            organization=self.request.organization,
+            active_only=False
+        )
 
 
-class DeviceModelDetailView(LoginRequiredMixin, DetailView):
+class DeviceModelDetailView(LoginRequiredMixin, OrganizationContextMixin, DetailView):
     """Device model detail view."""
     model = DeviceModel
     template_name = 'crm/devicemodel_detail.html'
     context_object_name = 'model'
 
+    def get_queryset(self):
+        return DeviceModel.objects.filter(organization=self.request.organization)
 
-class DeviceModelCreateView(LoginRequiredMixin, CreateView):
+
+class DeviceModelCreateView(LoginRequiredMixin, OrganizationContextMixin, CreateView):
     """Create a new device model."""
     model = DeviceModel
     form_class = DeviceModelForm
     template_name = 'crm/devicemodel_form.html'
-    
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['organization'] = self.request.organization
+        return kwargs
+
     def get_success_url(self):
         messages.success(self.request, 'Device model created successfully!')
         return reverse_lazy('crm:devicemodel_list')
 
 
-class DeviceModelUpdateView(LoginRequiredMixin, UpdateView):
+class DeviceModelUpdateView(LoginRequiredMixin, OrganizationContextMixin, UpdateView):
     """Update a device model."""
     model = DeviceModel
     form_class = DeviceModelForm
     template_name = 'crm/devicemodel_form.html'
-    
+
+    def get_queryset(self):
+        return DeviceModel.objects.filter(organization=self.request.organization)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['organization'] = self.request.organization
+        return kwargs
+
     def get_success_url(self):
         messages.success(self.request, 'Device model updated successfully!')
         return reverse_lazy('crm:devicemodel_list')
 
 
-class DeviceModelDeleteView(LoginRequiredMixin, DeleteView):
+class DeviceModelDeleteView(LoginRequiredMixin, OrganizationContextMixin, DeleteView):
     """Delete a device model."""
     model = DeviceModel
     template_name = 'crm/devicemodel_confirm_delete.html'
     context_object_name = 'model'
-    
+
+    def get_queryset(self):
+        return DeviceModel.objects.filter(organization=self.request.organization)
+
     def get_success_url(self):
         messages.success(self.request, 'Device model deleted successfully!')
         return reverse_lazy('crm:devicemodel_list')
-    paginate_by = 20
 
 
 # API Views
 class CustomerAPIView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin):
     """API endpoints for customers."""
-    
+
     def get(self, request, pk=None):
         """Get customer(s)."""
         if pk:
@@ -400,7 +473,7 @@ class CustomerAPIView(LoginRequiredMixin, OrganizationContextMixin, BranchContex
                 'status': c.status,
             } for c in customers]
             return JsonResponse({'results': data})
-    
+
     def post(self, request):
         """Create a customer."""
         try:
@@ -422,7 +495,7 @@ class CustomerAPIView(LoginRequiredMixin, OrganizationContextMixin, BranchContex
 
 class DeviceAPIView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin):
     """API endpoints for devices."""
-    
+
     def get(self, request, pk=None):
         """Get device(s)."""
         if pk:
@@ -460,12 +533,14 @@ class DeviceAPIView(LoginRequiredMixin, OrganizationContextMixin, BranchContextM
                 'status': d.status,
             } for d in devices]
             return JsonResponse({'results': data})
-    
+
     def post(self, request):
         """Create a device."""
         try:
             data = json.loads(request.body)
-            customer = get_object_or_404(Customer, pk=data.get('customer_id'), organization=request.organization)
+            customer = get_object_or_404(
+                Customer, pk=data.get('customer_id'), organization=request.organization
+            )
             device = DeviceService.create_device(
                 data=data,
                 customer=customer,
@@ -485,26 +560,28 @@ class DeviceAPIView(LoginRequiredMixin, OrganizationContextMixin, BranchContextM
 @transaction.atomic
 def quick_create_customer(request):
     """Quick customer creation endpoint for POS and Repair modules.
-    
+
     Requires authentication, organization context, and branch context.
     Uses CSRF protection.
     """
     # Validate authentication
     if not request.user.is_authenticated:
         return JsonResponse({'success': False, 'error': 'Authentication required'}, status=401)
-    
+
     # Validate organization context
     if not hasattr(request, 'organization') or not request.organization:
-        return JsonResponse({'success': False, 'error': 'Organization context required'}, status=403)
-    
+        return JsonResponse(
+            {'success': False, 'error': 'Organization context required'}, status=403
+        )
+
     # Validate branch context
     if not hasattr(request, 'branch') or not request.branch:
         return JsonResponse({'success': False, 'error': 'Branch context required'}, status=403)
-    
+
     if request.method == 'POST':
         try:
             data = json.loads(request.body)
-            
+
             # Check if customer already exists
             phone = data.get('phone')
             if phone:
@@ -519,7 +596,7 @@ def quick_create_customer(request):
                         'code': existing.code,
                         'name': existing.full_name
                     })
-            
+
             # Create new customer
             customer_data = {
                 'code': data.get('code'),
@@ -530,14 +607,14 @@ def quick_create_customer(request):
                 'email': data.get('email'),
                 'address_line_1': data.get('address'),
             }
-            
+
             customer = CustomerService.create_customer(
                 data=customer_data,
                 organization=request.organization,
                 branch=request.branch,
                 created_by=request.user
             )
-            
+
             return JsonResponse({
                 'success': True,
                 'customer_id': str(customer.id),
@@ -546,25 +623,25 @@ def quick_create_customer(request):
             })
         except Exception as e:
             return JsonResponse({'success': False, 'error': str(e)}, status=400)
-    
+
     return JsonResponse({'error': 'Method not allowed'}, status=405)
 
 
 # Search endpoints
 class CustomerSearchView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin):
     """Customer search endpoint."""
-    
+
     def get(self, request):
         query = request.GET.get('q', '')
         limit = int(request.GET.get('limit', 10))
-        
+
         customers = CustomerService.search_customers(
             query=query,
             organization=request.organization,
             branch=request.branch,
             limit=limit
         )
-        
+
         results = [{
             'id': str(c.id),
             'code': c.code,
@@ -574,29 +651,31 @@ class CustomerSearchView(LoginRequiredMixin, OrganizationContextMixin, BranchCon
             'address': c.address_line_1,
             'balance': str(c.credit_balance),
         } for c in customers]
-        
+
         return JsonResponse({'results': results})
 
 
 class DeviceSearchView(LoginRequiredMixin, OrganizationContextMixin, BranchContextMixin):
     """Device search endpoint."""
-    
+
     def get(self, request):
         query = request.GET.get('q', '')
         customer_id = request.GET.get('customer_id')
         limit = int(request.GET.get('limit', 10))
-        
+
         customer = None
         if customer_id:
-            customer = get_object_or_404(Customer, pk=customer_id, organization=request.organization)
-        
+            customer = get_object_or_404(
+                Customer, pk=customer_id, organization=request.organization
+            )
+
         devices = DeviceService.search_devices(
             query=query,
             organization=request.organization,
             customer=customer,
             limit=limit
         )
-        
+
         results = [{
             'id': str(d.id),
             'name': d.name,
@@ -605,5 +684,5 @@ class DeviceSearchView(LoginRequiredMixin, OrganizationContextMixin, BranchConte
             'model': d.model.name if d.model else d.name,
             'customer': d.customer.full_name,
         } for d in devices]
-        
+
         return JsonResponse({'results': results})

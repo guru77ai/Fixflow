@@ -11,10 +11,11 @@ from apps.crm.models import (
 )
 
 
-class TestReferenceData(TestCase):
+class TestReferenceData(TenantTestCaseMixin, TestCase):
 
     def test_customer_type_creation(self):
         customer_type = CustomerType.objects.create(
+            organization=self.organization,
             name='Wholesale', code='WSL', description='Wholesale customer', is_active=True
         )
         self.assertEqual(customer_type.name, 'Wholesale')
@@ -22,7 +23,9 @@ class TestReferenceData(TestCase):
         self.assertTrue(customer_type.is_active)
 
     def test_customer_type_str(self):
-        customer_type = CustomerType.objects.create(name='Retail', code='RTL')
+        customer_type = CustomerType.objects.create(
+            organization=self.organization, name='Retail', code='RTL'
+        )
         self.assertEqual(str(customer_type), 'Retail')
 
     def test_customer_source_creation(self):
@@ -40,13 +43,19 @@ class TestReferenceData(TestCase):
 
     def test_device_brand_creation(self):
         brand = DeviceBrand.objects.create(
+            organization=self.organization,
             name='Apple', code='APP', website='https://www.apple.com'
         )
         self.assertEqual(brand.name, 'Apple')
 
     def test_device_model_creation(self):
-        brand = DeviceBrand.objects.create(name='Apple', code='APP')
-        model = DeviceModel.objects.create(name='iPhone 15', code='IP15', brand=brand)
+        brand = DeviceBrand.objects.create(
+            organization=self.organization, name='Apple', code='APP'
+        )
+        model = DeviceModel.objects.create(
+            organization=self.organization,
+            name='iPhone 15', code='IP15', brand=brand
+        )
         self.assertEqual(model.name, 'iPhone 15')
         self.assertEqual(model.brand.name, 'Apple')
 
@@ -65,7 +74,9 @@ class TestTenantScopedModels(TenantTestCaseMixin, TestCase):
         self.assertEqual(group.organization, self.organization)
 
     def test_customer_creation(self):
-        customer_type = CustomerType.objects.create(name='Retail', code='RTL')
+        customer_type = CustomerType.objects.create(
+            organization=self.organization, name='Retail', code='RTL'
+        )
         customer = Customer.objects.create(
             organization=self.organization,
             branch=self.branch,

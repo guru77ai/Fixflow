@@ -44,8 +44,9 @@ class CustomerForm(UploadPolicyMixin, forms.ModelForm):
             self.fields['customer_group'].queryset = CustomerGroup.objects.filter(
                 organization=organization
             )
-
-        if organization:
+            self.fields['customer_type'].queryset = CustomerType.objects.filter(
+                organization=organization
+            )
             self.fields['referred_by'].queryset = Customer.objects.filter(
                 organization=organization
             )
@@ -97,14 +98,61 @@ class DeviceForm(UploadPolicyMixin, forms.ModelForm):
             self.fields['customer'].queryset = Customer.objects.filter(
                 organization=organization
             )
+            self.fields['brand'].queryset = DeviceBrand.objects.filter(
+                organization=organization
+            )
+            self.fields['model'].queryset = DeviceModel.objects.filter(
+                organization=organization
+            )
 
 
-class CustomerTypeForm(forms.ModelForm):
+class OrganizationUniqueMixin:
+    """Enforces organization-scoped uniqueness for fields not on the form."""
+
+    unique_specs = ()
+
+    def clean(self):
+        cleaned_data = super().clean()
+        organization = getattr(self.instance, 'organization', None)
+        if organization is None:
+            return cleaned_data
+        for spec in self.unique_specs:
+            filters = {'organization': organization}
+            missing = False
+            for field in spec:
+                value = cleaned_data.get(field, getattr(self.instance, field, None))
+                if value in (None, ''):
+                    missing = True
+                    break
+                filters[field] = value
+            if missing:
+                continue
+            queryset = type(self.instance)._default_manager.filter(**filters)
+            if self.instance.pk:
+                queryset = queryset.exclude(pk=self.instance.pk)
+            if queryset.exists():
+                self.add_error(
+                    spec[-1],
+                    forms.ValidationError('This value is already in use for this organization.')
+                )
+        return cleaned_data
+
+
+class CustomerTypeForm(OrganizationUniqueMixin, forms.ModelForm):
     """Form for creating and updating customer types."""
+
+    unique_specs = (('name',), ('code',))
 
     class Meta:
         model = CustomerType
         fields = ['name', 'code', 'description', 'is_active', 'color']
+
+    def __init__(self, *args, **kwargs):
+        organization = kwargs.pop('organization', None)
+        super().__init__(*args, **kwargs)
+
+        if organization:
+            self.instance.organization = organization
 
 
 class CustomerSourceForm(forms.ModelForm):
@@ -138,16 +186,27 @@ class CustomerGroupForm(forms.ModelForm):
             self.fields['branch'].disabled = True
 
 
-class DeviceBrandForm(UploadPolicyMixin, forms.ModelForm):
+class DeviceBrandForm(OrganizationUniqueMixin, UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating device brands."""
+
+    unique_specs = (('name',), ('code',))
 
     class Meta:
         model = DeviceBrand
         fields = ['name', 'code', 'logo', 'website', 'description', 'is_active']
 
+    def __init__(self, *args, **kwargs):
+        organization = kwargs.pop('organization', None)
+        super().__init__(*args, **kwargs)
 
-class DeviceModelForm(UploadPolicyMixin, forms.ModelForm):
+        if organization:
+            self.instance.organization = organization
+
+
+class DeviceModelForm(OrganizationUniqueMixin, UploadPolicyMixin, forms.ModelForm):
     """Form for creating and updating device models."""
+
+    unique_specs = (('brand', 'name'), ('code',))
 
     class Meta:
         model = DeviceModel
@@ -155,6 +214,16 @@ class DeviceModelForm(UploadPolicyMixin, forms.ModelForm):
         widgets = {
             'specifications': forms.Textarea(attrs={'rows': 5}),
         }
+
+    def __init__(self, *args, **kwargs):
+        organization = kwargs.pop('organization', None)
+        super().__init__(*args, **kwargs)
+
+        if organization:
+            self.instance.organization = organization
+            self.fields['brand'].queryset = DeviceBrand.objects.filter(
+                organization=organization
+            )
 
 
 class DeviceCategoryForm(forms.ModelForm):

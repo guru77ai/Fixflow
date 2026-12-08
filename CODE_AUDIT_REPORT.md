@@ -38,11 +38,11 @@ Verification performed locally (on `main`):
 
 Fix direction: route the HTML create/update through `SaleService` (or reduce `SaleForm` to draft-only fields and recompute totals server-side); switch the signal to `F('total_purchases') + ...` or compute it as an aggregate.
 
-### HIGH-2 — Global CRM catalogs are writable by any authenticated user of any tenant — **STANDS (unchanged)**
+### HIGH-2 — Global CRM catalogs are writable by any authenticated user of any tenant — **RESOLVED (Phase 4, org-scope catalogs)**
 
-`CustomerType`, `DeviceBrand`, `DeviceModel` are platform-global (globally `unique=True`, no organization FK — apps/crm/models.py:13-28, 416-478), yet `CustomerType*`, `DeviceBrand*`, `DeviceModel*` views require only `LoginRequiredMixin` (apps/crm/views.py:232-364). Any branch-level user of any organization can create, rename, or delete catalog entries that every other tenant's devices, repairs, and forms depend on — cross-tenant data corruption and a denial-of-service vector (deleting a brand cascades to its device models). There is also no branch/org context on these views, so the audit trail cannot attribute changes to a tenant.
+`CustomerType`, `DeviceBrand`, `DeviceModel` are now organization-scoped (organization FK, per-org `unique_together` on name/code, migrations 0003-0005 with a data backfill that replicates the former global rows per organization and repoints every `Customer`, `Device`, and `RepairOrder` reference). HTML catalog views require organization context and fail closed; DRF catalog viewsets filter by `request.organization`; selectors, forms (including per-org uniqueness validation and org-scoped brand/model/customer-type querysets), serializers (cross-tenant FK validation on `Customer`/`Device` writes), admin, and fixtures are all org-scoped. Regression coverage in `apps/crm/tests/test_orgscope_catalogs.py`.
 
-Fix direction: make these catalogs organization-scoped (like `PaymentMethod.code`, which correctly uses `unique_together = [['organization', 'code']]`), or restrict writes to organization admins/platform operators with a shared read-only seed.
+Scope note (accepted): `CustomerSource`, `CustomerGroup`, and `DeviceCategory` remain platform-global; they have no CRUD views and only feed optional classification fields.
 
 ### MEDIUM-1 — Dead financial services contain the vulnerabilities the rest of the codebase fixed — **STANDS (unchanged)**
 
@@ -84,7 +84,7 @@ The new `templates/fomantic/` templates use `{% csrf_token %}` form tags; the in
 ## Prioritized remediation order
 
 1. HIGH-1 (money/stock integrity on the POS HTML path) — route through `SaleService`.
-2. HIGH-2 (tenant-scoped or admin-gated CRM catalogs) — schema change + views.
+2. ~~HIGH-2 (tenant-scoped or admin-gated CRM catalogs)~~ — DONE (Phase 4).
 3. MEDIUM-1 (delete or rewrite dead financial services) — small, removes latent risk.
 4. MEDIUM-2 (SRI + CSP) — self-host assets is the strongest option.
 5. MEDIUM-3 + LOW items — schema/constraint and performance follow-ups.

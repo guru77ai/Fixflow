@@ -13,7 +13,9 @@ class CustomerViewTestCase(TenantTestCaseMixin, TestCase):
 
     def setUp(self):
         super().setUp()
-        self.customer_type = CustomerType.objects.create(name='Retail', code='RTL')
+        self.customer_type = CustomerType.objects.create(
+            organization=self.organization, name='Retail', code='RTL'
+        )
         self.customer = Customer.objects.create(
             organization=self.organization,
             branch=self.branch,

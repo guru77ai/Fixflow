@@ -1,10 +1,9 @@
 """
 API Views for CRM module
 """
-from rest_framework import viewsets, status, filters
+from rest_framework import viewsets, filters
 from rest_framework.decorators import action
 from rest_framework.response import Response
-from rest_framework.exceptions import PermissionDenied
 from django_filters.rest_framework import DjangoFilterBackend
 from .models import (
     Customer, Device, CustomerType, CustomerSource, CustomerGroup,
@@ -18,11 +17,11 @@ from .serializers import (
     CustomerCommunicationSerializer, CustomerDocumentSerializer
 )
 from apps.core.pagination import StandardResultsSetPagination
-from apps.core.api_mixins import TenantScopedMixin
+from apps.core.api_mixins import OrganizationContextAPIMixin, TenantScopedMixin
 
 
-class CustomerTypeViewSet(viewsets.ReadOnlyModelViewSet):
-    """Global reference data - read-only"""
+class CustomerTypeViewSet(OrganizationContextAPIMixin, viewsets.ReadOnlyModelViewSet):
+    """Organization-scoped reference data - read-only"""
     queryset = CustomerType.objects.all()
     serializer_class = CustomerTypeSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
@@ -30,6 +29,9 @@ class CustomerTypeViewSet(viewsets.ReadOnlyModelViewSet):
     search_fields = ['name', 'code', 'description']
     ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
+
+    def get_queryset(self):
+        return self.queryset.filter(organization=self.get_organization())
 
 
 class CustomerSourceViewSet(viewsets.ReadOnlyModelViewSet):
@@ -52,7 +54,7 @@ class CustomerGroupViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     search_fields = ['name', 'code', 'description']
     ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
-    
+
     def get_queryset(self):
         return self.filter_by_tenant(super().get_queryset())
 
@@ -68,8 +70,8 @@ class DeviceCategoryViewSet(viewsets.ReadOnlyModelViewSet):
     pagination_class = StandardResultsSetPagination
 
 
-class DeviceBrandViewSet(viewsets.ReadOnlyModelViewSet):
-    """Global reference data - read-only"""
+class DeviceBrandViewSet(OrganizationContextAPIMixin, viewsets.ReadOnlyModelViewSet):
+    """Organization-scoped reference data - read-only"""
     queryset = DeviceBrand.objects.all()
     serializer_class = DeviceBrandSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
@@ -78,9 +80,12 @@ class DeviceBrandViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
 
+    def get_queryset(self):
+        return self.queryset.filter(organization=self.get_organization())
 
-class DeviceModelViewSet(viewsets.ReadOnlyModelViewSet):
-    """Global reference data - read-only"""
+
+class DeviceModelViewSet(OrganizationContextAPIMixin, viewsets.ReadOnlyModelViewSet):
+    """Organization-scoped reference data - read-only"""
     queryset = DeviceModel.objects.all()
     serializer_class = DeviceModelSerializer
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
@@ -88,6 +93,9 @@ class DeviceModelViewSet(viewsets.ReadOnlyModelViewSet):
     search_fields = ['name', 'code']
     ordering_fields = ['name', 'code']
     pagination_class = StandardResultsSetPagination
+
+    def get_queryset(self):
+        return self.queryset.filter(organization=self.get_organization())
 
 
 class CustomerViewSet(TenantScopedMixin, viewsets.ModelViewSet):
@@ -99,10 +107,10 @@ class CustomerViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     search_fields = ['first_name', 'last_name', 'email', 'phone', 'tax_id']
     ordering_fields = ['first_name', 'last_name', 'created_at']
     pagination_class = StandardResultsSetPagination
-    
+
     def get_queryset(self):
         return self.filter_by_tenant(super().get_queryset())
-    
+
     @action(detail=True, methods=['get'])
     def stats(self, request, pk=None):
         customer = self.get_object()
@@ -115,7 +123,7 @@ class CustomerViewSet(TenantScopedMixin, viewsets.ModelViewSet):
             'balance': customer.balance or 0,
         }
         return Response(data)
-    
+
     @action(detail=True, methods=['get'])
     def devices(self, request, pk=None):
         customer = self.get_object()
@@ -133,10 +141,10 @@ class DeviceViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     search_fields = ['name', 'serial_number', 'customer__first_name', 'customer__last_name']
     ordering_fields = ['name', 'serial_number', 'created_at']
     pagination_class = StandardResultsSetPagination
-    
+
     def get_queryset(self):
         return self.filter_by_tenant(super().get_queryset())
-    
+
     @action(detail=True, methods=['get'])
     def repairs(self, request, pk=None):
         device = self.get_object()
@@ -155,7 +163,7 @@ class CustomerCommunicationViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     search_fields = ['customer__first_name', 'customer__last_name', 'subject', 'message']
     ordering_fields = ['created_at']
     pagination_class = StandardResultsSetPagination
-    
+
     def get_queryset(self):
         return self.filter_by_tenant(super().get_queryset())
 
@@ -169,6 +177,6 @@ class CustomerDocumentViewSet(TenantScopedMixin, viewsets.ModelViewSet):
     search_fields = ['customer__first_name', 'customer__last_name', 'description']
     ordering_fields = []
     pagination_class = StandardResultsSetPagination
-    
+
     def get_queryset(self):
         return self.filter_by_tenant(super().get_queryset())

@@ -24,7 +24,8 @@ class CustomerAdmin(admin.ModelAdmin):
             'fields': ('customer_type', 'source', 'customer_group')
         }),
         (_('Address'), {
-            'fields': ('address_line_1', 'address_line_2', 'city', 'state', 'postal_code', 'country')
+            'fields': ('address_line_1', 'address_line_2', 'city', 'state',
+                       'postal_code', 'country')
         }),
         (_('Additional Info'), {
             'fields': ('tax_id', 'notes', 'profile_image')
@@ -40,7 +41,8 @@ class CustomerAdmin(admin.ModelAdmin):
 class DeviceAdmin(admin.ModelAdmin):
     list_display = ('name', 'customer', 'brand', 'model', 'serial_number', 'status')
     list_filter = ('status', 'category', 'brand', 'model', 'organization', 'branch')
-    search_fields = ('name', 'serial_number', 'imei_1', 'imei_2', 'customer__first_name', 'customer__last_name')
+    search_fields = ('name', 'serial_number', 'imei_1', 'imei_2',
+                     'customer__first_name', 'customer__last_name')
     readonly_fields = ('created_at', 'updated_at', 'uuid')
     fieldsets = (
         (_('Basic Information'), {
@@ -70,13 +72,14 @@ class DeviceAdmin(admin.ModelAdmin):
 
 @admin.register(CustomerType)
 class CustomerTypeAdmin(admin.ModelAdmin):
-    list_display = ('name', 'code', 'is_active')
-    list_filter = ('is_active',)
+    list_display = ('name', 'code', 'organization', 'is_active')
+    list_filter = ('is_active', 'organization')
     search_fields = ('name', 'code', 'description')
     readonly_fields = ('uuid',)
+    raw_id_fields = ('organization',)
     fieldsets = (
         (_('Basic Information'), {
-            'fields': ('name', 'code', 'description')
+            'fields': ('organization', 'name', 'code', 'description')
         }),
         (_('Settings'), {
             'fields': ('is_active', 'color', 'uuid')
@@ -102,13 +105,14 @@ class CustomerGroupAdmin(admin.ModelAdmin):
 
 @admin.register(DeviceBrand)
 class DeviceBrandAdmin(admin.ModelAdmin):
-    list_display = ('name', 'code', 'website', 'is_active')
-    list_filter = ('is_active',)
+    list_display = ('name', 'code', 'organization', 'website', 'is_active')
+    list_filter = ('is_active', 'organization')
     search_fields = ('name', 'code', 'description', 'website')
     readonly_fields = ('uuid',)
+    raw_id_fields = ('organization',)
     fieldsets = (
         (_('Basic Information'), {
-            'fields': ('name', 'code', 'description', 'website', 'logo')
+            'fields': ('organization', 'name', 'code', 'description', 'website', 'logo')
         }),
         (_('Settings'), {
             'fields': ('is_active', 'uuid')
@@ -118,10 +122,11 @@ class DeviceBrandAdmin(admin.ModelAdmin):
 
 @admin.register(DeviceModel)
 class DeviceModelAdmin(admin.ModelAdmin):
-    list_display = ('name', 'code', 'brand', 'is_active')
-    list_filter = ('brand', 'is_active')
+    list_display = ('name', 'code', 'organization', 'brand', 'is_active')
+    list_filter = ('organization', 'brand', 'is_active')
     search_fields = ('name', 'code')
     readonly_fields = ('uuid',)
+    raw_id_fields = ('organization', 'brand')
 
 
 @admin.register(DeviceCategory)
