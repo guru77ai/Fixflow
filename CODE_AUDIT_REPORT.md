@@ -62,9 +62,9 @@ Fix direction: pin SRI hashes for all CDN assets (or self-host under `/static/` 
 
 `Invoice.invoice_number`, `Payment.payment_number`, and `Expense.expense_number` are now unique per organization (`unique_together = [['organization', '<number>']]`, plain indexed columns, migration `0003_alter_expense_expense_number_and_more`), keeping tenant databases independently consistent for future per-tenant restore/merge and eliminating the cross-tenant pre-registration denial-of-service. The numbering services' retry-on-`IntegrityError` loops (Phase 5 / POS pattern) remain race-safe because the per-org constraint still catches collisions. Regression coverage in `apps/financial/tests/test_models.py` (`TestPerOrgFinancialNumbers`).
 
-### LOW-1 — Statistics selectors issue one query per stat — **STANDS (unchanged)**
+### LOW-1 — Statistics selectors issue one query per stat — **RESOLVED (Phase 8)**
 
-`CustomerSelector.get_customer_statistics` runs 8+ separate `COUNT`/`SUM` queries per list-page render (apps/crm/selectors.py:82-97). Same pattern likely in other dashboards. One conditional `aggregate()` (`Count('id', filter=Q(...))`) reduces this to a single query. Not a security issue; noticeable at scale.
+`CustomerSelector.get_customer_statistics` now uses one grouped `values('status').annotate()` query plus two aggregate queries (9 → 3), and `DeviceSelector.get_device_statistics` uses three grouped queries (4 → 3). Regression coverage in `apps/crm/tests/test_selectors.py` enforces both bounds with `assertNumQueries(3)` and validates the aggregated numbers. Note: dashboard templates reference stats keys that never existed (e.g. `stats.total_customers`); that pre-existing display mismatch is a separate cosmetic issue, out of scope here.
 
 ### LOW-2 — `csrf_token` interpolated into inline JavaScript — **RESOLVED by PR #10**
 
@@ -80,10 +80,11 @@ The new `templates/fomantic/` templates use `{% csrf_token %}` form tags; the in
 
 ## Prioritized remediation order
 
-1. HIGH-1 (money/stock integrity on the POS HTML path) — route through `SaleService`.
+1. ~~HIGH-1 (money/stock integrity on the POS HTML path)~~ — DONE (Phase 3, `SaleService`).
 2. ~~HIGH-2 (tenant-scoped or admin-gated CRM catalogs)~~ — DONE (Phase 4).
-3. MEDIUM-1 (delete or rewrite dead financial services) — small, removes latent risk.
-4. MEDIUM-2 (SRI + CSP) — self-host assets is the strongest option.
-5. MEDIUM-3 + LOW items — schema/constraint and performance follow-ups.
+3. ~~MEDIUM-1 (delete or rewrite dead financial services)~~ — DONE (Phase 5).
+4. ~~MEDIUM-2 (SRI + CSP)~~ — DONE (Phase 6).
+5. ~~MEDIUM-3 (per-org uniqueness on financial numbers)~~ — DONE (Phase 7).
+6. ~~LOW-1 (statistics query counts)~~ — DONE (Phase 8).
 
 No tracked-issue identifiers were found for these items; individual remediation PRs should reference this report.

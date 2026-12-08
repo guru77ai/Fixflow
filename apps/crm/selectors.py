@@ -81,38 +81,28 @@ class CustomerSelector:
 
     @staticmethod
     def get_customer_statistics(organization):
-        """Get overall customer statistics."""
-
-        stats = {
-            'total': Customer.objects.filter(organization=organization).count(),
-            'active': Customer.objects.filter(
-                organization=organization, status='active'
-            ).count(),
-            'inactive': Customer.objects.filter(
-                organization=organization, status='inactive'
-            ).count(),
-            'blocked': Customer.objects.filter(
-                organization=organization, status='blocked'
-            ).count(),
-            'vip': Customer.objects.filter(
-                organization=organization, status='vip'
-            ).count(),
-            'prospect': Customer.objects.filter(
-                organization=organization, status='prospect'
-            ).count(),
-            'with_credit': Customer.objects.filter(
-                organization=organization, credit_balance__gt=0
-            ).count(),
-            'total_credit': Customer.objects.filter(
-                organization=organization,
-                credit_balance__gt=0
-            ).aggregate(total=Sum('credit_balance'))['total'] or 0,
-            'total_purchases': Customer.objects.filter(
-                organization=organization
-            ).aggregate(total=Sum('total_purchases'))['total'] or 0,
+        """Get overall customer statistics in two aggregate queries."""
+        customers = Customer.objects.filter(organization=organization)
+        by_status = {
+            row['status']: row['count']
+            for row in customers.values('status').annotate(count=Count('id'))
         }
+        credit = customers.filter(credit_balance__gt=0).aggregate(
+            count=Count('id'), total=Sum('credit_balance')
+        )
+        purchases = customers.aggregate(total=Sum('total_purchases'))
 
-        return stats
+        return {
+            'total': sum(by_status.values()),
+            'active': by_status.get('active', 0),
+            'inactive': by_status.get('inactive', 0),
+            'blocked': by_status.get('blocked', 0),
+            'vip': by_status.get('vip', 0),
+            'prospect': by_status.get('prospect', 0),
+            'with_credit': credit['count'] or 0,
+            'total_credit': credit['total'] or 0,
+            'total_purchases': purchases['total'] or 0,
+        }
 
 
 class DeviceSelector:
@@ -169,21 +159,25 @@ class DeviceSelector:
 
     @staticmethod
     def get_device_statistics(organization):
-        """Get device statistics."""
-        stats = {
-            'total': Device.objects.filter(organization=organization).count(),
-            'by_status': Device.objects.filter(
-                organization=organization
-            ).values('status').annotate(count=Count('id')),
-            'by_category': Device.objects.filter(
-                organization=organization
-            ).values('category__name').annotate(count=Count('id')),
-            'by_brand': Device.objects.filter(
-                organization=organization
-            ).values('brand__name').annotate(count=Count('id')),
+        """Get device statistics in three aggregate queries."""
+        devices = Device.objects.filter(organization=organization)
+        by_status = {
+            row['status']: row['count']
+            for row in devices.values('status').annotate(count=Count('id'))
         }
+        by_category = list(
+            devices.values('category__name').annotate(count=Count('id'))
+        )
+        by_brand = list(
+            devices.values('brand__name').annotate(count=Count('id'))
+        )
 
-        return stats
+        return {
+            'total': sum(by_status.values()),
+            'by_status': by_status,
+            'by_category': by_category,
+            'by_brand': by_brand,
+        }
 
 
 class CustomerTypeSelector:
