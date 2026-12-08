@@ -44,16 +44,11 @@ Fix direction: route the HTML create/update through `SaleService` (or reduce `Sa
 
 Scope note (accepted): `CustomerSource`, `CustomerGroup`, and `DeviceCategory` remain platform-global; they have no CRUD views and only feed optional classification fields.
 
-### MEDIUM-1 — Dead financial services contain the vulnerabilities the rest of the codebase fixed — **STANDS (unchanged)**
+### MEDIUM-1 — Financial services contained the vulnerabilities the rest of the codebase fixed — **RESOLVED (Phase 5)**
 
-`apps/financial/services.py` is referenced nowhere (views, API, and serializers all bypass it) but is a latent reintroduction of known issues if ever wired in:
+Correction to the original finding: `InvoiceService.create_invoice` was not fully dead — the POS invoicing path (`SaleService.create_sale` with `is_invoice=True`) calls it. Remediation: `ExpenseService` and `PaymentService` (truly unreferenced) were deleted; `InvoiceService` was hardened to the POS pattern — organization-scoped customer/supplier lookups with explicit `ValidationError`s, required/existence validation for `invoice_type`/`status`/`payment_method` instead of raw FK ids reaching the database, and race-safe numbering via a retry-on-`IntegrityError` loop inside an atomic block. Star imports in `apps/financial/views.py` were replaced with explicit imports. Regression coverage in `apps/financial/tests/test_services.py`, including the POS→invoice integration path.
 
-- `InvoiceService.create_invoice` trusts client-supplied `subtotal/total_amount/amount_paid/balance/payment_status` — contradicts the POS policy.
-- Cross-tenant object lookups without organization filters: `Customer.objects.get(id=...)`, `Supplier.objects.get(id=...)` (lines 12-14) and raw `invoice_type_id`, `status_id`, `approved_by_id`, `paid_by_id` accepted from client data.
-- `generate_invoice_number` / `generate_expense_number` / `generate_payment_number` (lines 46-60, 83-98) use the read-then-increment pattern; the equivalent POS bug was already fixed by commit `4fd3778`, these were not.
-- `apps/financial/views.py` is effectively empty (one dashboard view) and does `from .models import *` / `from .forms import *`.
-
-Fix direction: delete the dead services or rewrite them against the POS pattern before anything calls them.
+Original finding (for the record): `InvoiceService.create_invoice` trusted client-supplied money values, used cross-tenant `Customer.objects.get(id=...)` / `Supplier.objects.get(id=...)`, accepted raw `invoice_type_id`/`status_id`/`approved_by_id`, and `generate_invoice_number` used the racy read-then-increment pattern. `ExpenseService`/`PaymentService` were unreferenced duplicates with the same defects, and `apps/financial/views.py` did `from .models import *` / `from .forms import *`.
 
 ### MEDIUM-2 — Third-party CDN scripts without SRI, and no CSP anywhere — **STANDS; slightly worse after PR #10**
 
