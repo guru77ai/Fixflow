@@ -1,0 +1,14 @@
+{% comment %}
+FixFlow form field partial: label + widget + help text + errors.
+Usage: {% include 'components/form_field.html' with field=form.name %}
+{% endcomment %}
+<div class="ff-mb-3">
+    <label  for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="ff-text-danger" aria-hidden="true">*</span>{% endif %}</label>
+    {{ field }}
+    {% if field.help_text %}<div class="ff-help">{{ field.help_text }}</div>{% endif %}
+    {% if field.errors %}
+        <div class="ff-field-errors ff-error-text" role="alert">
+            {% for error in field.errors %}{{ error }}{% if not forloop.last %} {% endif %}{% endfor %}
+        </div>
+    {% endif %}
+</div>

@@ -1,30 +1,30 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Backups" %}{% endblock %}
 
 {% block page_header %}
-<div class="page-header d-flex justify-content-between align-items-center">
+<div class="page-header ff-flex ff-between ff-items-center">
     <div>
         <h1 class="page-title">{% trans "Backups" %}</h1>
         <p class="page-subtitle">{% trans "Manage system backups" %}</p>
     </div>
-    <a href="{% url 'backup_create' %}" class="btn btn-primary">
-        <i class="bi bi-plus-lg me-1"></i>{% trans "Create Backup" %}
+    <a href="{% url 'backup_create' %}" class="ui primary button">
+        <i class="bi bi-plus-lg ff-me-1"></i>{% trans "Create Backup" %}
     </a>
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">{% trans "Backups" %}</h5>
+<div class="ff-container ff-px-4">
+    <div class="ui segment">
+        <div class="ff-seg-head">
+            <h5 class="ff-mb-0">{% trans "Backups" %}</h5>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped" id="backups-table">
-                    <thead class="table-light">
+        <div >
+            <div class="ff-table-wrap">
+                <table class="ui table" id="backups-table">
+                    <thead >
                         <tr>
                             <th>{% trans "Name" %}</th>
                             <th>{% trans "Created" %}</th>
@@ -42,16 +42,16 @@
                             <td>{{ backup.size|filesizeformat }}</td>
                             <td>{{ backup.get_backup_type_display }}</td>
                             <td>
-                                <span class="badge bg-{{ backup.status|lower == 'completed'|yesno:'success,warning' }}">
+                                <span class="ff-status ff-{{ backup.status|lower == 'completed'|yesno:'success,warning' }}">
                                     {{ backup.status }}
                                 </span>
                             </td>
                             <td>
-                                <div class="btn-group btn-group-sm" role="group">
-                                    <a href="{% url 'backup_download' backup.pk %}" class="btn btn-sm btn-outline-primary" title="{% trans 'Download' %}">
+                                <div class="ff-btn-group" role="group">
+                                    <a href="{% url 'backup_download' backup.pk %}" class="ui tiny basic button" title="{% trans 'Download' %}">
                                         <i class="bi bi-download"></i>
                                     </a>
-                                    <a href="{% url 'backup_delete' backup.pk %}" class="btn btn-sm btn-outline-danger" title="{% trans 'Delete' %}">
+                                    <a href="{% url 'backup_delete' backup.pk %}" class="ui tiny negative basic button" title="{% trans 'Delete' %}">
                                         <i class="bi bi-trash"></i>
                                     </a>
                                 </div>
@@ -59,7 +59,7 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">
+                            <td colspan="6" class="ff-text-center ff-muted ff-py-4">
                                 {% trans "No backups found." %}
                             </td>
                         </tr>

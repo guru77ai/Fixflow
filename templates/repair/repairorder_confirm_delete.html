@@ -1,4 +1,4 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Delete Repair Order" %}{% endblock %}
@@ -11,49 +11,49 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="row justify-content-center">
-        <div class="col-lg-6 col-md-8">
-            <div class="card">
-                <div class="card-body text-center">
-                    <div class="mb-4">
-                        <div class="icon-lg bg-danger bg-opacity-10 text-danger rounded-circle d-inline-flex align-items-center justify-content-center">
-                            <i class="bi bi-exclamation-triangle-fill fs-1"></i>
+<div class="ff-container ff-px-4">
+    <div class="ff-row ff-justify-center">
+        <div class="ff-col-6 ff-col-8">
+            <div class="ui segment">
+                <div class="ff-text-center">
+                    <div class="ff-mb-4">
+                        <div class="icon-lg danger ff-text-danger ff-rounded-circle ff-inline-flex ff-items-center ff-justify-center">
+                            <i class="bi bi-exclamation-triangle-fill ff-fs-xl"></i>
                         </div>
                     </div>
-                    <h4 class="mb-3">{% trans "Are you sure?" %}</h4>
-                    <p class="text-muted mb-4">
+                    <h4 class="ff-mb-3">{% trans "Are you sure?" %}</h4>
+                    <p class="ff-muted ff-mb-4">
                         {% trans "You are about to delete the following repair order:" %}
                     </p>
-                    <div class="bg-light p-3 rounded mb-4">
+                    <div class="neutral ff-p-3 ff-rounded ff-mb-4">
                         <h5>{% trans "Repair Order" %} #{{ object.order_number }}</h5>
-                        <p class="mb-0 text-muted">
+                        <p class="ff-mb-0 ff-muted">
                             {% trans "Customer" %}: {{ object.customer.full_name|default:"-" }}<br>
                             {% trans "Device" %}: {{ object.device.name|default:object.device_name|default:"-" }}<br>
                             {% trans "Status" %}: 
-                            <span class="badge bg-{{ object.status.color|default:'primary' }}">
+                            <span class="ff-status ff-{{ object.status.color|default:'primary' }}">
                                 {{ object.status.name|default:"-" }}
                             </span><br>
                             {% trans "Priority" %}: 
-                            <span class="badge bg-{{ object.priority.color|default:'warning' }}">
+                            <span class="ff-status ff-{{ object.priority.color|default:'warning' }}">
                                 {{ object.priority.name|default:"-" }}
                             </span><br>
                             {% trans "Received" %}: {{ object.received_date|date:"Y-m-d" }}<br>
                             {% trans "Total Price" %}: DZD {{ object.total_price|default:0|floatformat:0 }}
                         </p>
                     </div>
-                    <p class="text-danger mb-4">
-                        <i class="bi bi-exclamation-circle me-2"></i>
+                    <p class="ff-text-danger ff-mb-4">
+                        <i class="bi bi-exclamation-circle ff-me-2"></i>
                         {% trans "This action cannot be undone. All related data (repair history, costs, notes) will also be deleted." %}
                     </p>
-                    <form method="post">
+                    <form class="ui form" method="post">
                         {% csrf_token %}
-                        <div class="d-flex justify-content-center gap-3">
-                            <a href="{% url 'repair:repairorder_detail' object.pk %}" class="btn btn-outline-secondary px-4">
-                                <i class="bi bi-arrow-left me-2"></i>{% trans "Cancel" %}
+                        <div class="ff-flex ff-justify-center ff-gap-3">
+                            <a href="{% url 'repair:repairorder_detail' object.pk %}" class="ui basic button">
+                                <i class="bi bi-arrow-left ff-me-2"></i>{% trans "Cancel" %}
                             </a>
-                            <button type="submit" class="btn btn-danger px-4">
-                                <i class="bi bi-trash me-2"></i>{% trans "Delete Repair Order" %}
+                            <button type="submit" class="ui negative button">
+                                <i class="bi bi-trash ff-me-2"></i>{% trans "Delete Repair Order" %}
                             </button>
                         </div>
                     </form>

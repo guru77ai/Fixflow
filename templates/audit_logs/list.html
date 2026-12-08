@@ -1,4 +1,4 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Audit Logs" %}{% endblock %}
@@ -11,15 +11,15 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">{% trans "Audit Logs" %}</h5>
+<div class="ff-container ff-px-4">
+    <div class="ui segment">
+        <div class="ff-seg-head">
+            <h5 class="ff-mb-0">{% trans "Audit Logs" %}</h5>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped" id="audit-log-table">
-                    <thead class="table-light">
+        <div >
+            <div class="ff-table-wrap">
+                <table class="ui table" id="audit-log-table">
+                    <thead >
                         <tr>
                             <th>{% trans "Timestamp" %}</th>
                             <th>{% trans "User" %}</th>
@@ -36,7 +36,7 @@
                             <td>{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
                             <td>{{ log.user.username|default:"System" }}</td>
                             <td>
-                                <span class="badge bg-{{ log.get_action_badge_class }}">
+                                <span class="ff-status ff-{{ log.get_action_badge_class }}">
                                     {{ log.get_action_display }}
                                 </span>
                             </td>
@@ -47,7 +47,7 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-4">
+                            <td colspan="7" class="ff-text-center ff-muted ff-py-4">
                                 {% trans "No audit logs found." %}
                             </td>
                         </tr>

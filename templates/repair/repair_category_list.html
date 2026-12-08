@@ -1,4 +1,4 @@
-{% extends "base/base.html" %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Repair Categories" %}{% endblock %}
@@ -9,21 +9,21 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">{% trans "Repair Categories" %}</h3>
-                    <div class="card-tools">
-                        <a href="{% url 'repair:repair_category_create' %}" class="btn btn-primary">
-                            <i class="fas fa-plus"></i> {% trans "Add Category" %}
+<div class="ff-container">
+    <div class="ff-row">
+        <div class="ff-col-12">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h3 class="ff-seg-title">{% trans "Repair Categories" %}</h3>
+                    <div class="ff-seg-tools">
+                        <a href="{% url 'repair:repair_category_create' %}" class="ui primary button">
+                            <i class="bi bi-plus-lg"></i> {% trans "Add Category" %}
                         </a>
                     </div>
                 </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-hover" id="categoryTable">
+                <div >
+                    <div class="ff-table-wrap">
+                        <table class="ui table" id="categoryTable">
                             <thead>
                                 <tr>
                                     <th>{% trans "Name" %}</th>
@@ -43,23 +43,23 @@
                                     <td>{{ category.parent|default:"-" }}</td>
                                     <td>{{ category.icon|default:"-" }}</td>
                                     <td>
-                                        <span class="badge" style="background-color: {{ category.color }}; color: white;">
+                                        <span class="ff-status" style="background-color: {{ category.color }}; color: white;">
                                             {{ category.color }}
                                         </span>
                                     </td>
                                     <td>
                                         {% if category.is_active %}
-                                        <span class="badge bg-success">{% trans "Yes" %}</span>
+                                        <span class="ff-status success">{% trans "Yes" %}</span>
                                         {% else %}
-                                        <span class="badge bg-secondary">{% trans "No" %}</span>
+                                        <span class="ff-status neutral">{% trans "No" %}</span>
                                         {% endif %}
                                     </td>
                                     <td>
-                                        <a href="{% url 'repair:repair_category_update' category.uuid %}" class="btn btn-sm btn-warning">
-                                            <i class="fas fa-edit"></i>
+                                        <a href="{% url 'repair:repair_category_update' category.uuid %}" class="ui tiny basic button">
+                                            <i class="bi bi-pencil-square"></i>
                                         </a>
-                                        <a href="{% url 'repair:repair_category_delete' category.uuid %}" class="btn btn-sm btn-danger">
-                                            <i class="fas fa-trash"></i>
+                                        <a href="{% url 'repair:repair_category_delete' category.uuid %}" class="ui tiny negative button">
+                                            <i class="bi bi-trash"></i>
                                         </a>
                                     </td>
                                 </tr>

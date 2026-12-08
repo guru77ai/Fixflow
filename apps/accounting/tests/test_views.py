@@ -1,12 +1,13 @@
 """
 Tests for Accounting frontend views.
 """
+from django.test import TestCase
 from django.urls import reverse
 
 from apps.core.tests.utils import TenantTestCaseMixin
 
 
-class AccountingViewsTestCase(TenantTestCaseMixin):
+class AccountingViewsTestCase(TenantTestCaseMixin, TestCase):
 
     def setUp(self):
         self.login()

@@ -1,0 +1,52 @@
+{% load i18n %}
+{# HTMX partial: product table rows. #}
+<table class="ui table" id="productTable">
+    <thead>
+        <tr>
+            <th scope="col">{% trans "Code" %}</th>
+            <th scope="col">{% trans "Name" %}</th>
+            <th scope="col">{% trans "Category" %}</th>
+            <th scope="col">{% trans "Brand" %}</th>
+            <th scope="col" class="right aligned">{% trans "Current Stock" %}</th>
+            <th scope="col" class="right aligned">{% trans "Selling Price" %}</th>
+            <th scope="col">{% trans "Actions" %}</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for product in products %}
+        <tr>
+            <td class="mono">{{ product.code }}</td>
+            <td><strong>{{ product.name }}</strong></td>
+            <td>{{ product.category|default:"—" }}</td>
+            <td>{{ product.brand|default:"—" }}</td>
+            <td class="right aligned">
+                {% if product.current_stock <= 0 %}
+                    <span class="ff-status danger">{% trans "Out of stock" %}</span>
+                {% elif product.minimum_stock and product.current_stock <= product.minimum_stock %}
+                    <span class="ff-status warning">{{ product.current_stock }} · {% trans "Low" %}</span>
+                {% else %}
+                    <span class="ff-status success">{{ product.current_stock }}</span>
+                {% endif %}
+            </td>
+            <td class="right aligned">{{ product.selling_price|floatformat:2 }}</td>
+            <td class="ff-row-actions">
+                <a href="{% url 'inventory:product_detail' product.uuid %}" class="ui tiny basic button" aria-label="{% blocktrans with name=product.name %}View {{ name }}{% endblocktrans %}"><i class="bi bi-eye"></i></a>
+                <a href="{% url 'inventory:product_update' product.uuid %}" class="ui tiny basic button" aria-label="{% blocktrans with name=product.name %}Edit {{ name }}{% endblocktrans %}"><i class="bi bi-pencil"></i></a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7">
+                <div class="ff-empty">
+                    <i class="bi bi-inbox icon" aria-hidden="true"></i>
+                    <div class="title">{% trans "No products found" %}</div>
+                    <div>{% trans "Try adjusting your search or filters." %}</div>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% if page_obj %}
+    {% with querystring=filter_querystring %}{% include 'fomantic/components/pagination.html' %}{% endwith %}
+{% endif %}

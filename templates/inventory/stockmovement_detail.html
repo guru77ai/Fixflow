@@ -1,39 +1,39 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Stock Movement Details" %}{% endblock %}
 
 {% block page_header %}
-<div class="page-header d-flex justify-content-between align-items-center">
+<div class="page-header ff-flex ff-between ff-items-center">
     <div>
         <h1 class="page-title">{% trans "Stock Movement" %} #{{ object.pk }}</h1>
         <p class="page-subtitle">{{ object.product.name }} - {{ object.get_type_display }}</p>
     </div>
-    <a href="{% url 'inventory:stockmovement_list' %}" class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i>{% trans "Back" %}
+    <a href="{% url 'inventory:stockmovement_list' %}" class="ui basic button">
+        <i class="bi bi-arrow-left ff-me-1"></i>{% trans "Back" %}
     </a>
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="row">
-        <div class="col-lg-8 col-12 mx-auto">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="mb-0">{% trans "Movement Information" %}</h5>
+<div class="ff-container ff-px-4">
+    <div class="ff-row">
+        <div class="ff-col-8 ff-col-12 ff-mx-auto">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h5 class="ff-mb-0">{% trans "Movement Information" %}</h5>
                 </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
+                <div >
+                    <div class="ff-row">
+                        <div class="ff-col-6 ff-mb-3">
                             <p><strong>{% trans "Date" %}:</strong> {{ object.date|date:"Y-m-d H:i:s" }}</p>
                             <p><strong>{% trans "Product" %}:</strong> {{ object.product.name }}</p>
                             <p><strong>{% trans "Product Code" %}:</strong> {{ object.product.code }}</p>
                             <p><strong>{% trans "Category" %}:</strong> {{ object.product.category.name|default:"-" }}</p>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="ff-col-6 ff-mb-3">
                             <p><strong>{% trans "Type" %}:</strong> 
-                                <span class="badge bg-{{ object.get_type_badge_class }}">{{ object.get_type_display }}</span>
+                                <span class="ff-status ff-{{ object.get_type_badge_class }}">{{ object.get_type_display }}</span>
                             </p>
                             <p><strong>{% trans "Quantity" %}:</strong> {{ object.quantity }}</p>
                             <p><strong>{% trans "Unit" %}:</strong> {{ object.unit.symbol|default:"-" }}</p>
@@ -43,23 +43,23 @@
                     
                     <hr>
                     
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
+                    <div class="ff-row">
+                        <div class="ff-col-6 ff-mb-3">
                             <p><strong>{% trans "Reference" %}:</strong> {{ object.reference|default:"-" }}</p>
                             <p><strong>{% trans "Reference Type" %}:</strong> {{ object.get_reference_type_display|default:"-" }}</p>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="ff-col-6 ff-mb-3">
                             <p><strong>{% trans "Notes" %}:</strong> {{ object.notes|default:"-" }}</p>
                         </div>
                     </div>
                     
                     <hr>
                     
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
+                    <div class="ff-row">
+                        <div class="ff-col-6 ff-mb-3">
                             <p><strong>{% trans "Created By" %}:</strong> {{ object.created_by|default:"-" }}</p>
                         </div>
-                        <div class="col-md-6 mb-3">
+                        <div class="ff-col-6 ff-mb-3">
                             <p><strong>{% trans "Created At" %}:</strong> {{ object.created_at|date:"Y-m-d H:i:s" }}</p>
                         </div>
                     </div>

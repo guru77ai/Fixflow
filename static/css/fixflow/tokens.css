@@ -1,0 +1,183 @@
+/* ============================================================
+   FixFlow Design System — Semantic tokens (Phase 2)
+   Loaded BEFORE Fomantic and fixflow.css.
+   Light and dark themes share the same semantic token model;
+   raw palette values appear only here.
+   ============================================================ */
+
+/* ---------- Self-hosted fonts ---------- */
+@font-face {
+    font-family: 'Manrope';
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url('../../fonts/manrope-400-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: 'Noto Sans Arabic';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('../../fonts/notosansarabic-400-arabic.woff2') format('woff2');
+    unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC, U+200C-200E, U+2010-2011;
+}
+
+/* ---------- Raw palette ---------- */
+:root {
+    /* Brand */
+    --ff-navy-950: #101D32;
+    --ff-navy-900: #15243A;
+    --ff-navy-800: #1D304B;
+    --ff-navy-700: #27405F;
+    --ff-blue-600: #2677F5;
+    --ff-blue-500: #438BFF;
+    --ff-blue-100: #DBE9FE;
+    --ff-orange-500: #F28A32;
+    --ff-orange-100: #FDEBD8;
+
+    /* Neutrals */
+    --ff-neutral-50:  #F7F9FC;
+    --ff-neutral-100: #EEF2F7;
+    --ff-neutral-200: #E1E7EF;
+    --ff-neutral-300: #C9D3E0;
+    --ff-neutral-400: #94A3B8;
+    --ff-neutral-500: #64748B;
+    --ff-neutral-700: #344256;
+    --ff-neutral-900: #172235;
+
+    /* Semantic */
+    --ff-green-600: #178A50;
+    --ff-green-100: #D9F2E4;
+    --ff-red-600:   #D64550;
+    --ff-red-100:   #FBE1E3;
+    --ff-amber-600: #B97A0F;
+    --ff-amber-100: #FCF0D3;
+    --ff-cyan-600:  #0E7C9B;
+    --ff-cyan-100:  #D8F0F7;
+
+    /* Motion */
+    --ff-duration-fast: 120ms;
+    --ff-duration-base: 180ms;
+    --ff-ease: cubic-bezier(0.2, 0, 0, 1);
+
+    /* Elevation */
+    --ff-shadow-1: 0 1px 2px rgba(16, 29, 50, 0.06);
+    --ff-shadow-2: 0 2px 8px rgba(16, 29, 50, 0.10);
+    --ff-shadow-3: 0 8px 24px rgba(16, 29, 50, 0.16);
+
+    /* Radii */
+    --ff-radius-sm: 6px;
+    --ff-radius-md: 10px;
+    --ff-radius-lg: 14px;
+
+    /* Layout */
+    --ff-sidebar-width: 264px;
+    --ff-sidebar-collapsed-width: 72px;
+    --ff-topbar-height: 60px;
+    --ff-z-sidebar: 40;
+    --ff-z-topbar: 30;
+    --ff-z-dropdown: 100;
+    --ff-z-modal: 1000;
+}
+
+/* ---------- Light theme (default) ---------- */
+:root,
+:root[data-theme="light"] {
+    color-scheme: light;
+
+    --ff-surface-page:   var(--ff-neutral-50);
+    --ff-surface-card:   #FFFFFF;
+    --ff-surface-muted:  var(--ff-neutral-100);
+    --ff-surface-hover:  var(--ff-neutral-100);
+    --ff-surface-shell:  var(--ff-navy-900);
+    --ff-surface-shell-hover: var(--ff-navy-800);
+
+    --ff-text-primary:   var(--ff-neutral-900);
+    --ff-text-secondary: var(--ff-neutral-700);
+    --ff-text-muted:     var(--ff-neutral-500);
+    --ff-text-on-shell:  #DCE5F1;
+    --ff-text-on-shell-muted: #9FB0C7;
+
+    --ff-border-subtle:  var(--ff-neutral-200);
+    --ff-border-strong:  var(--ff-neutral-300);
+
+    --ff-action-primary:        var(--ff-blue-600);
+    --ff-action-primary-hover:  var(--ff-blue-500);
+    --ff-action-on-primary:     #FFFFFF;
+    --ff-action-accent:         var(--ff-orange-500);
+    --ff-focus-ring:            rgba(38, 119, 245, 0.35);
+
+    --ff-status-success:        var(--ff-green-600);
+    --ff-status-success-bg:     var(--ff-green-100);
+    --ff-status-warning:        var(--ff-amber-600);
+    --ff-status-warning-bg:     var(--ff-amber-100);
+    --ff-status-danger:         var(--ff-red-600);
+    --ff-status-danger-bg:      var(--ff-red-100);
+    --ff-status-info:           var(--ff-cyan-600);
+    --ff-status-info-bg:        var(--ff-cyan-100);
+    --ff-status-neutral:        var(--ff-neutral-700);
+    --ff-status-neutral-bg:     var(--ff-neutral-100);
+}
+
+/* ---------- Dark theme ---------- */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --ff-surface-page:   var(--ff-navy-950);
+    --ff-surface-card:   var(--ff-navy-800);
+    --ff-surface-muted:  var(--ff-navy-900);
+    --ff-surface-hover:  var(--ff-navy-700);
+    --ff-surface-shell:  #0C1626;
+    --ff-surface-shell-hover: var(--ff-navy-800);
+
+    --ff-text-primary:   #E8EEF7;
+    --ff-text-secondary: #B7C4D6;
+    --ff-text-muted:     #8296B1;
+    --ff-text-on-shell:  #DCE5F1;
+    --ff-text-on-shell-muted: #9FB0C7;
+
+    --ff-border-subtle:  #2A3D5C;
+    --ff-border-strong:  #3A517A;
+
+    --ff-action-primary:        var(--ff-blue-500);
+    --ff-action-primary-hover:  #6BA2FF;
+    --ff-action-on-primary:     #0B1830;
+    --ff-focus-ring:            rgba(67, 139, 255, 0.45);
+
+    --ff-status-success:        #4CC38A;
+    --ff-status-success-bg:     rgba(76, 195, 138, 0.14);
+    --ff-status-warning:        #E8B341;
+    --ff-status-warning-bg:     rgba(232, 179, 65, 0.14);
+    --ff-status-danger:         #F26D79;
+    --ff-status-danger-bg:      rgba(242, 109, 121, 0.14);
+    --ff-status-info:           #53B8DA;
+    --ff-status-info-bg:        rgba(83, 184, 218, 0.14);
+    --ff-status-neutral:        #B7C4D6;
+    --ff-status-neutral-bg:     rgba(183, 196, 214, 0.12);
+}
+
+/* ---------- Typography scale ---------- */
+:root {
+    --ff-font-sans: 'Manrope', 'Noto Sans Arabic', -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --ff-text-xs: 0.75rem;    /* 12px — helper text */
+    --ff-text-sm: 0.8125rem;  /* 13px — dense table content */
+    --ff-text-md: 0.875rem;   /* 14px — body, forms */
+    --ff-text-lg: 1rem;       /* 16px — section titles, KPI labels */
+    --ff-text-xl: 1.25rem;    /* 20px — page titles */
+    --ff-text-2xl: 1.5rem;    /* 24px — KPI numerals */
+    --ff-leading-tight: 1.25;
+    --ff-leading-normal: 1.5;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --ff-duration-fast: 0ms;
+        --ff-duration-base: 0ms;
+    }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

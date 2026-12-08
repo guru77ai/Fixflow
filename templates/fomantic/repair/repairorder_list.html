@@ -1,0 +1,141 @@
+{% extends 'fomantic/base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Repair Orders" %} - FixSoftRepair Pro{% endblock %}
+
+{% block page_header %}
+<header class="ff-page-header" style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
+    <div>
+        <h1 class="ff-title">{% trans "Repair Orders" %}</h1>
+        <p class="ff-subtitle">
+            {% blocktrans count counter=page_obj.paginator.count %}{{ counter }} order{% plural %}{{ counter }} orders{% endblocktrans %}
+        </p>
+    </div>
+    <div class="ff-page-actions">
+        <a href="{% url 'repair:repairorder_create' %}" class="ui primary button">
+            <i class="bi bi-plus-lg icon" aria-hidden="true"></i> {% trans "New Repair Order" %}
+        </a>
+    </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="ff-kpi-grid" style="margin-bottom:16px">
+    <div class="ui segment ff-kpi">
+        <div class="ff-kpi-label">{% trans "In progress" %}</div>
+        <div class="ff-kpi-value">{{ stats.in_progress|default:0 }}</div>
+    </div>
+    <div class="ui segment ff-kpi">
+        <div class="ff-kpi-label">{% trans "Pending" %}</div>
+        <div class="ff-kpi-value">{{ stats.pending|default:0 }}</div>
+    </div>
+    <div class="ui segment ff-kpi">
+        <div class="ff-kpi-label">{% trans "Overdue" %}</div>
+        <div class="ff-kpi-value">{{ stats.overdue|default:0 }}</div>
+    </div>
+    <div class="ui segment ff-kpi">
+        <div class="ff-kpi-label">{% trans "Urgent" %}</div>
+        <div class="ff-kpi-value">{{ stats.urgent|default:0 }}</div>
+    </div>
+</div>
+
+<div class="ui segment">
+    <form class="ui form ff-filter-bar" method="get" aria-label="{% trans 'Filter repair orders' %}">
+        <div class="four fields" style="align-items:flex-end">
+            <div class="field">
+                <label for="ff-search">{% trans "Search" %}</label>
+                <input type="search" id="ff-search" name="search" value="{{ request.GET.search|default:'' }}"
+                       placeholder="{% trans 'Order number, customer, device…' %}">
+            </div>
+            <div class="field">
+                <label for="ff-status">{% trans "Status" %}</label>
+                <select id="ff-status" name="status" class="ui dropdown">
+                    <option value="">{% trans "All statuses" %}</option>
+                    {% for status in statuses %}
+                        <option value="{{ status.pk }}" {% if request.GET.status == status.pk|stringformat:"s" %}selected{% endif %}>{{ status.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label for="ff-priority">{% trans "Priority" %}</label>
+                <select id="ff-priority" name="priority" class="ui dropdown">
+                    <option value="">{% trans "All priorities" %}</option>
+                    {% for priority in priorities %}
+                        <option value="{{ priority.pk }}" {% if request.GET.priority == priority.pk|stringformat:"s" %}selected{% endif %}>{{ priority.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <button type="submit" class="ui basic button"><i class="bi bi-funnel icon" aria-hidden="true"></i> {% trans "Apply" %}</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="ui segment">
+    <table class="ui table">
+        <thead>
+            <tr>
+                <th scope="col">{% trans "Order" %}</th>
+                <th scope="col">{% trans "Customer" %}</th>
+                <th scope="col">{% trans "Device" %}</th>
+                <th scope="col">{% trans "Status" %}</th>
+                <th scope="col">{% trans "Priority" %}</th>
+                <th scope="col">{% trans "Technician" %}</th>
+                <th scope="col">{% trans "Promised" %}</th>
+                <th scope="col" class="right aligned">{% trans "Total" %}</th>
+                <th scope="col"><span class="visually-hidden">{% trans "Actions" %}</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in repair_orders %}
+            <tr>
+                <td class="mono">{{ order.order_number }}</td>
+                <td>{{ order.customer }}</td>
+                <td>{{ order.device_display }}</td>
+                <td>
+                    {% if order.status.code == 'completed' or order.status.code == 'delivered' %}
+                        <span class="ff-status success">{{ order.status.name }}</span>
+                    {% elif order.status.code == 'cancelled' %}
+                        <span class="ff-status danger">{{ order.status.name }}</span>
+                    {% elif order.status.code == 'in_progress' %}
+                        <span class="ff-status info">{{ order.status.name }}</span>
+                    {% else %}
+                        <span class="ff-status warning">{{ order.status.name }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="ff-status {% if order.is_urgent %}danger{% else %}neutral{% endif %}">
+                        {{ order.priority.name }}{% if order.is_urgent %} · {% trans "Urgent" %}{% endif %}
+                    </span>
+                </td>
+                <td>{{ order.assigned_to|default:"—" }}</td>
+                <td>
+                    {% if order.is_overdue %}
+                        <span class="ff-status danger">{{ order.promised_date|date:"SHORT_DATE_FORMAT" }}</span>
+                    {% else %}
+                        {{ order.promised_date|date:"SHORT_DATE_FORMAT"|default:"—" }}
+                    {% endif %}
+                </td>
+                <td class="right aligned">{{ order.final_amount|floatformat:2 }}</td>
+                <td class="ff-row-actions">
+                    <a href="{% url 'repair:repairorder_detail' order.pk %}" class="ui tiny basic button" aria-label="{% blocktrans with number=order.order_number %}View {{ number }}{% endblocktrans %}"><i class="bi bi-eye"></i></a>
+                    <a href="{% url 'repair:repairorder_update' order.pk %}" class="ui tiny basic button" aria-label="{% blocktrans with number=order.order_number %}Edit {{ number }}{% endblocktrans %}"><i class="bi bi-pencil"></i></a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="9">
+                    <div class="ff-empty">
+                        <i class="bi bi-inbox icon" aria-hidden="true"></i>
+                        <div class="title">{% trans "No repair orders found" %}</div>
+                        <div>{% trans "Try adjusting your search or filters." %}</div>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% with querystring=filter_querystring %}{% include 'fomantic/components/pagination.html' %}{% endwith %}
+</div>
+{% endblock %}

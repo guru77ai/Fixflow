@@ -1,77 +1,77 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{{ organization.name }}{% endblock %}
 
 {% block page_header %}
-<div class="page-header d-flex justify-content-between align-items-center">
+<div class="page-header ff-flex ff-between ff-items-center">
     <div>
         <h1 class="page-title">{{ organization.name }}</h1>
         <p class="page-subtitle">
             {% trans "Organization" %} #{{ organization.code }} |
             {% trans "Status" %}: 
-            <span class="badge {% if organization.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+            <span class="ff-status {% if organization.is_active %}bg-success{% else %}bg-secondary{% endif %}">
                 {% if organization.is_active %}{% trans "Active" %}{% else %}{% trans "Inactive" %}{% endif %}
             </span>
         </p>
     </div>
-    <div class="btn-group" role="group">
-        <a href="{% url 'organizations:organization_edit' organization.id %}" class="btn btn-primary">
-            <i class="bi bi-pencil me-2"></i>{% trans "Edit" %}
+    <div class="ff-btn-group" role="group">
+        <a href="{% url 'organizations:organization_edit' organization.id %}" class="ui primary button">
+            <i class="bi bi-pencil ff-me-2"></i>{% trans "Edit" %}
         </a>
-        <a href="{% url 'organizations:organization_list' %}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-2"></i>{% trans "Back" %}
+        <a href="{% url 'organizations:organization_list' %}" class="ui basic button">
+            <i class="bi bi-arrow-left ff-me-2"></i>{% trans "Back" %}
         </a>
     </div>
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="row">
+<div class="ff-container ff-px-4">
+    <div class="ff-row">
         <!-- Organization Profile Card -->
-        <div class="col-lg-4 col-md-12 mb-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="text-center mb-4">
-                        <div class="avatar-lg mx-auto mb-3">
+        <div class="ff-col-4 ff-col-12 ff-mb-4">
+            <div class="ui segment ff-h-full">
+                <div >
+                    <div class="ff-text-center ff-mb-4">
+                        <div class="avatar-lg ff-mx-auto ff-mb-3">
                             {% if organization.logo %}
-                            <img src="{{ organization.logo }}" alt="{{ organization.name }}" class="rounded-circle w-100 h-100">
+                            <img src="{{ organization.logo }}" alt="{{ organization.name }}" class="ff-rounded-circle ff-w-full ff-h-full">
                             {% else %}
-                            <div class="rounded-circle bg-primary bg-opacity-10 d-flex align-items-center justify-content-center w-100 h-100">
-                                <span class="text-primary fs-1">{{ organization.name|slice:":1"|upper }}</span>
+                            <div class="ff-rounded-circle info ff-flex ff-items-center ff-justify-center ff-w-full ff-h-full">
+                                <span class="ff-text-info ff-fs-xl">{{ organization.name|slice:":1"|upper }}</span>
                             </div>
                             {% endif %}
                         </div>
-                        <h4 class="mb-1">{{ organization.name }}</h4>
-                        <p class="text-muted mb-3">{{ organization.code }}</p>
+                        <h4 class="ff-mb-1">{{ organization.name }}</h4>
+                        <p class="ff-muted ff-mb-3">{{ organization.code }}</p>
                         
                         {% if organization.legal_name %}
-                        <p class="text-muted small mb-3">{{ organization.legal_name }}</p>
+                        <p class="ff-muted ff-small ff-mb-3">{{ organization.legal_name }}</p>
                         {% endif %}
                     </div>
                     
-                    <div class="d-grid gap-2 mb-4">
+                    <div class="ff-d-grid ff-gap-2 ff-mb-4">
                         {% if organization.phone %}
-                        <a href="tel:{{ organization.phone }}" class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-telephone me-2"></i>{{ organization.phone }}
+                        <a href="tel:{{ organization.phone }}" class="ui basic tiny button">
+                            <i class="bi bi-telephone ff-me-2"></i>{{ organization.phone }}
                         </a>
                         {% endif %}
                         {% if organization.email %}
-                        <a href="mailto:{{ organization.email }}" class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-envelope me-2"></i>{{ organization.email }}
+                        <a href="mailto:{{ organization.email }}" class="ui basic tiny button">
+                            <i class="bi bi-envelope ff-me-2"></i>{{ organization.email }}
                         </a>
                         {% endif %}
                         {% if organization.website %}
-                        <a href="{{ organization.website }}" class="btn btn-outline-primary btn-sm" target="_blank">
-                            <i class="bi bi-globe me-2"></i>{% trans "Website" %}
+                        <a href="{{ organization.website }}" class="ui basic tiny button" target="_blank">
+                            <i class="bi bi-globe ff-me-2"></i>{% trans "Website" %}
                         </a>
                         {% endif %}
                     </div>
                     
-                    <div class="mb-4">
-                        <h6 class="text-muted mb-3">{% trans "Address" %}</h6>
-                        <p class="mb-0">
+                    <div class="ff-mb-4">
+                        <h6 class="ff-muted ff-mb-3">{% trans "Address" %}</h6>
+                        <p class="ff-mb-0">
                             {{ organization.address|default:"-" }}<br>
                             {% if organization.city %}{{ organization.city }}, {% endif %}
                             {% if organization.state %}{{ organization.state }}, {% endif %}
@@ -80,21 +80,21 @@
                         </p>
                     </div>
                     
-                    <div class="mb-4">
-                        <h6 class="text-muted mb-3">{% trans "Industry" %}</h6>
-                        <p class="mb-0">{{ organization.industry|default:"-" }}</p>
+                    <div class="ff-mb-4">
+                        <h6 class="ff-muted ff-mb-3">{% trans "Industry" %}</h6>
+                        <p class="ff-mb-0">{{ organization.industry|default:"-" }}</p>
                     </div>
                     
                     <div>
-                        <h6 class="text-muted mb-3">{% trans "Statistics" %}</h6>
-                        <div class="row text-center">
-                            <div class="col-6 mb-2">
-                                <div class="h4 mb-0">{{ organization.next_invoice_number|default:0 }}</div>
-                                <small class="text-muted">{% trans "Next Invoice" %}</small>
+                        <h6 class="ff-muted ff-mb-3">{% trans "Statistics" %}</h6>
+                        <div class="ff-row ff-text-center">
+                            <div class="ff-col-6 ff-mb-2">
+                                <div class="h4 ff-mb-0">{{ organization.next_invoice_number|default:0 }}</div>
+                                <small class="ff-muted">{% trans "Next Invoice" %}</small>
                             </div>
-                            <div class="col-6 mb-2">
-                                <div class="h4 mb-0">{{ organization.next_repair_number|default:0 }}</div>
-                                <small class="text-muted">{% trans "Next Repair" %}</small>
+                            <div class="ff-col-6 ff-mb-2">
+                                <div class="h4 ff-mb-0">{{ organization.next_repair_number|default:0 }}</div>
+                                <small class="ff-muted">{% trans "Next Repair" %}</small>
                             </div>
                         </div>
                     </div>
@@ -103,43 +103,43 @@
         </div>
         
         <!-- Organization Details Tabs -->
-        <div class="col-lg-8 col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <ul class="nav nav-tabs card-header-tabs" id="organizationTabs" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" 
-                                    data-bs-target="#overview" type="button" role="tab">
-                                <i class="bi bi-house me-2"></i>{% trans "Overview" %}
+        <div class="ff-col-8 ff-col-12">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <ul class="ff-tabs" id="organizationTabs" role="tablist">
+                        <li  role="presentation">
+                            <button class="ff-tab-link active" id="overview-tab" data-ff="tab" 
+                                    data-ff-target="#overview" type="button" role="tab">
+                                <i class="bi bi-house ff-me-2"></i>{% trans "Overview" %}
                             </button>
                         </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="settings-tab" data-bs-toggle="tab" 
-                                    data-bs-target="#settings" type="button" role="tab">
-                                <i class="bi bi-gear me-2"></i>{% trans "Settings" %}
+                        <li  role="presentation">
+                            <button class="ff-tab-link" id="settings-tab" data-ff="tab" 
+                                    data-ff-target="#settings" type="button" role="tab">
+                                <i class="bi bi-gear ff-me-2"></i>{% trans "Settings" %}
                             </button>
                         </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="tax-tab" data-bs-toggle="tab" 
-                                    data-bs-target="#tax" type="button" role="tab">
-                                <i class="bi bi-receipt me-2"></i>{% trans "Tax & Legal" %}
+                        <li  role="presentation">
+                            <button class="ff-tab-link" id="tax-tab" data-ff="tab" 
+                                    data-ff-target="#tax" type="button" role="tab">
+                                <i class="bi bi-receipt ff-me-2"></i>{% trans "Tax & Legal" %}
                             </button>
                         </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="notes-tab" data-bs-toggle="tab" 
-                                    data-bs-target="#notes" type="button" role="tab">
-                                <i class="bi bi-sticky me-2"></i>{% trans "Notes" %}
+                        <li  role="presentation">
+                            <button class="ff-tab-link" id="notes-tab" data-ff="tab" 
+                                    data-ff-target="#notes" type="button" role="tab">
+                                <i class="bi bi-sticky ff-me-2"></i>{% trans "Notes" %}
                             </button>
                         </li>
                     </ul>
                 </div>
-                <div class="card-body">
+                <div >
                     <div class="tab-content" id="organizationTabsContent">
                         <!-- Overview Tab -->
-                        <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                        <div class="ff-tab-pane active" id="overview" role="tabpanel">
                             <h5>{% trans "Basic Information" %}</h5>
-                            <div class="table-responsive">
-                                <table class="table table-sm table-borderless">
+                            <div class="ff-table-wrap">
+                                <table class="ui table compact">
                                     <tbody>
                                         <tr>
                                             <th width="40%">{% trans "Organization Name" %}:</th>
@@ -164,7 +164,7 @@
                                         <tr>
                                             <th>{% trans "Status" %}:</th>
                                             <td>
-                                                <span class="badge {% if organization.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                                <span class="ff-status {% if organization.is_active %}bg-success{% else %}bg-secondary{% endif %}">
                                                     {% if organization.is_active %}{% trans "Active" %}{% else %}{% trans "Inactive" %}{% endif %}
                                                 </span>
                                             </td>
@@ -173,9 +173,9 @@
                                 </table>
                             </div>
                             
-                            <h5 class="mt-4">{% trans "Contact Information" %}</h5>
-                            <div class="table-responsive">
-                                <table class="table table-sm table-borderless">
+                            <h5 class="ff-mt-4">{% trans "Contact Information" %}</h5>
+                            <div class="ff-table-wrap">
+                                <table class="ui table compact">
                                     <tbody>
                                         <tr>
                                             <th width="40%">{% trans "Phone" %}:</th>
@@ -199,10 +199,10 @@
                         </div>
                         
                         <!-- Settings Tab -->
-                        <div class="tab-pane fade" id="settings" role="tabpanel">
+                        <div class="ff-tab-pane" id="settings" role="tabpanel">
                             <h5>{% trans "Localization Settings" %}</h5>
-                            <div class="table-responsive">
-                                <table class="table table-sm table-borderless">
+                            <div class="ff-table-wrap">
+                                <table class="ui table compact">
                                     <tbody>
                                         <tr>
                                             <th width="40%">{% trans "Currency" %}:</th>
@@ -224,9 +224,9 @@
                                 </table>
                             </div>
                             
-                            <h5 class="mt-4">{% trans "Invoice & Document Settings" %}</h5>
-                            <div class="table-responsive">
-                                <table class="table table-sm table-borderless">
+                            <h5 class="ff-mt-4">{% trans "Invoice & Document Settings" %}</h5>
+                            <div class="ff-table-wrap">
+                                <table class="ui table compact">
                                     <tbody>
                                         <tr>
                                             <th width="40%">{% trans "Invoice Prefix" %}:</th>
@@ -248,9 +248,9 @@
                                 </table>
                             </div>
                             
-                            <h5 class="mt-4">{% trans "Accounting Settings" %}</h5>
-                            <div class="table-responsive">
-                                <table class="table table-sm table-borderless">
+                            <h5 class="ff-mt-4">{% trans "Accounting Settings" %}</h5>
+                            <div class="ff-table-wrap">
+                                <table class="ui table compact">
                                     <tbody>
                                         <tr>
                                             <th width="40%">{% trans "Accounting Method" %}:</th>
@@ -266,10 +266,10 @@
                         </div>
                         
                         <!-- Tax & Legal Tab -->
-                        <div class="tab-pane fade" id="tax" role="tabpanel">
+                        <div class="ff-tab-pane" id="tax" role="tabpanel">
                             <h5>{% trans "Tax Information" %}</h5>
-                            <div class="table-responsive">
-                                <table class="table table-sm table-borderless">
+                            <div class="ff-table-wrap">
+                                <table class="ui table compact">
                                     <tbody>
                                         <tr>
                                             <th width="40%">{% trans "Tax Identification Number" %}:</th>
@@ -283,9 +283,9 @@
                                 </table>
                             </div>
                             
-                            <h5 class="mt-4">{% trans "License Information" %}</h5>
-                            <div class="table-responsive">
-                                <table class="table table-sm table-borderless">
+                            <h5 class="ff-mt-4">{% trans "License Information" %}</h5>
+                            <div class="ff-table-wrap">
+                                <table class="ui table compact">
                                     <tbody>
                                         <tr>
                                             <th width="40%">{% trans "License ID" %}:</th>
@@ -301,17 +301,17 @@
                         </div>
                         
                         <!-- Notes Tab -->
-                        <div class="tab-pane fade" id="notes" role="tabpanel">
-                            <div class="mb-3">
+                        <div class="ff-tab-pane" id="notes" role="tabpanel">
+                            <div class="ff-mb-3">
                                 <h5>{% trans "Notes" %}</h5>
                                 {% if organization.notes %}
-                                <div class="card">
-                                    <div class="card-body">
-                                        <p class="mb-0">{{ organization.notes }}</p>
+                                <div class="ui segment">
+                                    <div >
+                                        <p class="ff-mb-0">{{ organization.notes }}</p>
                                     </div>
                                 </div>
                                 {% else %}
-                                <p class="text-muted text-center py-4">
+                                <p class="ff-muted ff-text-center ff-py-4">
                                     {% trans "No notes for this organization." %}
                                 </p>
                                 {% endif %}

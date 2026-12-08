@@ -1,81 +1,81 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Customers" %}{% endblock %}
 
 {% block page_header %}
-<div class="page-header d-flex justify-content-between align-items-center">
+<div class="page-header ff-flex ff-between ff-items-center">
     <div>
         <h1 class="page-title">{% trans "Customers" %}</h1>
         <p class="page-subtitle">{% trans "Manage all customers and their information" %}</p>
     </div>
     <div>
-        <a href="{% url 'crm:customer_create' %}" class="btn btn-primary">
-            <i class="bi bi-plus-circle me-2"></i>{% trans "Add Customer" %}
+        <a href="{% url 'crm:customer_create' %}" class="ui primary button">
+            <i class="bi bi-plus-circle ff-me-2"></i>{% trans "Add Customer" %}
         </a>
     </div>
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
+<div class="ff-container ff-px-4">
     <!-- Stats Cards -->
-    <div class="row mb-4">
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card stat-card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+    <div class="ff-row ff-mb-4">
+        <div class="ff-col-3 ff-col-6 ff-mb-3">
+            <div class="ui segment ff-kpi ff-h-full">
+                <div >
+                    <div class="ff-flex ff-items-center">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-people-fill"></i>
                         </div>
-                        <div class="ms-3">
-                            <h6 class="stat-label mb-1">{% trans "Total Customers" %}</h6>
-                            <h3 class="stat-value mb-0">{{ stats.total_customers|default:0 }}</h3>
+                        <div class="ff-ms-3">
+                            <h6 class="ff-kpi-label ff-mb-1">{% trans "Total Customers" %}</h6>
+                            <h3 class="ff-kpi-value ff-mb-0">{{ stats.total_customers|default:0 }}</h3>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card stat-card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="stat-icon bg-success bg-opacity-10 text-success">
+        <div class="ff-col-3 ff-col-6 ff-mb-3">
+            <div class="ui segment ff-kpi ff-h-full">
+                <div >
+                    <div class="ff-flex ff-items-center">
+                        <div class="ff-kpi-icon success ff-text-success">
                             <i class="bi bi-check-circle-fill"></i>
                         </div>
-                        <div class="ms-3">
-                            <h6 class="stat-label mb-1">{% trans "Active" %}</h6>
-                            <h3 class="stat-value mb-0">{{ stats.active_customers|default:0 }}</h3>
+                        <div class="ff-ms-3">
+                            <h6 class="ff-kpi-label ff-mb-1">{% trans "Active" %}</h6>
+                            <h3 class="ff-kpi-value ff-mb-0">{{ stats.active_customers|default:0 }}</h3>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card stat-card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+        <div class="ff-col-3 ff-col-6 ff-mb-3">
+            <div class="ui segment ff-kpi ff-h-full">
+                <div >
+                    <div class="ff-flex ff-items-center">
+                        <div class="ff-kpi-icon warning ff-text-warning">
                             <i class="bi bi-clock-fill"></i>
                         </div>
-                        <div class="ms-3">
-                            <h6 class="stat-label mb-1">{% trans "Pending" %}</h6>
-                            <h3 class="stat-value mb-0">{{ stats.pending_customers|default:0 }}</h3>
+                        <div class="ff-ms-3">
+                            <h6 class="ff-kpi-label ff-mb-1">{% trans "Pending" %}</h6>
+                            <h3 class="ff-kpi-value ff-mb-0">{{ stats.pending_customers|default:0 }}</h3>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card stat-card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="stat-icon bg-info bg-opacity-10 text-info">
+        <div class="ff-col-3 ff-col-6 ff-mb-3">
+            <div class="ui segment ff-kpi ff-h-full">
+                <div >
+                    <div class="ff-flex ff-items-center">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-people-fill"></i>
                         </div>
-                        <div class="ms-3">
-                            <h6 class="stat-label mb-1">{% trans "New This Month" %}</h6>
-                            <h3 class="stat-value mb-0">{{ stats.new_this_month|default:0 }}</h3>
+                        <div class="ff-ms-3">
+                            <h6 class="ff-kpi-label ff-mb-1">{% trans "New This Month" %}</h6>
+                            <h3 class="ff-kpi-value ff-mb-0">{{ stats.new_this_month|default:0 }}</h3>
                         </div>
                     </div>
                 </div>
@@ -84,22 +84,22 @@
     </div>
 
     <!-- Filters and Search -->
-    <div class="card mb-4">
-        <div class="card-body">
-            <form method="get" class="row g-3">
-                <div class="col-md-4">
-                    <label for="search" class="form-label">{% trans "Search" %}</label>
-                    <div class="input-group">
-                        <input type="text" class="form-control" id="search" name="search" 
+    <div class="ui segment ff-mb-4">
+        <div >
+            <form method="get" class="ui form ff-row">
+                <div class="ff-col-4">
+                    <label for="search" >{% trans "Search" %}</label>
+                    <div class="ff-input-group">
+                        <input type="text"  id="search" name="search" 
                                value="{{ request.GET.search }}" placeholder="{% trans 'Name, phone, or email' %}">
-                        <button class="btn btn-outline-secondary" type="submit">
+                        <button class="ui basic button" type="submit">
                             <i class="bi bi-search"></i>
                         </button>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <label for="status" class="form-label">{% trans "Status" %}</label>
-                    <select class="form-select" id="status" name="status">
+                <div class="ff-col-3">
+                    <label for="status" >{% trans "Status" %}</label>
+                    <select  id="status" name="status">
                         <option value="">{% trans "All Statuses" %}</option>
                         {% for choice in status_choices %}
                         <option value="{{ choice.0 }}" {% if request.GET.status == choice.0 %}selected{% endif %}>
@@ -108,16 +108,16 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label">&nbsp;</label>
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-funnel me-2"></i>{% trans "Apply Filters" %}
+                <div class="ff-col-3">
+                    <label >&nbsp;</label>
+                    <button type="submit" class="ui primary button">
+                        <i class="bi bi-funnel ff-me-2"></i>{% trans "Apply Filters" %}
                     </button>
                 </div>
-                <div class="col-md-2">
-                    <label class="form-label">&nbsp;</label>
-                    <a href="{% url 'crm:customer_list' %}" class="btn btn-outline-secondary w-100">
-                        <i class="bi bi-x-circle me-2"></i>{% trans "Clear" %}
+                <div class="ff-col-2">
+                    <label >&nbsp;</label>
+                    <a href="{% url 'crm:customer_list' %}" class="ui basic button">
+                        <i class="bi bi-x-circle ff-me-2"></i>{% trans "Clear" %}
                     </a>
                 </div>
             </form>
@@ -125,19 +125,19 @@
     </div>
 
     <!-- Customers Table -->
-    <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="card-title mb-0">{% trans "Customers" %} ({{ paginator.count }})</h5>
+    <div class="ui segment">
+        <div class="ff-seg-head ff-flex ff-between ff-items-center">
+            <h5 class="ff-seg-title ff-mb-0">{% trans "Customers" %} ({{ paginator.count }})</h5>
             <div>
-                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="{% trans 'Export' %}">
+                <button class="ui tiny basic button" title="{% trans 'Export' %}">
                     <i class="bi bi-download"></i>
                 </button>
             </div>
         </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
+        <div class="ff-p-0">
+            <div class="ff-table-wrap">
+                <table class="ui table ff-mb-0">
+                    <thead >
                         <tr>
                             <th>{% trans "ID" %}</th>
                             <th>{% trans "Name" %}</th>
@@ -154,38 +154,34 @@
                         <tr>
                             <td>{{ customer.customer_number|default:customer.pk }}</td>
                             <td>
-                                <a href="{% url 'crm:customer_detail' customer.pk %}" class="text-decoration-none">
+                                <a href="{% url 'crm:customer_detail' customer.pk %}" class="ff-no-underline">
                                     {{ customer.full_name }}
                                 </a>
                                 {% if customer.is_vip %}
-                                <span class="badge bg-warning text-dark ms-2">VIP</span>
+                                <span class="ff-status warning ff-text-primary ff-ms-2">VIP</span>
                                 {% endif %}
                             </td>
                             <td>{{ customer.phone|default:"-" }}</td>
                             <td>{{ customer.email|default:"-" }}</td>
                             <td>
-                                <span class="badge 
-                                    {% if customer.status == 'active' %}bg-success
-                                    {% elif customer.status == 'inactive' %}bg-secondary
-                                    {% elif customer.status == 'pending' %}bg-warning
-                                    {% elif customer.status == 'blocked' %}bg-danger{% endif %}">
+                                <span class="ff-status {% if customer.status == 'active' %}bg-success elif 'inactive' %}bg-secondary 'pending' %}bg-warning 'blocked' %}bg-danger{% endif %}">
                                     {% trans customer.get_status_display %}
                                 </span>
                             </td>
                             <td>{{ customer.devices_count|default:0 }}</td>
                             <td>{{ customer.created_at|date:"Y-m-d" }}</td>
                             <td>
-                                <div class="btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'crm:customer_detail' customer.pk %}" 
-                                       class="btn btn-sm btn-outline-info" title="{% trans 'View' %}">
+                                       class="ui tiny basic button" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>
                                     </a>
                                     <a href="{% url 'crm:customer_edit' customer.pk %}" 
-                                       class="btn btn-sm btn-outline-primary" title="{% trans 'Edit' %}">
+                                       class="ui tiny basic button" title="{% trans 'Edit' %}">
                                         <i class="bi bi-pencil"></i>
                                     </a>
                                     <a href="{% url 'crm:customer_delete' customer.pk %}" 
-                                       class="btn btn-sm btn-outline-danger" title="{% trans 'Delete' %}">
+                                       class="ui tiny negative basic button" title="{% trans 'Delete' %}">
                                         <i class="bi bi-trash"></i>
                                     </a>
                                 </div>
@@ -193,7 +189,7 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="8" class="text-center text-muted py-4">
+                            <td colspan="8" class="ff-text-center ff-muted ff-py-4">
                                 {% trans "No customers found." %}
                             </td>
                         </tr>
@@ -202,19 +198,19 @@
                 </table>
             </div>
         </div>
-        <div class="card-footer">
+        <div class="ff-seg-foot">
             <!-- Pagination -->
             {% if is_paginated %}
             <nav aria-label="Page navigation">
-                <ul class="pagination justify-content-center mb-0">
+                <ul class="ff-pag ff-justify-center ff-mb-0">
                     {% if page_obj.has_previous %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                    <li class="ff-pag-item">
+                        <a class="ff-pag-link" href="?page=1{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
                             <i class="bi bi-chevron-double-left"></i>
                         </a>
                     </li>
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                    <li class="ff-pag-item">
+                        <a class="ff-pag-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
                             <i class="bi bi-chevron-left"></i>
                         </a>
                     </li>
@@ -222,10 +218,10 @@
                     
                     {% for num in page_obj.paginator.page_range %}
                     {% if page_obj.number == num %}
-                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    <li class="ff-pag-item active"><span class="ff-pag-link">{{ num }}</span></li>
                     {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ num }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                    <li class="ff-pag-item">
+                        <a class="ff-pag-link" href="?page={{ num }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
                             {{ num }}
                         </a>
                     </li>
@@ -233,13 +229,13 @@
                     {% endfor %}
                     
                     {% if page_obj.has_next %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                    <li class="ff-pag-item">
+                        <a class="ff-pag-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
                             <i class="bi bi-chevron-right"></i>
                         </a>
                     </li>
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+                    <li class="ff-pag-item">
+                        <a class="ff-pag-link" href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.search %}&search={{ request.GET.search }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
                             <i class="bi bi-chevron-double-right"></i>
                         </a>
                     </li>

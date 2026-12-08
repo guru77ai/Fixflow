@@ -1,81 +1,81 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Stock Transfers" %}{% endblock %}
 
 {% block page_header %}
-<div class="page-header d-flex justify-content-between align-items-center">
+<div class="page-header ff-flex ff-between ff-items-center">
     <div>
         <h1 class="page-title">{% trans "Stock Transfers" %}</h1>
         <p class="page-subtitle">{% trans "Manage inventory transfers between warehouses" %}</p>
     </div>
     <div>
-        <a href="{% url 'inventory:stocktransfer_form' %}" class="btn btn-primary">
-            <i class="bi bi-plus-circle me-2"></i>{% trans "Create Transfer" %}
+        <a href="{% url 'inventory:stocktransfer_form' %}" class="ui primary button">
+            <i class="bi bi-plus-circle ff-me-2"></i>{% trans "Create Transfer" %}
         </a>
     </div>
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
+<div class="ff-container ff-px-4">
     <!-- Stats Cards -->
-    <div class="row mb-4">
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card stat-card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="stat-icon bg-primary bg-opacity-10 text-primary">
-                            <i class="bi bi-truck-fill"></i>
-                        </div>
-                        <div class="ms-3">
-                            <h6 class="stat-label mb-1">{% trans "Total Transfers" %}</h6>
-                            <h3 class="stat-value mb-0">{{ object_list.count|default:0 }}</h3>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card stat-card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="stat-icon bg-warning bg-opacity-10 text-warning">
-                            <i class="bi bi-hourglass-split"></i>
-                        </div>
-                        <div class="ms-3">
-                            <h6 class="stat-label mb-1">{% trans "Pending" %}</h6>
-                            <h3 class="stat-value mb-0">{{ pending_count|default:0 }}</h3>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card stat-card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="stat-icon bg-info bg-opacity-10 text-info">
+    <div class="ff-row ff-mb-4">
+        <div class="ff-col-3 ff-col-6 ff-mb-3">
+            <div class="ui segment ff-kpi ff-h-full">
+                <div >
+                    <div class="ff-flex ff-items-center">
+                        <div class="ff-kpi-icon info ff-text-info">
                             <i class="bi bi-truck"></i>
                         </div>
-                        <div class="ms-3">
-                            <h6 class="stat-label mb-1">{% trans "In Transit" %}</h6>
-                            <h3 class="stat-value mb-0">{{ transit_count|default:0 }}</h3>
+                        <div class="ff-ms-3">
+                            <h6 class="ff-kpi-label ff-mb-1">{% trans "Total Transfers" %}</h6>
+                            <h3 class="ff-kpi-value ff-mb-0">{{ object_list.count|default:0 }}</h3>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card stat-card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="stat-icon bg-success bg-opacity-10 text-success">
+        <div class="ff-col-3 ff-col-6 ff-mb-3">
+            <div class="ui segment ff-kpi ff-h-full">
+                <div >
+                    <div class="ff-flex ff-items-center">
+                        <div class="ff-kpi-icon warning ff-text-warning">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                        <div class="ff-ms-3">
+                            <h6 class="ff-kpi-label ff-mb-1">{% trans "Pending" %}</h6>
+                            <h3 class="ff-kpi-value ff-mb-0">{{ pending_count|default:0 }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="ff-col-3 ff-col-6 ff-mb-3">
+            <div class="ui segment ff-kpi ff-h-full">
+                <div >
+                    <div class="ff-flex ff-items-center">
+                        <div class="ff-kpi-icon info ff-text-info">
+                            <i class="bi bi-truck"></i>
+                        </div>
+                        <div class="ff-ms-3">
+                            <h6 class="ff-kpi-label ff-mb-1">{% trans "In Transit" %}</h6>
+                            <h3 class="ff-kpi-value ff-mb-0">{{ transit_count|default:0 }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="ff-col-3 ff-col-6 ff-mb-3">
+            <div class="ui segment ff-kpi ff-h-full">
+                <div >
+                    <div class="ff-flex ff-items-center">
+                        <div class="ff-kpi-icon success ff-text-success">
                             <i class="bi bi-check-circle-fill"></i>
                         </div>
-                        <div class="ms-3">
-                            <h6 class="stat-label mb-1">{% trans "Completed" %}</h6>
-                            <h3 class="stat-value mb-0">{{ completed_count|default:0 }}</h3>
+                        <div class="ff-ms-3">
+                            <h6 class="ff-kpi-label ff-mb-1">{% trans "Completed" %}</h6>
+                            <h3 class="ff-kpi-value ff-mb-0">{{ completed_count|default:0 }}</h3>
                         </div>
                     </div>
                 </div>
@@ -84,22 +84,22 @@
     </div>
 
     <!-- Filters and Search -->
-    <div class="card mb-4">
-        <div class="card-body">
-            <form method="get" class="row g-3">
-                <div class="col-md-4">
-                    <label for="search" class="form-label">{% trans "Search" %}</label>
-                    <div class="input-group">
-                        <input type="text" class="form-control" id="search" name="search" 
+    <div class="ui segment ff-mb-4">
+        <div >
+            <form method="get" class="ui form ff-row">
+                <div class="ff-col-4">
+                    <label for="search" >{% trans "Search" %}</label>
+                    <div class="ff-input-group">
+                        <input type="text"  id="search" name="search" 
                                value="{{ request.GET.search }}" placeholder="{% trans 'Transfer number or notes' %}">
-                        <button class="btn btn-outline-secondary" type="submit">
+                        <button class="ui basic button" type="submit">
                             <i class="bi bi-search"></i>
                         </button>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <label for="status" class="form-label">{% trans "Status" %}</label>
-                    <select class="form-select" id="status" name="status">
+                <div class="ff-col-3">
+                    <label for="status" >{% trans "Status" %}</label>
+                    <select  id="status" name="status">
                         <option value="">{% trans "All Statuses" %}</option>
                         <option value="draft" {% if request.GET.status == 'draft' %}selected{% endif %}>
                             {% trans "Draft" %}
@@ -118,9 +118,9 @@
                         </option>
                     </select>
                 </div>
-                <div class="col-md-3">
-                    <label for="source_warehouse" class="form-label">{% trans "Source Warehouse" %}</label>
-                    <select class="form-select" id="source_warehouse" name="source_warehouse">
+                <div class="ff-col-3">
+                    <label for="source_warehouse" >{% trans "Source Warehouse" %}</label>
+                    <select  id="source_warehouse" name="source_warehouse">
                         <option value="">{% trans "All Warehouses" %}</option>
                         {% for warehouse in warehouses %}
                         <option value="{{ warehouse.pk }}" {% if request.GET.source_warehouse == warehouse.pk|stringformat:"s" %}selected{% endif %}>
@@ -129,10 +129,10 @@
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-md-2">
-                    <label class="form-label">&nbsp;</label>
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-funnel me-2"></i>{% trans "Apply" %}
+                <div class="ff-col-2">
+                    <label >&nbsp;</label>
+                    <button type="submit" class="ui primary button">
+                        <i class="bi bi-funnel ff-me-2"></i>{% trans "Apply" %}
                     </button>
                 </div>
             </form>
@@ -140,19 +140,19 @@
     </div>
 
     <!-- Stock Transfers Table -->
-    <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h5 class="card-title mb-0">{% trans "Stock Transfers" %} ({{ object_list.count|default:0 }})</h5>
+    <div class="ui segment">
+        <div class="ff-seg-head ff-flex ff-between ff-items-center">
+            <h5 class="ff-seg-title ff-mb-0">{% trans "Stock Transfers" %} ({{ object_list.count|default:0 }})</h5>
             <div>
-                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="{% trans 'Export' %}">
+                <button class="ui tiny basic button" title="{% trans 'Export' %}">
                     <i class="bi bi-download"></i>
                 </button>
             </div>
         </div>
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
+        <div class="ff-p-0">
+            <div class="ff-table-wrap">
+                <table class="ui table ff-mb-0">
+                    <thead >
                         <tr>
                             <th>{% trans "Transfer #" %}</th>
                             <th>{% trans "From" %}</th>
@@ -167,23 +167,23 @@
                         {% for transfer in object_list %}
                         <tr>
                             <td>
-                                <a href="{% url 'inventory:stocktransfer_detail' transfer.pk %}" class="text-decoration-none">
+                                <a href="{% url 'inventory:stocktransfer_detail' transfer.pk %}" class="ff-no-underline">
                                     {{ transfer.transfer_number }}
                                 </a>
                             </td>
                             <td>{{ transfer.source_warehouse.name }}</td>
                             <td>{{ transfer.destination_warehouse.name }}</td>
                             <td>
-                                <span class="badge bg-{{ transfer.get_status_display|lower }}">
+                                <span class="ff-status ff-{{ transfer.get_status_display|lower }}">
                                     {% trans transfer.get_status_display %}
                                 </span>
                             </td>
                             <td>{{ transfer.items.count|default:0 }}</td>
                             <td>{{ transfer.transfer_date|date:"Y-m-d"|default:"-" }}</td>
                             <td>
-                                <div class="btn-group btn-group-sm" role="group">
+                                <div class="ff-btn-group" role="group">
                                     <a href="{% url 'inventory:stocktransfer_detail' transfer.pk %}" 
-                                       class="btn btn-sm btn-outline-info" title="{% trans 'View' %}">
+                                       class="ui tiny basic button" title="{% trans 'View' %}">
                                         <i class="bi bi-eye"></i>
                                     </a>
                                 </div>
@@ -191,7 +191,7 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="7" class="text-center text-muted py-4">
+                            <td colspan="7" class="ff-text-center ff-muted ff-py-4">
                                 {% trans "No stock transfers found." %}
                             </td>
                         </tr>

@@ -1,6 +1,7 @@
 """
 Tests for POS frontend views.
 """
+from django.test import TestCase
 from django.urls import reverse
 
 from apps.core.tests.utils import TenantTestCaseMixin
@@ -8,7 +9,7 @@ from apps.crm.models import Customer
 from apps.pos.models import CashRegister, Sale
 
 
-class POSViewsTestCase(TenantTestCaseMixin):
+class POSViewsTestCase(TenantTestCaseMixin, TestCase):
 
     def setUp(self):
         self.login()

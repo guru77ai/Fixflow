@@ -1,4 +1,4 @@
-{% extends "base/base.html" %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Repair Priorities" %}{% endblock %}
@@ -9,21 +9,21 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">{% trans "Repair Priorities" %}</h3>
-                    <div class="card-tools">
-                        <a href="{% url 'repair:repair_priority_create' %}" class="btn btn-primary">
-                            <i class="fas fa-plus"></i> {% trans "Add Priority" %}
+<div class="ff-container">
+    <div class="ff-row">
+        <div class="ff-col-12">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h3 class="ff-seg-title">{% trans "Repair Priorities" %}</h3>
+                    <div class="ff-seg-tools">
+                        <a href="{% url 'repair:repair_priority_create' %}" class="ui primary button">
+                            <i class="bi bi-plus-lg"></i> {% trans "Add Priority" %}
                         </a>
                     </div>
                 </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-bordered table-hover" id="priorityTable">
+                <div >
+                    <div class="ff-table-wrap">
+                        <table class="ui table" id="priorityTable">
                             <thead>
                                 <tr>
                                     <th>{% trans "Name" %}</th>
@@ -41,17 +41,17 @@
                                     <td>{{ priority.code }}</td>
                                     <td>{{ priority.level }}</td>
                                     <td>
-                                        <span class="badge" style="background-color: {{ priority.color }}; color: white;">
+                                        <span class="ff-status" style="background-color: {{ priority.color }}; color: white;">
                                             {{ priority.color }}
                                         </span>
                                     </td>
                                     <td>{{ priority.estimated_hours }}</td>
                                     <td>
-                                        <a href="{% url 'repair:repair_priority_update' priority.uuid %}" class="btn btn-sm btn-warning">
-                                            <i class="fas fa-edit"></i>
+                                        <a href="{% url 'repair:repair_priority_update' priority.uuid %}" class="ui tiny basic button">
+                                            <i class="bi bi-pencil-square"></i>
                                         </a>
-                                        <a href="{% url 'repair:repair_priority_delete' priority.uuid %}" class="btn btn-sm btn-danger">
-                                            <i class="fas fa-trash"></i>
+                                        <a href="{% url 'repair:repair_priority_delete' priority.uuid %}" class="ui tiny negative button">
+                                            <i class="bi bi-trash"></i>
                                         </a>
                                     </td>
                                 </tr>

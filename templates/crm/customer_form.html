@@ -1,4 +1,4 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}
@@ -6,7 +6,7 @@
 {% endblock %}
 
 {% block page_header %}
-<div class="page-header d-flex justify-content-between align-items-center">
+<div class="page-header ff-flex ff-between ff-items-center">
     <div>
         <h1 class="page-title">
             {% if object %}{% trans "Edit Customer" %}{% else %}{% trans "Add Customer" %}{% endif %}
@@ -14,46 +14,46 @@
         <p class="page-subtitle">{% trans "Create or update customer information" %}</p>
     </div>
     <div>
-        <a href="{% url 'crm:customer_list' %}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-2"></i>{% trans "Back to List" %}
+        <a href="{% url 'crm:customer_list' %}" class="ui basic button">
+            <i class="bi bi-arrow-left ff-me-2"></i>{% trans "Back to List" %}
         </a>
     </div>
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="row">
-        <div class="col-lg-8 col-md-12">
-            <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+<div class="ff-container ff-px-4">
+    <div class="ff-row">
+        <div class="ff-col-8 ff-col-12">
+            <form method="post" enctype="multipart/form-data" class="ui form needs-validation" novalidate>
                 {% csrf_token %}
                 
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">{% trans "Basic Information" %}</h5>
+                <div class="ui segment ff-mb-4">
+                    <div class="ff-seg-head">
+                        <h5 class="ff-seg-title ff-mb-0">{% trans "Basic Information" %}</h5>
                     </div>
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label for="{{ form.first_name.id_for_label }}" class="form-label">
-                                    {% trans "First Name" %} <span class="text-danger">*</span>
+                    <div >
+                        <div class="ff-row">
+                            <div class="ff-col-6">
+                                <label for="{{ form.first_name.id_for_label }}" >
+                                    {% trans "First Name" %} <span class="ff-text-danger">*</span>
                                 </label>
                                 {{ form.first_name }}
                                 <div class="invalid-feedback">
                                     {{ form.first_name.errors|first }}
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.last_name.id_for_label }}" class="form-label">
-                                    {% trans "Last Name" %} <span class="text-danger">*</span>
+                            <div class="ff-col-6">
+                                <label for="{{ form.last_name.id_for_label }}" >
+                                    {% trans "Last Name" %} <span class="ff-text-danger">*</span>
                                 </label>
                                 {{ form.last_name }}
                                 <div class="invalid-feedback">
                                     {{ form.last_name.errors|first }}
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.customer_number.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.customer_number.id_for_label }}" >
                                     {% trans "Customer Number" %}
                                 </label>
                                 {{ form.customer_number }}
@@ -61,8 +61,8 @@
                                     {{ form.customer_number.errors|first }}
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.status.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.status.id_for_label }}" >
                                     {% trans "Status" %}
                                 </label>
                                 {{ form.status }}
@@ -70,8 +70,8 @@
                                     {{ form.status.errors|first }}
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.phone.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.phone.id_for_label }}" >
                                     {% trans "Phone" %}
                                 </label>
                                 {{ form.phone }}
@@ -79,8 +79,8 @@
                                     {{ form.phone.errors|first }}
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.email.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.email.id_for_label }}" >
                                     {% trans "Email" %}
                                 </label>
                                 {{ form.email }}
@@ -88,8 +88,8 @@
                                     {{ form.email.errors|first }}
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.customer_type.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.customer_type.id_for_label }}" >
                                     {% trans "Customer Type" %}
                                 </label>
                                 {{ form.customer_type }}
@@ -97,8 +97,8 @@
                                     {{ form.customer_type.errors|first }}
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.source.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.source.id_for_label }}" >
                                     {% trans "Source" %}
                                 </label>
                                 {{ form.source }}
@@ -106,8 +106,8 @@
                                     {{ form.source.errors|first }}
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.group.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.group.id_for_label }}" >
                                     {% trans "Group" %}
                                 </label>
                                 {{ form.group }}
@@ -115,18 +115,18 @@
                                     {{ form.group.errors|first }}
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="form-check mt-4">
+                            <div class="ff-col-6">
+                                <div class="ff-check ff-mt-4">
                                     {{ form.is_vip }}
-                                    <label class="form-check-label" for="{{ form.is_vip.id_for_label }}">
+                                    <label  for="{{ form.is_vip.id_for_label }}">
                                         {% trans "VIP Customer" %}
                                     </label>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="form-check mt-4">
+                            <div class="ff-col-6">
+                                <div class="ff-check ff-mt-4">
                                     {{ form.is_wholesale }}
-                                    <label class="form-check-label" for="{{ form.is_wholesale.id_for_label }}">
+                                    <label  for="{{ form.is_wholesale.id_for_label }}">
                                         {% trans "Wholesale Customer" %}
                                     </label>
                                 </div>
@@ -135,14 +135,14 @@
                     </div>
                 </div>
                 
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">{% trans "Address Information" %}</h5>
+                <div class="ui segment ff-mb-4">
+                    <div class="ff-seg-head">
+                        <h5 class="ff-seg-title ff-mb-0">{% trans "Address Information" %}</h5>
                     </div>
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-12">
-                                <label for="{{ form.address.id_for_label }}" class="form-label">
+                    <div >
+                        <div class="ff-row">
+                            <div class="ff-col-12">
+                                <label for="{{ form.address.id_for_label }}" >
                                     {% trans "Address" %}
                                 </label>
                                 {{ form.address }}
@@ -150,8 +150,8 @@
                                     {{ form.address.errors|first }}
                                 </div>
                             </div>
-                            <div class="col-md-4">
-                                <label for="{{ form.city.id_for_label }}" class="form-label">
+                            <div class="ff-col-4">
+                                <label for="{{ form.city.id_for_label }}" >
                                     {% trans "City" %}
                                 </label>
                                 {{ form.city }}
@@ -159,8 +159,8 @@
                                     {{ form.city.errors|first }}
                                 </div>
                             </div>
-                            <div class="col-md-4">
-                                <label for="{{ form.state.id_for_label }}" class="form-label">
+                            <div class="ff-col-4">
+                                <label for="{{ form.state.id_for_label }}" >
                                     {% trans "State/Province" %}
                                 </label>
                                 {{ form.state }}
@@ -168,8 +168,8 @@
                                     {{ form.state.errors|first }}
                                 </div>
                             </div>
-                            <div class="col-md-4">
-                                <label for="{{ form.postal_code.id_for_label }}" class="form-label">
+                            <div class="ff-col-4">
+                                <label for="{{ form.postal_code.id_for_label }}" >
                                     {% trans "Postal Code" %}
                                 </label>
                                 {{ form.postal_code }}
@@ -177,8 +177,8 @@
                                     {{ form.postal_code.errors|first }}
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.country.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.country.id_for_label }}" >
                                     {% trans "Country" %}
                                 </label>
                                 {{ form.country }}
@@ -186,8 +186,8 @@
                                     {{ form.country.errors|first }}
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.tax_id.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.tax_id.id_for_label }}" >
                                     {% trans "Tax ID" %}
                                 </label>
                                 {{ form.tax_id }}
@@ -199,14 +199,14 @@
                     </div>
                 </div>
                 
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">{% trans "Additional Information" %}</h5>
+                <div class="ui segment ff-mb-4">
+                    <div class="ff-seg-head">
+                        <h5 class="ff-seg-title ff-mb-0">{% trans "Additional Information" %}</h5>
                     </div>
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <div class="col-12">
-                                <label for="{{ form.notes.id_for_label }}" class="form-label">
+                    <div >
+                        <div class="ff-row">
+                            <div class="ff-col-12">
+                                <label for="{{ form.notes.id_for_label }}" >
                                     {% trans "Notes" %}
                                 </label>
                                 {{ form.notes }}
@@ -214,8 +214,8 @@
                                     {{ form.notes.errors|first }}
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <label for="{{ form.avatar.id_for_label }}" class="form-label">
+                            <div class="ff-col-6">
+                                <label for="{{ form.avatar.id_for_label }}" >
                                     {% trans "Profile Picture" %}
                                 </label>
                                 {{ form.avatar }}
@@ -223,8 +223,8 @@
                                     {{ form.avatar.errors|first }}
                                 </div>
                                 {% if object.avatar %}
-                                <div class="mt-2">
-                                    <img src="{{ object.avatar.url }}" alt="Current avatar" class="img-thumbnail" style="max-height: 100px;">
+                                <div class="ff-mt-2">
+                                    <img src="{{ object.avatar.url }}" alt="Current avatar" class="ff-fluid-img" style="max-height: 100px;">
                                 </div>
                                 {% endif %}
                             </div>
@@ -232,14 +232,14 @@
                     </div>
                 </div>
                 
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-end gap-2">
-                            <button type="reset" class="btn btn-outline-secondary">
-                                <i class="bi bi-x-circle me-2"></i>{% trans "Reset" %}
+                <div class="ui segment">
+                    <div >
+                        <div class="ff-flex ff-justify-end ff-gap-2">
+                            <button type="reset" class="ui basic button">
+                                <i class="bi bi-x-circle ff-me-2"></i>{% trans "Reset" %}
                             </button>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-check-circle me-2"></i>
+                            <button type="submit" class="ui primary button">
+                                <i class="bi bi-check-circle ff-me-2"></i>
                                 {% if object %}{% trans "Update Customer" %}{% else %}{% trans "Create Customer" %}{% endif %}
                             </button>
                         </div>
@@ -248,35 +248,35 @@
             </form>
         </div>
         
-        <div class="col-lg-4 col-md-12">
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">{% trans "Quick Actions" %}</h5>
+        <div class="ff-col-4 ff-col-12">
+            <div class="ui segment ff-mb-4">
+                <div class="ff-seg-head">
+                    <h5 class="ff-seg-title ff-mb-0">{% trans "Quick Actions" %}</h5>
                 </div>
-                <div class="card-body">
-                    <div class="d-grid gap-2">
-                        <a href="{% url 'crm:customer_list' %}" class="btn btn-outline-primary">
-                            <i class="bi bi-list me-2"></i>{% trans "View All Customers" %}
+                <div >
+                    <div class="ff-d-grid ff-gap-2">
+                        <a href="{% url 'crm:customer_list' %}" class="ui basic button">
+                            <i class="bi bi-list ff-me-2"></i>{% trans "View All Customers" %}
                         </a>
-                        <a href="{% url 'crm:device_create' %}" class="btn btn-outline-primary">
-                            <i class="bi bi-phone me-2"></i>{% trans "Add Device" %}
+                        <a href="{% url 'crm:device_create' %}" class="ui basic button">
+                            <i class="bi bi-phone ff-me-2"></i>{% trans "Add Device" %}
                         </a>
-                        <a href="{% url 'crm:customertype_list' %}" class="btn btn-outline-primary">
-                            <i class="bi bi-tags me-2"></i>{% trans "Manage Types" %}
+                        <a href="{% url 'crm:customertype_list' %}" class="ui basic button">
+                            <i class="bi bi-tags ff-me-2"></i>{% trans "Manage Types" %}
                         </a>
                     </div>
                 </div>
             </div>
             
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">{% trans "Information" %}</h5>
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h5 class="ff-seg-title ff-mb-0">{% trans "Information" %}</h5>
                 </div>
-                <div class="card-body">
-                    <p class="text-muted small">
+                <div >
+                    <p class="ff-muted ff-small">
                         {% trans "Fill in all required fields marked with an asterisk (*)." %}
                     </p>
-                    <p class="text-muted small">
+                    <p class="ff-muted ff-small">
                         {% trans "Customer data will be associated with your current organization and branch." %}
                     </p>
                 </div>
@@ -298,7 +298,7 @@
                 event.preventDefault()
                 event.stopPropagation()
             }
-            form.classList.add('was-validated')
+            form.classList.add('ff-validated')
         }, false)
     })
 })()

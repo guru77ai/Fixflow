@@ -1,44 +1,44 @@
-{% extends "base/base.html" %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 {% block title %}{% if object %}{% trans "Edit Repair Order" %}{% else %}{% trans "Add Repair Order" %}{% endif %}{% endblock %}
 {% block page_header %}{% if object %}{% trans "Edit Repair Order" %}{% else %}{% trans "Add Repair Order" %}{% endif %}{% endblock %}
 {% block content %}
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">{% if object %}{% trans "Edit" %}{% else %}{% trans "Add" %}{% endif %} {% trans "Repair Order" %}</h3>
-                    <div class="card-tools">
-                        <a href="{% url 'repair:repairorder_list' %}" class="btn btn-secondary"><i class="fas fa-list"></i> {% trans "Back" %}</a>
+<div class="ff-container">
+    <div class="ff-row">
+        <div class="ff-col-12">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h3 class="ff-seg-title">{% if object %}{% trans "Edit" %}{% else %}{% trans "Add" %}{% endif %} {% trans "Repair Order" %}</h3>
+                    <div class="ff-seg-tools">
+                        <a href="{% url 'repair:repairorder_list' %}" class="ui basic button"><i class="bi bi-list-ul"></i> {% trans "Back" %}</a>
                     </div>
                 </div>
-                <div class="card-body">
-                    <form method="post">
+                <div >
+                    <form class="ui form" method="post">
                         {% csrf_token %}
-                        <div class="row">
-                            <div class="col-md-4">{{ form.order_number|as_crispy_field }}</div>
-                            <div class="col-md-4">{{ form.order_type|as_crispy_field }}</div>
-                            <div class="col-md-4">{{ form.customer|as_crispy_field }}</div>
+                        <div class="ff-row">
+                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.order_number %}</div>
+                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.order_type %}</div>
+                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.customer %}</div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-4">{{ form.device|as_crispy_field }}</div>
-                            <div class="col-md-4">{{ form.repair_type|as_crispy_field }}</div>
-                            <div class="col-md-4">{{ form.repair_category|as_crispy_field }}</div>
+                        <div class="ff-row">
+                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.device %}</div>
+                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.repair_type %}</div>
+                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.repair_category %}</div>
                         </div>
-                        <div class="row">
-                            <div class="col-md-4">{{ form.status|as_crispy_field }}</div>
-                            <div class="col-md-4">{{ form.priority|as_crispy_field }}</div>
-                            <div class="col-md-4">{{ form.assigned_to|as_crispy_field }}</div>
+                        <div class="ff-row">
+                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.status %}</div>
+                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.priority %}</div>
+                            <div class="ff-col-4">{% include 'components/form_field.html' with field=form.assigned_to %}</div>
                         </div>
-                        <div class="row">
-                            <div class="col-12">{{ form.issue_description|as_crispy_field }}</div>
+                        <div class="ff-row">
+                            <div class="ff-col-12">{% include 'components/form_field.html' with field=form.issue_description %}</div>
                         </div>
-                        <div class="row">
-                            <div class="col-12">{{ form.diagnosis|as_crispy_field }}</div>
+                        <div class="ff-row">
+                            <div class="ff-col-12">{% include 'components/form_field.html' with field=form.diagnosis %}</div>
                         </div>
-                        <div class="d-flex justify-content-end">
-                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {% trans "Save" %}</button>
+                        <div class="ff-flex ff-justify-end">
+                            <button type="submit" class="ui primary button"><i class="bi bi-save"></i> {% trans "Save" %}</button>
                         </div>
                     </form>
                 </div>

@@ -1,13 +1,14 @@
 """
 Tests for Suppliers frontend views.
 """
+from django.test import TestCase
 from django.urls import reverse
 
 from apps.core.tests.utils import TenantTestCaseMixin
 from apps.suppliers.models import SupplierCategory, Supplier
 
 
-class SuppliersViewsTestCase(TenantTestCaseMixin):
+class SuppliersViewsTestCase(TenantTestCaseMixin, TestCase):
 
     def setUp(self):
         self.login()

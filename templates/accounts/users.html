@@ -1,30 +1,30 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Users" %}{% endblock %}
 
 {% block page_header %}
-<div class="page-header d-flex justify-content-between align-items-center">
+<div class="page-header ff-flex ff-between ff-items-center">
     <div>
         <h1 class="page-title">{% trans "User Management" %}</h1>
         <p class="page-subtitle">{% trans "Manage all system users" %}</p>
     </div>
-    <a href="{% url 'accounts:user_form' %}" class="btn btn-primary">
-        <i class="bi bi-plus-lg me-1"></i>{% trans "Add User" %}
+    <a href="{% url 'accounts:user_form' %}" class="ui primary button">
+        <i class="bi bi-plus-lg ff-me-1"></i>{% trans "Add User" %}
     </a>
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="card">
-        <div class="card-header">
-            <h5 class="mb-0">{% trans "Users" %}</h5>
+<div class="ff-container ff-px-4">
+    <div class="ui segment">
+        <div class="ff-seg-head">
+            <h5 class="ff-mb-0">{% trans "Users" %}</h5>
         </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover table-striped" id="users-table">
-                    <thead class="table-light">
+        <div >
+            <div class="ff-table-wrap">
+                <table class="ui table" id="users-table">
+                    <thead >
                         <tr>
                             <th>{% trans "ID" %}</th>
                             <th>{% trans "Username" %}</th>
@@ -44,23 +44,23 @@
                             <td>{{ user.email }}</td>
                             <td>{{ user.first_name|default:"-" }}</td>
                             <td>{{ user.last_name|default:"-" }}</td>
-                            <td><span class="badge bg-primary">{{ user.get_role_display|default:"User" }}</span></td>
+                            <td><span class="ff-status info">{{ user.get_role_display|default:"User" }}</span></td>
                             <td>
-                                <span class="badge bg-{{ user.is_active|yesno:'success,danger' }}">
+                                <span class="ff-status ff-{{ user.is_active|yesno:'success,danger' }}">
                                     {{ user.is_active|yesno:"Active,Inactive" }}
                                 </span>
                             </td>
                             <td>
-                                <div class="btn-group btn-group-sm" role="group">
-                                    <a href="{% url 'accounts:user_form' user.pk %}" class="btn btn-sm btn-outline-primary" title="{% trans 'Edit' %}">
+                                <div class="ff-btn-group" role="group">
+                                    <a href="{% url 'accounts:user_form' user.pk %}" class="ui tiny basic button" title="{% trans 'Edit' %}">
                                         <i class="bi bi-pencil"></i>
                                     </a>
                                     {% if user.is_active %}
-                                    <a href="#" class="btn btn-sm btn-outline-warning" title="{% trans 'Deactivate' %}">
+                                    <a href="#" class="ui tiny basic button" title="{% trans 'Deactivate' %}">
                                         <i class="bi bi-person-x"></i>
                                     </a>
                                     {% else %}
-                                    <a href="#" class="btn btn-sm btn-outline-success" title="{% trans 'Activate' %}">
+                                    <a href="#" class="ui tiny positive basic button" title="{% trans 'Activate' %}">
                                         <i class="bi bi-person-check"></i>
                                     </a>
                                     {% endif %}
@@ -69,7 +69,7 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="8" class="text-center text-muted py-4">
+                            <td colspan="8" class="ff-text-center ff-muted ff-py-4">
                                 {% trans "No users found." %}
                             </td>
                         </tr>

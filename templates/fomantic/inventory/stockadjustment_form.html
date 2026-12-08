@@ -1,0 +1,57 @@
+{% extends 'fomantic/base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Stock Adjustment" %} - FixSoftRepair Pro{% endblock %}
+
+{% block breadcrumbs_extra %}{% endblock %}
+
+{% block page_header %}
+<header class="ff-page-header">
+    <h1 class="ff-title">{% trans "New Stock Adjustment" %}</h1>
+    <p class="ff-subtitle">{% trans "Record a manual stock correction. The counted quantity replaces the current stock and the change is written to the stock audit trail." %}</p>
+</header>
+{% endblock %}
+
+{% block content %}
+{% if form.non_field_errors or item_form.non_field_errors %}
+<div class="ui negative message" role="alert">
+    <ul class="list">
+        {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+        {% for error in item_form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+    </ul>
+</div>
+{% endif %}
+
+<form class="ui form" method="post" novalidate data-confirm="{% trans 'Apply this stock correction? The product stock will be updated immediately.' %}">
+    {% csrf_token %}
+
+    <div class="ui segment" style="margin-bottom:16px">
+        <h2 class="ui small header">{% trans "Reason" %}</h2>
+        <div class="two fields">
+            {% include 'fomantic/components/form_field.html' with field=form.reason required=True %}
+        </div>
+        <div class="field">
+            {% include 'fomantic/components/form_field.html' with field=form.notes %}
+        </div>
+    </div>
+
+    <div class="ui segment" style="margin-bottom:16px">
+        <h2 class="ui small header">{% trans "Correction" %}</h2>
+        <div class="two fields">
+            {% include 'fomantic/components/form_field.html' with field=item_form.product required=True %}
+            {% include 'fomantic/components/form_field.html' with field=item_form.new_quantity required=True %}
+        </div>
+        <div class="two fields">
+            {% include 'fomantic/components/form_field.html' with field=item_form.unit_cost %}
+            {% include 'fomantic/components/form_field.html' with field=item_form.notes %}
+        </div>
+    </div>
+
+    <div class="ff-page-actions">
+        <button type="submit" class="ui primary button">
+            <i class="bi bi-check-lg icon" aria-hidden="true"></i> {% trans "Apply Adjustment" %}
+        </button>
+        <a href="{% url 'inventory:stockadjustment_list' %}" class="ui basic button">{% trans "Cancel" %}</a>
+    </div>
+</form>
+{% endblock %}

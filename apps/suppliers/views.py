@@ -29,9 +29,8 @@ class SupplierCategoryListView(
     paginate_by = 20
 
     def get_queryset(self):
-        return SupplierCategory.objects.filter(
-            organization=self.request.organization
-        ).order_by('code')
+        # SupplierCategory is a shared global taxonomy; it has no organization field.
+        return SupplierCategory.objects.order_by('code')
 
 
 class SupplierCategoryCreateView(

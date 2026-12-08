@@ -1,12 +1,13 @@
 """
 Tests for HR frontend views.
 """
+from django.test import TestCase
 from django.urls import reverse
 
 from apps.core.tests.utils import TenantTestCaseMixin
 
 
-class HRViewsTestCase(TenantTestCaseMixin):
+class HRViewsTestCase(TenantTestCaseMixin, TestCase):
 
     def setUp(self):
         self.login()

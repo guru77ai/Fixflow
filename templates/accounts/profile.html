@@ -1,4 +1,4 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Profile" %}{% endblock %}
@@ -11,54 +11,54 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="row">
+<div class="ff-container ff-px-4">
+    <div class="ff-row">
         <!-- Profile Card -->
-        <div class="col-lg-4 col-md-5 col-12 mb-4">
-            <div class="card profile-card">
-                <div class="card-body text-center">
-                    <div class="profile-avatar mb-3">
+        <div class="ff-col-4 ff-col-5 ff-col-12 ff-mb-4">
+            <div class="ui segment profile-card">
+                <div class="ff-text-center">
+                    <div class="profile-avatar ff-mb-3">
                         {% if user.profile_image %}
-                        <img src="{{ user.profile_image.url }}" alt="{% trans 'Profile Image' %}" class="rounded-circle" width="150" height="150">
+                        <img src="{{ user.profile_image.url }}" alt="{% trans 'Profile Image' %}" class="ff-rounded-circle" width="150" height="150">
                         {% else %}
-                        <div class="avatar-placeholder rounded-circle bg-primary d-inline-flex align-items-center justify-content-center" style="width: 150px; height: 150px;">
-                            <i class="bi bi-person-fill text-white" style="font-size: 3rem;"></i>
+                        <div class="avatar-placeholder ff-rounded-circle info ff-inline-flex ff-items-center ff-justify-center" style="width: 150px; height: 150px;">
+                            <i class="bi bi-person-fill ff-text-inverse" style="font-size: 3rem;"></i>
                         </div>
                         {% endif %}
                     </div>
                     <h3 class="profile-name">{{ user.get_full_name|default:user.username }}</h3>
-                    <p class="profile-email text-muted">{{ user.email }}</p>
-                    <div class="profile-role badge bg-primary">{{ user.get_role_display|default:"User" }}</div>
+                    <p class="profile-email ff-muted">{{ user.email }}</p>
+                    <div class="profile-role ff-status info">{{ user.get_role_display|default:"User" }}</div>
                     
-                    <div class="mt-4">
-                        <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-primary btn-sm me-2">
-                            <i class="bi bi-pencil me-1"></i>{% trans "Edit Profile" %}
+                    <div class="ff-mt-4">
+                        <a href="{% url 'accounts:profile_edit' %}" class="ui basic tiny button">
+                            <i class="bi bi-pencil ff-me-1"></i>{% trans "Edit Profile" %}
                         </a>
-                        <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-secondary btn-sm">
-                            <i class="bi bi-key me-1"></i>{% trans "Change Password" %}
+                        <a href="{% url 'accounts:password_change' %}" class="ui basic tiny button">
+                            <i class="bi bi-key ff-me-1"></i>{% trans "Change Password" %}
                         </a>
                     </div>
                 </div>
             </div>
             
             <!-- Quick Stats -->
-            <div class="card mt-4">
-                <div class="card-header">
-                    <h6 class="mb-0">{% trans "Quick Stats" %}</h6>
+            <div class="ui segment ff-mt-4">
+                <div class="ff-seg-head">
+                    <h6 class="ff-mb-0">{% trans "Quick Stats" %}</h6>
                 </div>
-                <div class="card-body">
-                    <div class="d-grid gap-3">
-                        <div class="d-flex justify-content-between">
+                <div >
+                    <div class="ff-d-grid ff-gap-3">
+                        <div class="ff-flex ff-between">
                             <span>{% trans "Last Login" %}</span>
                             <span>{{ user.last_login|date:"Y-m-d H:i"|default:"Never" }}</span>
                         </div>
-                        <div class="d-flex justify-content-between">
+                        <div class="ff-flex ff-between">
                             <span>{% trans "Date Joined" %}</span>
                             <span>{{ user.date_joined|date:"Y-m-d" }}</span>
                         </div>
-                        <div class="d-flex justify-content-between">
+                        <div class="ff-flex ff-between">
                             <span>{% trans "Status" %}</span>
-                            <span><span class="badge bg-success">{% trans "Active" %}</span></span>
+                            <span><span class="ff-status success">{% trans "Active" %}</span></span>
                         </div>
                     </div>
                 </div>
@@ -66,35 +66,35 @@
         </div>
         
         <!-- Profile Details -->
-        <div class="col-lg-8 col-md-7 col-12">
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">{% trans "Profile Details" %}</h5>
+        <div class="ff-col-8 ff-col-7 ff-col-12">
+            <div class="ui segment">
+                <div class="ff-seg-head ff-flex ff-between ff-items-center">
+                    <h5 class="ff-mb-0">{% trans "Profile Details" %}</h5>
                 </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">{% trans "Username" %}</label>
+                <div >
+                    <div class="ff-row">
+                        <div class="ff-col-6 ff-mb-3">
+                            <label class="ff-semibold">{% trans "Username" %}</label>
                             <p>{{ user.username }}</p>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">{% trans "Email" %}</label>
+                        <div class="ff-col-6 ff-mb-3">
+                            <label class="ff-semibold">{% trans "Email" %}</label>
                             <p>{{ user.email }}</p>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">{% trans "First Name" %}</label>
+                        <div class="ff-col-6 ff-mb-3">
+                            <label class="ff-semibold">{% trans "First Name" %}</label>
                             <p>{{ user.first_name|default:"-" }}</p>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">{% trans "Last Name" %}</label>
+                        <div class="ff-col-6 ff-mb-3">
+                            <label class="ff-semibold">{% trans "Last Name" %}</label>
                             <p>{{ user.last_name|default:"-" }}</p>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">{% trans "Phone" %}</label>
+                        <div class="ff-col-6 ff-mb-3">
+                            <label class="ff-semibold">{% trans "Phone" %}</label>
                             <p>{{ user.phone|default:"-" }}</p>
                         </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">{% trans "Role" %}</label>
+                        <div class="ff-col-6 ff-mb-3">
+                            <label class="ff-semibold">{% trans "Role" %}</label>
                             <p>{{ user.get_role_display|default:"-" }}</p>
                         </div>
                     </div>
@@ -103,13 +103,13 @@
             
             <!-- Organizations -->
             {% if user.organizations.all %}
-            <div class="card mt-4">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0">{% trans "My Organizations" %}</h5>
+            <div class="ui segment ff-mt-4">
+                <div class="ff-seg-head ff-flex ff-between ff-items-center">
+                    <h5 class="ff-mb-0">{% trans "My Organizations" %}</h5>
                 </div>
-                <div class="card-body">
-                    <div class="table-responsive">
-                        <table class="table table-hover">
+                <div >
+                    <div class="ff-table-wrap">
+                        <table class="ui table">
                             <thead>
                                 <tr>
                                     <th>{% trans "Organization" %}</th>
@@ -122,13 +122,13 @@
                                 {% for membership in user.organizations.all %}
                                 <tr>
                                     <td>{{ membership.organization.name }}</td>
-                                    <td><span class="badge bg-primary">{{ membership.role.name|default:membership.role.code }}</span></td>
-                                    <td><span class="badge bg-{{ membership.is_active|yesno:'success,danger' }}">{{ membership.is_active|yesno:"Active,Inactive" }}</span></td>
+                                    <td><span class="ff-status info">{{ membership.role.name|default:membership.role.code }}</span></td>
+                                    <td><span class="ff-status ff-{{ membership.is_active|yesno:'success,danger' }}">{{ membership.is_active|yesno:"Active,Inactive" }}</span></td>
                                     <td>
                                         {% if membership.organization.pk == request.session.organization_id %}
-                                        <span class="badge bg-success">{% trans "Current" %}</span>
+                                        <span class="ff-status success">{% trans "Current" %}</span>
                                         {% else %}
-                                        <a href="{% url 'organization_select' membership.organization.pk %}" class="btn btn-sm btn-outline-primary">{% trans "Switch" %}</a>
+                                        <a href="{% url 'organization_select' membership.organization.pk %}" class="ui tiny basic button">{% trans "Switch" %}</a>
                                         {% endif %}
                                     </td>
                                 </tr>

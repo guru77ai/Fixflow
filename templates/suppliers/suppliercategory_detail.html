@@ -1,35 +1,35 @@
-{% extends "base/base.html" %}
+{% extends 'fomantic/base.html' %}
 {% load i18n %}
 {% block title %}{% trans "Category" %} {{ object.name }}{% endblock %}
 {% block page_header %}{% trans "Category" %} {{ object.name }}{% endblock %}
 {% block content %}
-<div class="container-fluid">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">{% trans "Supplier Category Details" %}</h3>
-                    <div class="card-tools">
-                        <a href="{% url 'suppliers:suppliercategory_list' %}" class="btn btn-secondary"><i class="fas fa-list"></i> {% trans "Back" %}</a>
-                        <a href="{% url 'suppliers:suppliercategory_form' object.uuid %}" class="btn btn-warning"><i class="fas fa-edit"></i> {% trans "Edit" %}</a>
-                        <a href="{% url 'suppliers:suppliercategory_delete' object.uuid %}" class="btn btn-danger"><i class="fas fa-trash"></i> {% trans "Delete" %}</a>
+<div class="ff-container">
+    <div class="ff-row">
+        <div class="ff-col-12">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h3 class="ff-seg-title">{% trans "Supplier Category Details" %}</h3>
+                    <div class="ff-seg-tools">
+                        <a href="{% url 'suppliers:suppliercategory_list' %}" class="ui basic button"><i class="bi bi-list-ul"></i> {% trans "Back" %}</a>
+                        <a href="{% url 'suppliers:suppliercategory_form' object.uuid %}" class="ui basic button"><i class="bi bi-pencil-square"></i> {% trans "Edit" %}</a>
+                        <a href="{% url 'suppliers:suppliercategory_delete' object.uuid %}" class="ui negative button"><i class="bi bi-trash"></i> {% trans "Delete" %}</a>
                     </div>
                 </div>
-                <div class="card-body">
-                    <div class="row">
-                        <div class="col-md-6">
+                <div >
+                    <div class="ff-row">
+                        <div class="ff-col-6">
                             <h4>{% trans "Basic Information" %}</h4>
                             <p><strong>{% trans "Code" %}:</strong> {{ object.code }}</p>
                             <p><strong>{% trans "Name" %}:</strong> {{ object.name }}</p>
-                            <p><strong>{% trans "Active" %}:</strong> {% if object.is_active %}<span class="badge bg-success">{% trans "Yes" %}</span>{% else %}<span class="badge bg-secondary">{% trans "No" %}</span>{% endif %}</p>
+                            <p><strong>{% trans "Active" %}:</strong> {% if object.is_active %}<span class="ff-status success">{% trans "Yes" %}</span>{% else %}<span class="ff-status neutral">{% trans "No" %}</span>{% endif %}</p>
                         </div>
-                        <div class="col-md-6">
+                        <div class="ff-col-6">
                             <h4>{% trans "Description" %}</h4>
                             <p>{{ object.description|default:"-" }}</p>
                         </div>
                     </div>
-                    <div class="row mt-4">
-                        <div class="col-12">
+                    <div class="ff-row ff-mt-4">
+                        <div class="ff-col-12">
                             <h4>{% trans "Metadata" %}</h4>
                             <p><strong>{% trans "Created" %}:</strong> {{ object.created_at|date:"Y-m-d H:i" }}</p>
                             <p><strong>{% trans "Updated" %}:</strong> {{ object.updated_at|date:"Y-m-d H:i" }}</p>

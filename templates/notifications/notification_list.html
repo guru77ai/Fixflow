@@ -1,4 +1,4 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Notifications" %}{% endblock %}
@@ -43,64 +43,64 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
+<div class="ff-container ff-px-4">
     <!-- Summary Statistics -->
-    <div class="row mb-4">
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <i class="fas fa-bell fa-2x text-primary"></i>
+    <div class="ff-row ff-mb-4">
+        <div class="ff-col-3 ff-col-6 ff-mb-3">
+            <div class="ui segment ff-h-full">
+                <div >
+                    <div class="ff-flex ff-items-center">
+                        <div class="ff-shrink-0">
+                            <i class="bi bi-bell fa-2x ff-text-info"></i>
                         </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">{% trans "Total" %}</h6>
-                            <h3 class="mb-0">{{ stats.total|default:0 }}</h3>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <i class="fas fa-envelope-open fa-2x text-success"></i>
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">{% trans "Read" %}</h6>
-                            <h3 class="mb-0">{{ stats.read|default:0 }}</h3>
+                        <div class="ff-grow ff-ms-3">
+                            <h6 class="ff-muted ff-mb-1">{% trans "Total" %}</h6>
+                            <h3 class="ff-mb-0">{{ stats.total|default:0 }}</h3>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <i class="fas fa-envelope fa-2x text-danger"></i>
+        <div class="ff-col-3 ff-col-6 ff-mb-3">
+            <div class="ui segment ff-h-full">
+                <div >
+                    <div class="ff-flex ff-items-center">
+                        <div class="ff-shrink-0">
+                            <i class="bi bi-envelope-open fa-2x ff-text-success"></i>
                         </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">{% trans "Unread" %}</h6>
-                            <h3 class="mb-0">{{ stats.unread|default:0 }}</h3>
+                        <div class="ff-grow ff-ms-3">
+                            <h6 class="ff-muted ff-mb-1">{% trans "Read" %}</h6>
+                            <h3 class="ff-mb-0">{{ stats.read|default:0 }}</h3>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class="col-md-3 col-6 mb-3">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0">
-                            <i class="fas fa-exclamation-triangle fa-2x text-warning"></i>
+        <div class="ff-col-3 ff-col-6 ff-mb-3">
+            <div class="ui segment ff-h-full">
+                <div >
+                    <div class="ff-flex ff-items-center">
+                        <div class="ff-shrink-0">
+                            <i class="bi bi-envelope fa-2x ff-text-danger"></i>
                         </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="text-muted mb-1">{% trans "Priority" %}</h6>
-                            <h3 class="mb-0">{{ stats.priority|default:0 }}</h3>
+                        <div class="ff-grow ff-ms-3">
+                            <h6 class="ff-muted ff-mb-1">{% trans "Unread" %}</h6>
+                            <h3 class="ff-mb-0">{{ stats.unread|default:0 }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="ff-col-3 ff-col-6 ff-mb-3">
+            <div class="ui segment ff-h-full">
+                <div >
+                    <div class="ff-flex ff-items-center">
+                        <div class="ff-shrink-0">
+                            <i class="bi bi-exclamation-triangle fa-2x ff-text-warning"></i>
+                        </div>
+                        <div class="ff-grow ff-ms-3">
+                            <h6 class="ff-muted ff-mb-1">{% trans "Priority" %}</h6>
+                            <h3 class="ff-mb-0">{{ stats.priority|default:0 }}</h3>
                         </div>
                     </div>
                 </div>
@@ -109,53 +109,53 @@
     </div>
 
     <!-- Notifications List -->
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header">
-                    <h5 class="card-title">{% trans "Notifications" %}</h5>
-                    <div class="card-tools">
+    <div class="ff-row">
+        <div class="ff-col-12">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <h5 class="ff-seg-title">{% trans "Notifications" %}</h5>
+                    <div class="ff-seg-tools">
                     </div>
                 </div>
-                <div class="card-body">
+                <div >
                     <div class="list-group">
                         {% for notification in notifications %}
                         <div class="list-group-item list-group-item-action notification-item {% if not notification.is_read %}unread{% endif %}" 
                              onclick="window.location.href='{% url 'notification_detail' notification.id %}'">
-                            <div class="d-flex">
-                                <div class="notification-icon {% if notification.type == 'info' %}info{% elif notification.type == 'success' %}success{% elif notification.type == 'warning' %}warning{% else %}error{% endif %}">
+                            <div class="ff-flex">
+                                <div class="notification-icon {% if notification.type == 'info' %}info{% elif 'success' %}success{% 'warning' %}warning{% else %}error{% endif %}">
                                     {% if notification.type == 'info' %}
-                                        <i class="fas fa-info-circle"></i>
+                                        <i class="bi bi-info-circle"></i>
                                     {% elif notification.type == 'success' %}
-                                        <i class="fas fa-check-circle"></i>
+                                        <i class="bi bi-check-circle"></i>
                                     {% elif notification.type == 'warning' %}
-                                        <i class="fas fa-exclamation-circle"></i>
+                                        <i class="bi bi-exclamation-circle"></i>
                                     {% else %}
-                                        <i class="fas fa-times-circle"></i>
+                                        <i class="bi bi-x-circle"></i>
                                     {% endif %}
                                 </div>
-                                <div class="flex-grow-1 ms-3">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <h6 class="mb-1">{{ notification.title|default:"-" }}</h6>
-                                        <small class="text-muted">{{ notification.created_at|timesince|default:"-" }}</small>
+                                <div class="ff-grow ff-ms-3">
+                                    <div class="ff-flex ff-between ff-items-center">
+                                        <h6 class="ff-mb-1">{{ notification.title|default:"-" }}</h6>
+                                        <small class="ff-muted">{{ notification.created_at|timesince|default:"-" }}</small>
                                     </div>
-                                    <p class="mb-1">{{ notification.message|truncatechars:100|default:"-" }}</p>
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <small class="text-muted">
+                                    <p class="ff-mb-1">{{ notification.message|truncatechars:100|default:"-" }}</p>
+                                    <div class="ff-flex ff-between ff-items-center">
+                                        <small class="ff-muted">
                                             {% if notification.app_label %}
-                                                <span class="badge bg-secondary">{{ notification.app_label }}</span>
+                                                <span class="ff-status neutral">{{ notification.app_label }}</span>
                                             {% endif %}
                                         </small>
                                         <div>
                                             {% if notification.priority == 'high' %}
-                                                <span class="badge bg-danger">{% trans "High" %}</span>
+                                                <span class="ff-status danger">{% trans "High" %}</span>
                                             {% elif notification.priority == 'medium' %}
-                                                <span class="badge bg-warning text-dark">{% trans "Medium" %}</span>
+                                                <span class="ff-status warning ff-text-primary">{% trans "Medium" %}</span>
                                             {% else %}
-                                                <span class="badge bg-secondary">{% trans "Low" %}</span>
+                                                <span class="ff-status neutral">{% trans "Low" %}</span>
                                             {% endif %}
                                             {% if not notification.is_read %}
-                                                <span class="badge bg-primary ms-1">{% trans "New" %}</span>
+                                                <span class="ff-status info ff-ms-1">{% trans "New" %}</span>
                                             {% endif %}
                                         </div>
                                     </div>
@@ -163,8 +163,8 @@
                             </div>
                         </div>
                         {% empty %}
-                        <div class="text-center text-muted py-5">
-                            <i class="fas fa-bell fa-3x mb-3"></i>
+                        <div class="ff-text-center ff-muted ff-py-5">
+                            <i class="bi bi-bell fa-3x ff-mb-3"></i>
                             <h5>{% trans "No notifications found" %}</h5>
                             <p>{% trans "You don't have any notifications yet." %}</p>
                         </div>

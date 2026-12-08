@@ -1,37 +1,37 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Print Barcodes" %}{% endblock %}
 
 {% block page_header %}
-<div class="page-header d-flex justify-content-between align-items-center">
+<div class="page-header ff-flex ff-between ff-items-center">
     <div>
         <h1 class="page-title">{% trans "Print Barcodes" %}</h1>
         <p class="page-subtitle">{% trans "Generate and print barcodes for your products" %}</p>
     </div>
     <div>
-        <a href="{% url 'barcode_generator' %}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-2"></i>{% trans "Generator" %}
+        <a href="{% url 'barcode_generator' %}" class="ui basic button">
+            <i class="bi bi-arrow-left ff-me-2"></i>{% trans "Generator" %}
         </a>
     </div>
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="row">
-        <div class="col-lg-10 col-md-12">
-            <div class="card mb-4">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">{% trans "Barcode Print Settings" %}</h5>
+<div class="ff-container ff-px-4">
+    <div class="ff-row">
+        <div class="ff-col-10 ff-col-12">
+            <div class="ui segment ff-mb-4">
+                <div class="ff-seg-head">
+                    <h5 class="ff-seg-title ff-mb-0">{% trans "Barcode Print Settings" %}</h5>
                 </div>
-                <div class="card-body">
-                    <form method="post" id="barcodePrintForm">
+                <div >
+                    <form class="ui form" method="post" id="barcodePrintForm">
                         {% csrf_token %}
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <label for="product" class="form-label">{% trans "Product" %} <span class="text-danger">*</span></label>
-                                <select class="form-select" id="product" name="product" required>
+                        <div class="ff-row">
+                            <div class="ff-col-6">
+                                <label for="product" >{% trans "Product" %} <span class="ff-text-danger">*</span></label>
+                                <select  id="product" name="product" required>
                                     <option value="">{% trans "Select a product" %}</option>
                                     {% for product in products %}
                                     <option value="{{ product.pk }}">{{ product.name }} ({{ product.code }})</option>
@@ -40,9 +40,9 @@
                                     {% endfor %}
                                 </select>
                             </div>
-                            <div class="col-md-6">
-                                <label for="barcode_type" class="form-label">{% trans "Barcode Type" %}</label>
-                                <select class="form-select" id="barcode_type" name="barcode_type">
+                            <div class="ff-col-6">
+                                <label for="barcode_type" >{% trans "Barcode Type" %}</label>
+                                <select  id="barcode_type" name="barcode_type">
                                     <option value="code128" selected>{% trans "Code 128" %}</option>
                                     <option value="code39">{% trans "Code 39" %}</option>
                                     <option value="ean13">{% trans "EAN-13" %}</option>
@@ -51,14 +51,14 @@
                                     <option value="qr_code">{% trans "QR Code" %}</option>
                                 </select>
                             </div>
-                            <div class="col-md-4">
-                                <label for="quantity" class="form-label">{% trans "Quantity" %}</label>
-                                <input type="number" class="form-control" id="quantity" name="quantity" 
+                            <div class="ff-col-4">
+                                <label for="quantity" >{% trans "Quantity" %}</label>
+                                <input type="number"  id="quantity" name="quantity" 
                                        value="1" min="1" max="100">
                             </div>
-                            <div class="col-md-4">
-                                <label for="labels_per_row" class="form-label">{% trans "Labels per Row" %}</label>
-                                <select class="form-select" id="labels_per_row" name="labels_per_row">
+                            <div class="ff-col-4">
+                                <label for="labels_per_row" >{% trans "Labels per Row" %}</label>
+                                <select  id="labels_per_row" name="labels_per_row">
                                     <option value="1">1</option>
                                     <option value="2" selected>2</option>
                                     <option value="3">3</option>
@@ -66,48 +66,48 @@
                                     <option value="5">5</option>
                                 </select>
                             </div>
-                            <div class="col-md-4">
-                                <label for="label_size" class="form-label">{% trans "Label Size" %}</label>
-                                <select class="form-select" id="label_size" name="label_size">
+                            <div class="ff-col-4">
+                                <label for="label_size" >{% trans "Label Size" %}</label>
+                                <select  id="label_size" name="label_size">
                                     <option value="small">{% trans "Small" %}</option>
                                     <option value="medium" selected>{% trans "Medium" %}</option>
                                     <option value="large">{% trans "Large" %}</option>
                                 </select>
                             </div>
-                            <div class="col-12">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="show_product_name" 
+                            <div class="ff-col-12">
+                                <div class="ff-check">
+                                    <input  type="checkbox" id="show_product_name" 
                                            name="show_product_name" checked>
-                                    <label class="form-check-label" for="show_product_name">
+                                    <label  for="show_product_name">
                                         {% trans "Show Product Name" %}
                                     </label>
                                 </div>
                             </div>
-                            <div class="col-12">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="show_price" 
+                            <div class="ff-col-12">
+                                <div class="ff-check">
+                                    <input  type="checkbox" id="show_price" 
                                            name="show_price">
-                                    <label class="form-check-label" for="show_price">
+                                    <label  for="show_price">
                                         {% trans "Show Price" %}
                                     </label>
                                 </div>
                             </div>
-                            <div class="col-12">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" id="show_code" 
+                            <div class="ff-col-12">
+                                <div class="ff-check">
+                                    <input  type="checkbox" id="show_code" 
                                            name="show_code" checked>
-                                    <label class="form-check-label" for="show_code">
+                                    <label  for="show_code">
                                         {% trans "Show Product Code" %}
                                     </label>
                                 </div>
                             </div>
-                            <div class="col-12">
-                                <div class="d-flex justify-content-end gap-2">
-                                    <button type="button" class="btn btn-outline-secondary" onclick="previewBarcodes()">
-                                        <i class="bi bi-eye me-2"></i>{% trans "Preview" %}
+                            <div class="ff-col-12">
+                                <div class="ff-flex ff-justify-end ff-gap-2">
+                                    <button type="button" class="ui basic button" onclick="previewBarcodes()">
+                                        <i class="bi bi-eye ff-me-2"></i>{% trans "Preview" %}
                                     </button>
-                                    <button type="button" class="btn btn-primary" onclick="printBarcodes()">
-                                        <i class="bi bi-printer me-2"></i>{% trans "Print" %}
+                                    <button type="button" class="ui primary button" onclick="printBarcodes()">
+                                        <i class="bi bi-printer ff-me-2"></i>{% trans "Print" %}
                                     </button>
                                 </div>
                             </div>
@@ -117,19 +117,19 @@
             </div>
             
             <!-- Barcode Preview -->
-            <div class="card">
-                <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0">{% trans "Barcode Preview" %}</h5>
-                    <button class="btn btn-sm btn-outline-primary" onclick="previewBarcodes()">
-                        <i class="bi bi-arrow-clockwise me-2"></i>{% trans "Refresh" %}
+            <div class="ui segment">
+                <div class="ff-seg-head ff-flex ff-between ff-items-center">
+                    <h5 class="ff-seg-title ff-mb-0">{% trans "Barcode Preview" %}</h5>
+                    <button class="ui tiny basic button" onclick="previewBarcodes()">
+                        <i class="bi bi-arrow-clockwise ff-me-2"></i>{% trans "Refresh" %}
                     </button>
                 </div>
-                <div class="card-body">
-                    <div id="barcodePreview" class="row g-3">
+                <div >
+                    <div id="barcodePreview" class="ff-row">
                         <!-- Barcode preview will be inserted here by JavaScript -->
-                        <div class="col-12 text-center text-muted py-5">
-                            <i class="bi bi-upc-scan fs-1"></i>
-                            <p class="mt-3">{% trans "Select a product and click Preview to see barcodes" %}</p>
+                        <div class="ff-col-12 ff-text-center ff-muted ff-py-5">
+                            <i class="bi bi-upc-scan ff-fs-xl"></i>
+                            <p class="ff-mt-3">{% trans "Select a product and click Preview to see barcodes" %}</p>
                         </div>
                     </div>
                 </div>
@@ -182,39 +182,39 @@ function previewBarcodes() {
     for (let i = 0; i < quantity; i++) {
         if (i % labelsPerRow === 0) {
             const row = document.createElement('div');
-            row.className = 'row g-3 mb-3';
+            row.className = 'ff-row';
             preview.appendChild(row);
         }
 
         const col = document.createElement('div');
-        col.className = 'col-' + (12 / labelsPerRow);
+        col.className = 'ff-col-' + (12 / labelsPerRow);
 
         const card = document.createElement('div');
-        card.className = 'card border';
+        card.className = 'ui segment';
         card.style.width = size.width;
         card.style.height = size.height;
         card.style.padding = '8px';
 
         const inner = document.createElement('div');
-        inner.className = 'text-center';
+        inner.className = 'ff-text-center';
         inner.style.fontSize = size.fontSize;
 
         if (showProductName) {
             const nameDiv = document.createElement('div');
-            nameDiv.className = 'fw-bold mb-1';
+            nameDiv.className = 'ff-semibold ff-mb-1';
             nameDiv.textContent = productName;
             inner.appendChild(nameDiv);
         }
 
         if (showCode) {
             const codeDiv = document.createElement('div');
-            codeDiv.className = 'text-muted small mb-1';
+            codeDiv.className = 'ff-muted ff-fs-sm ff-mb-1';
             codeDiv.textContent = barcodeValue;
             inner.appendChild(codeDiv);
         }
 
         const svgWrap = document.createElement('div');
-        svgWrap.className = 'my-2';
+        svgWrap.className = 'ff-my-2';
         const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         svg.setAttribute('width', '100%');
         svg.setAttribute('height', '40');
@@ -233,7 +233,7 @@ function previewBarcodes() {
 
         if (showPrice) {
             const priceDiv = document.createElement('div');
-            priceDiv.className = 'mt-1';
+            priceDiv.className = 'ff-mt-1';
             priceDiv.textContent = 'Price: DZD 0.00';
             inner.appendChild(priceDiv);
         }
@@ -288,15 +288,15 @@ window.addEventListener('DOMContentLoaded', function() {
         top: 0;
         width: 100%;
     }
-    .card {
+    .ui.segment {
         border: none !important;
         box-shadow: none !important;
     }
-    .row {
+    #barcodePreview .ff-row {
         display: flex;
         flex-wrap: wrap;
     }
-    .col-1, .col-2, .col-3, .col-4, .col-5, .col-6, .col-12 {
+    #barcodePreview [class*='ff-col-'] {
         padding: 5px !important;
     }
 }

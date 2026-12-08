@@ -1,113 +1,113 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{{ object.order_number }}{% endblock %}
 
 {% block page_header %}
-<div class="page-header d-flex justify-content-between align-items-center">
+<div class="page-header ff-flex ff-between ff-items-center">
     <div>
         <h1 class="page-title">{% trans "Repair Order" %} #{{ object.order_number }}</h1>
         <p class="page-subtitle">
             {% trans "Status" %}: 
-            <span class="badge bg-{{ object.status.color|default:'primary' }}">
+            <span class="ff-status ff-{{ object.status.color|default:'primary' }}">
                 {{ object.status.name|default:"-" }}
             </span> |
             {% trans "Priority" %}: 
-            <span class="badge bg-{{ object.priority.color|default:'warning' }}">
+            <span class="ff-status ff-{{ object.priority.color|default:'warning' }}">
                 {{ object.priority.name|default:"-" }}
             </span>
         </p>
     </div>
-    <div class="btn-group" role="group">
-        <a href="{% url 'repair:repairorder_update' object.pk %}" class="btn btn-primary">
-            <i class="bi bi-pencil me-2"></i>{% trans "Edit" %}
+    <div class="ff-btn-group" role="group">
+        <a href="{% url 'repair:repairorder_update' object.pk %}" class="ui primary button">
+            <i class="bi bi-pencil ff-me-2"></i>{% trans "Edit" %}
         </a>
-        <a href="{% url 'repair:repairorder_status_change' object.pk %}" class="btn btn-outline-success">
-            <i class="bi bi-arrow-repeat me-2"></i>{% trans "Change Status" %}
+        <a href="{% url 'repair:repairorder_status_change' object.pk %}" class="ui positive basic button">
+            <i class="bi bi-arrow-repeat ff-me-2"></i>{% trans "Change Status" %}
         </a>
-        <a href="{% url 'repair:repairorder_list' %}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-2"></i>{% trans "Back" %}
+        <a href="{% url 'repair:repairorder_list' %}" class="ui basic button">
+            <i class="bi bi-arrow-left ff-me-2"></i>{% trans "Back" %}
         </a>
     </div>
 </div>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid px-4">
-    <div class="row">
+<div class="ff-container ff-px-4">
+    <div class="ff-row">
         <!-- Repair Order Profile Card -->
-        <div class="col-lg-4 col-md-12 mb-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="text-center mb-4">
-                        <div class="avatar-lg mx-auto mb-3 bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center">
-                            <i class="bi bi-tools text-primary fs-1"></i>
+        <div class="ff-col-4 ff-col-12 ff-mb-4">
+            <div class="ui segment ff-h-full">
+                <div >
+                    <div class="ff-text-center ff-mb-4">
+                        <div class="avatar-lg ff-mx-auto ff-mb-3 info ff-rounded-circle ff-inline-flex ff-items-center ff-justify-center">
+                            <i class="bi bi-tools ff-text-info ff-fs-xl"></i>
                         </div>
-                        <h4 class="mb-1">{% trans "Repair Order" %} #{{ object.order_number }}</h4>
-                        <p class="text-muted mb-3">{{ object.get_order_type_display }}</p>
+                        <h4 class="ff-mb-1">{% trans "Repair Order" %} #{{ object.order_number }}</h4>
+                        <p class="ff-muted ff-mb-3">{{ object.get_order_type_display }}</p>
                         
-                        <div class="d-flex justify-content-center gap-2 mb-3">
-                            <span class="badge bg-{{ object.status.color|default:'primary' }}">
+                        <div class="ff-flex ff-justify-center ff-gap-2 ff-mb-3">
+                            <span class="ff-status ff-{{ object.status.color|default:'primary' }}">
                                 {{ object.status.name|default:"-" }}
                             </span>
-                            <span class="badge bg-{{ object.priority.color|default:'warning' }}">
+                            <span class="ff-status ff-{{ object.priority.color|default:'warning' }}">
                                 {{ object.priority.name|default:"-" }}
                             </span>
                         </div>
                     </div>
                     
-                    <div class="mb-4">
-                        <h6 class="text-muted mb-3">{% trans "Customer" %}</h6>
-                        <p class="mb-1">
+                    <div class="ff-mb-4">
+                        <h6 class="ff-muted ff-mb-3">{% trans "Customer" %}</h6>
+                        <p class="ff-mb-1">
                             <strong>{{ object.customer.full_name|default:"-" }}</strong>
                         </p>
-                        <p class="mb-1 text-muted small">
-                            <i class="bi bi-telephone me-2"></i>{{ object.customer.phone|default:"-" }}
+                        <p class="ff-mb-1 ff-muted ff-small">
+                            <i class="bi bi-telephone ff-me-2"></i>{{ object.customer.phone|default:"-" }}
                         </p>
-                        <p class="mb-0 text-muted small">
-                            <i class="bi bi-envelope me-2"></i>{{ object.customer.email|default:"-" }}
+                        <p class="ff-mb-0 ff-muted ff-small">
+                            <i class="bi bi-envelope ff-me-2"></i>{{ object.customer.email|default:"-" }}
                         </p>
                     </div>
                     
-                    <div class="mb-4">
-                        <h6 class="text-muted mb-3">{% trans "Technician" %}</h6>
+                    <div class="ff-mb-4">
+                        <h6 class="ff-muted ff-mb-3">{% trans "Technician" %}</h6>
                         {% if object.assigned_to %}
-                        <p class="mb-0">
+                        <p class="ff-mb-0">
                             {{ object.assigned_to.get_full_name }}<br>
-                            <small class="text-muted">{{ object.assigned_to.email }}</small>
+                            <small class="ff-muted">{{ object.assigned_to.email }}</small>
                         </p>
                         {% else %}
-                        <p class="text-muted mb-0">{% trans "Unassigned" %}</p>
+                        <p class="ff-muted ff-mb-0">{% trans "Unassigned" %}</p>
                         {% endif %}
                     </div>
                     
-                    <div class="mb-4">
-                        <h6 class="text-muted mb-3">{% trans "Dates" %}</h6>
-                        <p class="mb-1">
+                    <div class="ff-mb-4">
+                        <h6 class="ff-muted ff-mb-3">{% trans "Dates" %}</h6>
+                        <p class="ff-mb-1">
                             <strong>{% trans "Received" %}:</strong> {{ object.received_date|date:"Y-m-d H:i" }}
                         </p>
-                        <p class="mb-1">
+                        <p class="ff-mb-1">
                             <strong>{% trans "Promised" %}:</strong> {{ object.promised_date|date:"Y-m-d"|default:"-" }}
                         </p>
-                        <p class="mb-0">
+                        <p class="ff-mb-0">
                             <strong>{% trans "Completed" %}:</strong> {{ object.completed_date|date:"Y-m-d H:i"|default:"-" }}
                         </p>
                     </div>
                     
                     <div>
-                        <h6 class="text-muted mb-3">{% trans "Statistics" %}</h6>
-                        <div class="row text-center">
-                            <div class="col-6 mb-2">
-                                <div class="h4 mb-0">DZD {{ object.total_cost|default:0|floatformat:0 }}</div>
-                                <small class="text-muted">{% trans "Total Cost" %}</small>
+                        <h6 class="ff-muted ff-mb-3">{% trans "Statistics" %}</h6>
+                        <div class="ff-row ff-text-center">
+                            <div class="ff-col-6 ff-mb-2">
+                                <div class="h4 ff-mb-0">DZD {{ object.total_cost|default:0|floatformat:0 }}</div>
+                                <small class="ff-muted">{% trans "Total Cost" %}</small>
                             </div>
-                            <div class="col-6 mb-2">
-                                <div class="h4 mb-0">DZD {{ object.total_price|default:0|floatformat:0 }}</div>
-                                <small class="text-muted">{% trans "Total Price" %}</small>
+                            <div class="ff-col-6 ff-mb-2">
+                                <div class="h4 ff-mb-0">DZD {{ object.total_price|default:0|floatformat:0 }}</div>
+                                <small class="ff-muted">{% trans "Total Price" %}</small>
                             </div>
-                            <div class="col-12 mb-2">
-                                <div class="h4 mb-0">DZD {{ object.profit|default:0|floatformat:0 }}</div>
-                                <small class="text-muted">{% trans "Profit" %}</small>
+                            <div class="ff-col-12 ff-mb-2">
+                                <div class="h4 ff-mb-0">DZD {{ object.profit|default:0|floatformat:0 }}</div>
+                                <small class="ff-muted">{% trans "Profit" %}</small>
                             </div>
                         </div>
                     </div>
@@ -116,86 +116,86 @@
         </div>
         
         <!-- Repair Order Details Tabs -->
-        <div class="col-lg-8 col-md-12">
-            <div class="card">
-                <div class="card-header">
-                    <ul class="nav nav-tabs card-header-tabs" id="repairTabs" role="tablist">
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" 
-                                    data-bs-target="#overview" type="button" role="tab">
-                                <i class="bi bi-info-circle me-2"></i>{% trans "Overview" %}
+        <div class="ff-col-8 ff-col-12">
+            <div class="ui segment">
+                <div class="ff-seg-head">
+                    <ul class="ff-tabs" id="repairTabs" role="tablist">
+                        <li  role="presentation">
+                            <button class="ff-tab-link active" id="overview-tab" data-ff="tab" 
+                                    data-ff-target="#overview" type="button" role="tab">
+                                <i class="bi bi-info-circle ff-me-2"></i>{% trans "Overview" %}
                             </button>
                         </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="device-tab" data-bs-toggle="tab" 
-                                    data-bs-target="#device" type="button" role="tab">
-                                <i class="bi bi-phone me-2"></i>{% trans "Device" %}
+                        <li  role="presentation">
+                            <button class="ff-tab-link" id="device-tab" data-ff="tab" 
+                                    data-ff-target="#device" type="button" role="tab">
+                                <i class="bi bi-phone ff-me-2"></i>{% trans "Device" %}
                             </button>
                         </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="repairs-tab" data-bs-toggle="tab" 
-                                    data-bs-target="#repairs" type="button" role="tab">
-                                <i class="bi bi-tools me-2"></i>{% trans "Repair Details" %}
+                        <li  role="presentation">
+                            <button class="ff-tab-link" id="repairs-tab" data-ff="tab" 
+                                    data-ff-target="#repairs" type="button" role="tab">
+                                <i class="bi bi-tools ff-me-2"></i>{% trans "Repair Details" %}
                             </button>
                         </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="costs-tab" data-bs-toggle="tab" 
-                                    data-bs-target="#costs" type="button" role="tab">
-                                <i class="bi bi-currency-dollar me-2"></i>{% trans "Costs & Pricing" %}
+                        <li  role="presentation">
+                            <button class="ff-tab-link" id="costs-tab" data-ff="tab" 
+                                    data-ff-target="#costs" type="button" role="tab">
+                                <i class="bi bi-currency-dollar ff-me-2"></i>{% trans "Costs & Pricing" %}
                             </button>
                         </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="history-tab" data-bs-toggle="tab" 
-                                    data-bs-target="#history" type="button" role="tab">
-                                <i class="bi bi-clock-history me-2"></i>{% trans "History" %}
+                        <li  role="presentation">
+                            <button class="ff-tab-link" id="history-tab" data-ff="tab" 
+                                    data-ff-target="#history" type="button" role="tab">
+                                <i class="bi bi-clock-history ff-me-2"></i>{% trans "History" %}
                             </button>
                         </li>
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="notes-tab" data-bs-toggle="tab" 
-                                    data-bs-target="#notes" type="button" role="tab">
-                                <i class="bi bi-sticky me-2"></i>{% trans "Notes" %}
+                        <li  role="presentation">
+                            <button class="ff-tab-link" id="notes-tab" data-ff="tab" 
+                                    data-ff-target="#notes" type="button" role="tab">
+                                <i class="bi bi-sticky ff-me-2"></i>{% trans "Notes" %}
                             </button>
                         </li>
                     </ul>
                 </div>
-                <div class="card-body">
+                <div >
                     <div class="tab-content" id="repairTabsContent">
                         <!-- Overview Tab -->
-                        <div class="tab-pane fade show active" id="overview" role="tabpanel">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Order Type" %}:</label>
+                        <div class="ff-tab-pane active" id="overview" role="tabpanel">
+                            <div class="ff-row">
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Order Type" %}:</label>
                                         <p>{{ object.get_order_type_display }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Warranty Type" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Warranty Type" %}:</label>
                                         <p>{{ object.get_warranty_type_display }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Repair Category" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Repair Category" %}:</label>
                                         <p>{{ object.repair_category.name|default:"-" }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Repair Type" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Repair Type" %}:</label>
                                         <p>{{ object.repair_type.name|default:"-" }}</p>
                                     </div>
                                 </div>
-                                <div class="col-12">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Issue Description" %}:</label>
+                                <div class="ff-col-12">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Issue Description" %}:</label>
                                         <p>{{ object.issue_description|default:"-" }}</p>
                                     </div>
                                 </div>
-                                <div class="col-12">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Reported Issue" %}:</label>
+                                <div class="ff-col-12">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Reported Issue" %}:</label>
                                         <p>{{ object.reported_issue|default:"-" }}</p>
                                     </div>
                                 </div>
@@ -203,41 +203,41 @@
                         </div>
                         
                         <!-- Device Tab -->
-                        <div class="tab-pane fade" id="device" role="tabpanel">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Device" %}:</label>
+                        <div class="ff-tab-pane" id="device" role="tabpanel">
+                            <div class="ff-row">
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Device" %}:</label>
                                         <p>{{ object.device.name|default:object.device_name|default:"-" }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Brand" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Brand" %}:</label>
                                         <p>{{ object.device_brand.name|default:"-" }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Model" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Model" %}:</label>
                                         <p>{{ object.device_model.name|default:"-" }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "IMEI" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "IMEI" %}:</label>
                                         <p>{{ object.device_imei|default:"-" }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Serial Number" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Serial Number" %}:</label>
                                         <p>{{ object.device_serial|default:"-" }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Device Password" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Device Password" %}:</label>
                                         <p>{{ object.device_password|default:"-" }}</p>
                                     </div>
                                 </div>
@@ -245,23 +245,23 @@
                         </div>
                         
                         <!-- Repair Details Tab -->
-                        <div class="tab-pane fade" id="repairs" role="tabpanel">
-                            <div class="row g-3">
-                                <div class="col-12">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Diagnosis" %}:</label>
+                        <div class="ff-tab-pane" id="repairs" role="tabpanel">
+                            <div class="ff-row">
+                                <div class="ff-col-12">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Diagnosis" %}:</label>
                                         <p>{{ object.diagnosis|default:"-" }}</p>
                                     </div>
                                 </div>
-                                <div class="col-12">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Repair Notes" %}:</label>
+                                <div class="ff-col-12">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Repair Notes" %}:</label>
                                         <p>{{ object.repair_notes|default:"-" }}</p>
                                     </div>
                                 </div>
-                                <div class="col-12">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Internal Notes" %}:</label>
+                                <div class="ff-col-12">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Internal Notes" %}:</label>
                                         <p>{{ object.internal_notes|default:"-" }}</p>
                                     </div>
                                 </div>
@@ -269,86 +269,86 @@
                         </div>
                         
                         <!-- Costs & Pricing Tab -->
-                        <div class="tab-pane fade" id="costs" role="tabpanel">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Labor Cost" %}:</label>
+                        <div class="ff-tab-pane" id="costs" role="tabpanel">
+                            <div class="ff-row">
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Labor Cost" %}:</label>
                                         <p>DZD {{ object.labor_cost|default:0|floatformat:0 }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Parts Cost" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Parts Cost" %}:</label>
                                         <p>DZD {{ object.parts_cost|default:0|floatformat:0 }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Other Cost" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Other Cost" %}:</label>
                                         <p>DZD {{ object.other_cost|default:0|floatformat:0 }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Total Cost" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Total Cost" %}:</label>
                                         <p>DZD {{ object.total_cost|default:0|floatformat:0 }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Labor Price" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Labor Price" %}:</label>
                                         <p>DZD {{ object.labor_price|default:0|floatformat:0 }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Parts Price" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Parts Price" %}:</label>
                                         <p>DZD {{ object.parts_price|default:0|floatformat:0 }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Other Price" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Other Price" %}:</label>
                                         <p>DZD {{ object.other_price|default:0|floatformat:0 }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Total Price" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Total Price" %}:</label>
                                         <p>DZD {{ object.total_price|default:0|floatformat:0 }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Discount" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Discount" %}:</label>
                                         <p>DZD {{ object.discount|default:0|floatformat:0 }}</p>
                                     </div>
                                 </div>
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Tax Amount" %}:</label>
+                                <div class="ff-col-6">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Tax Amount" %}:</label>
                                         <p>DZD {{ object.tax_amount|default:0|floatformat:0 }}</p>
                                     </div>
                                 </div>
-                                <div class="col-12">
-                                    <div class="form-group">
-                                        <label class="form-label fw-bold">{% trans "Grand Total" %}:</label>
-                                        <p class="h5 mb-0">DZD {{ object.grand_total|default:0|floatformat:0 }}</p>
+                                <div class="ff-col-12">
+                                    <div class="field">
+                                        <label class="ff-bold">{% trans "Grand Total" %}:</label>
+                                        <p class="h5 ff-mb-0">DZD {{ object.grand_total|default:0|floatformat:0 }}</p>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         
                         <!-- History Tab -->
-                        <div class="tab-pane fade" id="history" role="tabpanel">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="ff-tab-pane" id="history" role="tabpanel">
+                            <div class="ff-flex ff-between ff-items-center ff-mb-3">
                                 <h5>{% trans "Status History" %}</h5>
                             </div>
                             {% if object.history.all %}
-                            <div class="table-responsive">
-                                <table class="table table-hover">
-                                    <thead class="table-light">
+                            <div class="ff-table-wrap">
+                                <table class="ui table">
+                                    <thead >
                                         <tr>
                                             <th>{% trans "Date" %}</th>
                                             <th>{% trans "Status" %}</th>
@@ -361,7 +361,7 @@
                                         <tr>
                                             <td>{{ history.created_at|date:"Y-m-d H:i" }}</td>
                                             <td>
-                                                <span class="badge bg-{{ history.status.color|default:'primary' }}">
+                                                <span class="ff-status ff-{{ history.status.color|default:'primary' }}">
                                                     {{ history.status.name|default:"-" }}
                                                 </span>
                                             </td>
@@ -373,24 +373,24 @@
                                 </table>
                             </div>
                             {% else %}
-                            <p class="text-muted text-center py-4">
+                            <p class="ff-muted ff-text-center ff-py-4">
                                 {% trans "No status history found." %}
                             </p>
                             {% endif %}
                         </div>
                         
                         <!-- Notes Tab -->
-                        <div class="tab-pane fade" id="notes" role="tabpanel">
-                            <div class="mb-3">
+                        <div class="ff-tab-pane" id="notes" role="tabpanel">
+                            <div class="ff-mb-3">
                                 <h5>{% trans "Notes" %}</h5>
                                 {% if object.notes %}
-                                <div class="card">
-                                    <div class="card-body">
-                                        <p class="mb-0">{{ object.notes }}</p>
+                                <div class="ui segment">
+                                    <div >
+                                        <p class="ff-mb-0">{{ object.notes }}</p>
                                     </div>
                                 </div>
                                 {% else %}
-                                <p class="text-muted text-center py-4">
+                                <p class="ff-muted ff-text-center ff-py-4">
                                     {% trans "No notes for this repair order." %}
                                 </p>
                                 {% endif %}

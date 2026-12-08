@@ -1,31 +1,31 @@
-{% extends 'base/base.html' %}
+{% extends 'fomantic/base.html' %}
 {% load i18n static %}
 
 {% block title %}{% trans "Access Denied" %}{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="row justify-content-center align-items-center min-vh-100">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-body text-center">
-                    <div class="mb-4">
-                        <i class="fas fa-lock fa-5x text-danger"></i>
+<div class="ff-container">
+    <div class="ff-row ff-justify-center ff-items-center min-vh-100">
+        <div class="ff-col-6">
+            <div class="ui segment">
+                <div class="ff-text-center">
+                    <div class="ff-mb-4">
+                        <i class="bi bi-lock fa-5x ff-text-danger"></i>
                     </div>
-                    <h1 class="display-4 text-danger mb-3">{% trans "403" %}</h1>
-                    <h2 class="h3 mb-3">{% trans "Access Denied" %}</h2>
-                    <p class="lead text-muted mb-4">
+                    <h1 class="display-4 ff-text-danger ff-mb-3">{% trans "403" %}</h1>
+                    <h2 class="h3 ff-mb-3">{% trans "Access Denied" %}</h2>
+                    <p class="ff-muted ff-mb-4">
                         {% trans "You do not have permission to access this page." %}
                     </p>
-                    <p class="text-muted mb-4">
+                    <p class="ff-muted ff-mb-4">
                         {% trans "Please contact your administrator if you believe this is an error." %}
                     </p>
-                    <div class="d-grid gap-2">
-                        <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg">
-                            <i class="fas fa-home me-2"></i>{% trans "Go to Dashboard" %}
+                    <div class="ff-d-grid ff-gap-2">
+                        <a href="{% url 'dashboard' %}" class="ui primary large button">
+                            <i class="bi bi-house ff-me-2"></i>{% trans "Go to Dashboard" %}
                         </a>
-                        <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-lg">
-                            <i class="fas fa-sign-in-alt me-2"></i>{% trans "Login with Different Account" %}
+                        <a href="{% url 'accounts:login' %}" class="ui basic large button">
+                            <i class="bi bi-box-arrow-in-right ff-me-2"></i>{% trans "Login with Different Account" %}
                         </a>
                     </div>
                 </div>
