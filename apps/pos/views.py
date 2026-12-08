@@ -7,7 +7,7 @@ import logging
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.exceptions import ObjectDoesNotExist
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, redirect
 from django.views.generic import ListView, DetailView, CreateView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
@@ -83,10 +83,36 @@ class SaleCreateView(
         return kwargs
 
     def form_valid(self, form):
-        form.instance.organization = self.request.organization
-        form.instance.branch = self.request.branch
-        form.instance.sold_by = self.request.user
-        return super().form_valid(form)
+        cleaned = form.cleaned_data
+        data = {
+            'sale_type': cleaned.get('sale_type') or 'retail',
+            'status': 'draft',
+            'customer_id': cleaned['customer'].pk if cleaned.get('customer') else None,
+            'cash_register_id': (
+                cleaned['cash_register'].pk if cleaned.get('cash_register') else None
+            ),
+            'payment_method_id': (
+                cleaned['payment_method'].pk if cleaned.get('payment_method') else None
+            ),
+            'payment_reference': cleaned.get('payment_reference'),
+            'is_credit': cleaned.get('is_credit', False),
+            'credit_days': cleaned.get('credit_days') or 0,
+            'due_date': cleaned.get('due_date'),
+            'is_invoice': cleaned.get('is_invoice', False),
+            'invoice_number': cleaned.get('invoice_number'),
+            'notes': cleaned.get('notes'),
+        }
+        try:
+            self.object = SaleService.create_sale(
+                data=data,
+                organization=self.request.organization,
+                branch=self.request.branch,
+                created_by=self.request.user,
+            )
+        except ValidationError as exc:
+            form.add_error(None, exc.detail if hasattr(exc, 'detail') else str(exc))
+            return self.form_invalid(form)
+        return redirect(self.get_success_url())
 
     def get_success_url(self):
         messages.success(self.request, "Sale created successfully!")

@@ -100,3 +100,38 @@ class TenantContextMiddleware:
 # Backwards-compatible aliases.
 OrganizationContextMiddleware = TenantContextMiddleware
 BranchContextMiddleware = TenantContextMiddleware
+
+
+class SecurityHeadersMiddleware:
+    """
+    Adds a Content-Security-Policy and related headers to every response.
+
+    The policy allows only the pinned third-party CDN hosts used by the base
+    template; 'unsafe-inline' remains necessary for the codebase's many inline
+    scripts and styles until they are migrated to nonces.
+    """
+
+    CONTENT_SECURITY_POLICY = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' "
+        "https://cdn.jsdelivr.net https://code.jquery.com "
+        "https://unpkg.com https://cdn.datatables.net; "
+        "style-src 'self' 'unsafe-inline' "
+        "https://cdn.jsdelivr.net https://cdn.datatables.net; "
+        "font-src 'self' data: https://cdn.jsdelivr.net; "
+        "img-src 'self' data: https://cdn.datatables.net; "
+        "connect-src 'self' https://cdn.datatables.net; "
+        "frame-ancestors 'self'; "
+        "base-uri 'self'; "
+        "form-action 'self'"
+    )
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        response = self.get_response(request)
+        response.headers.setdefault(
+            'Content-Security-Policy', self.CONTENT_SECURITY_POLICY
+        )
+        return response

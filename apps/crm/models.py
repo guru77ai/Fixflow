@@ -2,28 +2,33 @@
 CRM Models for FixSoftRepair Pro
 Customer Relationship Management module
 """
-import uuid
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from django.core.validators import EmailValidator, MinLengthValidator, RegexValidator
+from django.core.validators import EmailValidator, RegexValidator
 from phonenumber_field.modelfields import PhoneNumberField
-from apps.core.models import TimeStampedModel, UUIDModel, OrganizationAndBranchScopedModel, NoteModel
+from apps.core.models import (
+    TimeStampedModel, UUIDModel, OrganizationAndBranchScopedModel, NoteModel
+)
 
 
 class CustomerType(UUIDModel, TimeStampedModel):
     """
     Customer type classification (e.g., Individual, Company, VIP, etc.)
     """
+    organization = models.ForeignKey(
+        'organizations.Organization',
+        on_delete=models.CASCADE,
+        related_name='customer_types',
+        verbose_name=_('Organization')
+    )
     name = models.CharField(
         _('Name'),
         max_length=100,
-        unique=True,
         help_text=_('Type of customer')
     )
     code = models.CharField(
         _('Code'),
         max_length=10,
-        unique=True,
         help_text=_('Short code for customer type')
     )
     description = models.TextField(
@@ -42,12 +47,13 @@ class CustomerType(UUIDModel, TimeStampedModel):
         null=True,
         help_text=_('Color for UI representation')
     )
-    
+
     class Meta:
         verbose_name = _('Customer Type')
         verbose_name_plural = _('Customer Types')
         ordering = ['name']
-    
+        unique_together = [['organization', 'name'], ['organization', 'code']]
+
     def __str__(self):
         return self.name
 
@@ -75,12 +81,12 @@ class CustomerSource(UUIDModel, TimeStampedModel):
         _('Active'),
         default=True
     )
-    
+
     class Meta:
         verbose_name = _('Customer Source')
         verbose_name_plural = _('Customer Sources')
         ordering = ['name']
-    
+
     def __str__(self):
         return self.name
 
@@ -121,13 +127,13 @@ class CustomerGroup(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedMode
         _('Active'),
         default=True
     )
-    
+
     class Meta:
         verbose_name = _('Customer Group')
         verbose_name_plural = _('Customer Groups')
         ordering = ['name']
         unique_together = [['organization', 'code']]
-    
+
     def __str__(self):
         return f"{self.name} ({self.organization.name})"
 
@@ -143,14 +149,14 @@ class Customer(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, No
         ('prospect', _('Prospect')),
         ('vip', _('VIP')),
     ]
-    
+
     GENDER_CHOICES = [
         ('male', _('Male')),
         ('female', _('Female')),
         ('other', _('Other')),
         ('unknown', _('Unknown')),
     ]
-    
+
     customer_type = models.ForeignKey(
         CustomerType,
         on_delete=models.SET_NULL,
@@ -175,7 +181,7 @@ class Customer(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, No
         related_name='customers',
         verbose_name=_('Source')
     )
-    
+
     # Basic information
     code = models.CharField(
         _('Code'),
@@ -201,7 +207,7 @@ class Customer(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, No
         null=True,
         help_text=_('Company name for business customers')
     )
-    
+
     # Contact information
     email = models.EmailField(
         _('Email'),
@@ -227,7 +233,7 @@ class Customer(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, No
         null=True,
         help_text=_('WhatsApp number')
     )
-    
+
     # Address information
     address_line_1 = models.CharField(
         _('Address Line 1'),
@@ -264,7 +270,7 @@ class Customer(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, No
         max_length=100,
         default='Algeria'
     )
-    
+
     # Personal information
     gender = models.CharField(
         _('Gender'),
@@ -284,7 +290,7 @@ class Customer(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, No
         null=True,
         help_text=_('Tax identification number')
     )
-    
+
     # Status and metadata
     status = models.CharField(
         _('Status'),
@@ -302,7 +308,7 @@ class Customer(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, No
         blank=True,
         null=True
     )
-    
+
     # Financial information
     credit_balance = models.DecimalField(
         _('Credit Balance'),
@@ -325,7 +331,7 @@ class Customer(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, No
         _('Loyalty Points'),
         default=0
     )
-    
+
     # Social media
     facebook = models.URLField(
         _('Facebook'),
@@ -342,7 +348,7 @@ class Customer(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, No
         blank=True,
         null=True
     )
-    
+
     # Referral information
     referred_by = models.ForeignKey(
         'self',
@@ -359,7 +365,7 @@ class Customer(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, No
         null=True,
         unique=True
     )
-    
+
     # Image
     profile_image = models.ImageField(
         _('Profile Image'),
@@ -367,7 +373,7 @@ class Customer(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, No
         blank=True,
         null=True
     )
-    
+
     class Meta:
         verbose_name = _('Customer')
         verbose_name_plural = _('Customers')
@@ -380,33 +386,33 @@ class Customer(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, No
             models.Index(fields=['status']),
             models.Index(fields=['organization', 'code']),
         ]
-    
+
     def __str__(self):
         if self.company_name:
             return f"{self.company_name} ({self.code})"
         return f"{self.first_name} {self.last_name or ''} ({self.code})".strip()
-    
+
     @property
     def full_name(self):
         """Get customer full name."""
         if self.company_name:
             return self.company_name
         return f"{self.first_name} {self.last_name or ''}".strip()
-    
+
     @property
     def primary_phone(self):
         """Get primary phone number."""
         return self.phone or self.mobile
-    
+
     @property
     def display_name(self):
         """Display name for UI."""
         return f"{self.code} - {self.full_name}"
-    
+
     def get_balance(self):
         """Get current balance."""
         return self.credit_balance
-    
+
     def update_credit(self, amount):
         """Update credit balance."""
         self.credit_balance += amount
@@ -417,15 +423,19 @@ class DeviceBrand(UUIDModel, TimeStampedModel):
     """
     Device brand (e.g., Apple, Samsung, Huawei, etc.)
     """
+    organization = models.ForeignKey(
+        'organizations.Organization',
+        on_delete=models.CASCADE,
+        related_name='device_brands',
+        verbose_name=_('Organization')
+    )
     name = models.CharField(
         _('Name'),
-        max_length=100,
-        unique=True
+        max_length=100
     )
     code = models.CharField(
         _('Code'),
-        max_length=10,
-        unique=True
+        max_length=10
     )
     logo = models.ImageField(
         _('Logo'),
@@ -447,12 +457,13 @@ class DeviceBrand(UUIDModel, TimeStampedModel):
         _('Active'),
         default=True
     )
-    
+
     class Meta:
         verbose_name = _('Device Brand')
         verbose_name_plural = _('Device Brands')
         ordering = ['name']
-    
+        unique_together = [['organization', 'name'], ['organization', 'code']]
+
     def __str__(self):
         return self.name
 
@@ -461,6 +472,12 @@ class DeviceModel(UUIDModel, TimeStampedModel):
     """
     Device model (e.g., iPhone 15, Galaxy S24, etc.)
     """
+    organization = models.ForeignKey(
+        'organizations.Organization',
+        on_delete=models.CASCADE,
+        related_name='device_models',
+        verbose_name=_('Organization')
+    )
     brand = models.ForeignKey(
         DeviceBrand,
         on_delete=models.CASCADE,
@@ -473,8 +490,7 @@ class DeviceModel(UUIDModel, TimeStampedModel):
     )
     code = models.CharField(
         _('Code'),
-        max_length=20,
-        unique=True
+        max_length=20
     )
     image = models.ImageField(
         _('Image'),
@@ -492,13 +508,13 @@ class DeviceModel(UUIDModel, TimeStampedModel):
         _('Active'),
         default=True
     )
-    
+
     class Meta:
         verbose_name = _('Device Model')
         verbose_name_plural = _('Device Models')
         ordering = ['brand__name', 'name']
-        unique_together = [['brand', 'name']]
-    
+        unique_together = [['organization', 'brand', 'name'], ['organization', 'code']]
+
     def __str__(self):
         return f"{self.brand.name} {self.name}"
 
@@ -533,12 +549,12 @@ class DeviceCategory(UUIDModel, TimeStampedModel):
         _('Active'),
         default=True
     )
-    
+
     class Meta:
         verbose_name = _('Device Category')
         verbose_name_plural = _('Device Categories')
         ordering = ['name']
-    
+
     def __str__(self):
         return self.name
 
@@ -555,7 +571,7 @@ class Device(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, Note
         ('lost', _('Lost')),
         ('stolen', _('Stolen')),
     ]
-    
+
     customer = models.ForeignKey(
         Customer,
         on_delete=models.CASCADE,
@@ -586,7 +602,7 @@ class Device(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, Note
         related_name='customer_devices',
         verbose_name=_('Model')
     )
-    
+
     # Device identification
     name = models.CharField(
         _('Name'),
@@ -638,7 +654,7 @@ class Device(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, Note
             )
         ]
     )
-    
+
     # Device details
     color = models.CharField(
         _('Color'),
@@ -665,7 +681,7 @@ class Device(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, Note
         blank=True,
         null=True
     )
-    
+
     # Purchase information
     purchase_date = models.DateField(
         _('Purchase Date'),
@@ -684,7 +700,7 @@ class Device(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, Note
         blank=True,
         null=True
     )
-    
+
     # Status
     status = models.CharField(
         _('Status'),
@@ -696,7 +712,7 @@ class Device(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, Note
         _('Active'),
         default=True
     )
-    
+
     # Images
     front_image = models.ImageField(
         _('Front Image'),
@@ -710,7 +726,7 @@ class Device(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, Note
         blank=True,
         null=True
     )
-    
+
     # Metadata
     tag = models.CharField(
         _('Tag/ID'),
@@ -719,7 +735,7 @@ class Device(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, Note
         null=True,
         help_text=_('Custom tag or ID for the device')
     )
-    
+
     class Meta:
         verbose_name = _('Device')
         verbose_name_plural = _('Devices')
@@ -732,17 +748,17 @@ class Device(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedModel, Note
             models.Index(fields=['imei_1']),
             models.Index(fields=['imei_2']),
         ]
-    
+
     def __str__(self):
         return f"{self.name} ({self.tag or self.id})"
-    
+
     @property
     def display_name(self):
         """Display name with customer."""
         if self.model:
             return f"{self.customer.full_name} - {self.model}"
         return f"{self.customer.full_name} - {self.name}"
-    
+
     def get_imei_list(self):
         """Get all IMEI numbers."""
         imeis = []
@@ -766,12 +782,12 @@ class CustomerCommunication(UUIDModel, TimeStampedModel, OrganizationAndBranchSc
         ('social_media', _('Social Media')),
         ('other', _('Other')),
     ]
-    
+
     DIRECTION_CHOICES = [
         ('inbound', _('Inbound')),
         ('outbound', _('Outbound')),
     ]
-    
+
     customer = models.ForeignKey(
         Customer,
         on_delete=models.CASCADE,
@@ -801,7 +817,7 @@ class CustomerCommunication(UUIDModel, TimeStampedModel, OrganizationAndBranchSc
         blank=True,
         null=True
     )
-    
+
     # Related to
     related_to = models.CharField(
         _('Related To'),
@@ -810,7 +826,7 @@ class CustomerCommunication(UUIDModel, TimeStampedModel, OrganizationAndBranchSc
         null=True,
         help_text=_('What this communication is related to (e.g., Repair #123, Invoice #456)')
     )
-    
+
     # Status
     status = models.CharField(
         _('Status'),
@@ -823,7 +839,7 @@ class CustomerCommunication(UUIDModel, TimeStampedModel, OrganizationAndBranchSc
         ],
         default='open'
     )
-    
+
     # Follow-up
     follow_up_required = models.BooleanField(
         _('Follow-up Required'),
@@ -834,7 +850,7 @@ class CustomerCommunication(UUIDModel, TimeStampedModel, OrganizationAndBranchSc
         blank=True,
         null=True
     )
-    
+
     # Assigned to
     assigned_to = models.ForeignKey(
         'accounts.User',
@@ -844,12 +860,12 @@ class CustomerCommunication(UUIDModel, TimeStampedModel, OrganizationAndBranchSc
         related_name='assigned_communications',
         verbose_name=_('Assigned To')
     )
-    
+
     class Meta:
         verbose_name = _('Customer Communication')
         verbose_name_plural = _('Customer Communications')
         ordering = ['-created_at']
-    
+
     def __str__(self):
         return f"{self.customer.full_name} - {self.subject}"
 
@@ -869,7 +885,7 @@ class CustomerDocument(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedM
         ('warranty', _('Warranty')),
         ('other', _('Other')),
     ]
-    
+
     customer = models.ForeignKey(
         Customer,
         on_delete=models.CASCADE,
@@ -903,11 +919,11 @@ class CustomerDocument(UUIDModel, TimeStampedModel, OrganizationAndBranchScopedM
         _('Verified'),
         default=False
     )
-    
+
     class Meta:
         verbose_name = _('Customer Document')
         verbose_name_plural = _('Customer Documents')
         ordering = ['-created_at']
-    
+
     def __str__(self):
         return f"{self.customer.full_name} - {self.title}"
