@@ -100,6 +100,10 @@ def can_manage_branches(user, organization):
 
 def is_organization_admin(user, organization):
     """True if the user's active membership grants organization-wide admin rights."""
+    if organization is None:
+        return False
+    if is_platform_operator(user):
+        return True
     membership = get_active_membership(user, organization)
     if not membership:
         return False
@@ -133,6 +137,8 @@ def has_organization_access(user, organization):
         return False
     if not organization.is_active:
         return False
+    if is_platform_operator(user):
+        return True
     return OrganizationMembership.objects.filter(
         organization=organization,
         user=user,
@@ -213,11 +219,13 @@ def resolve_organization_detailed(request):
 
 
 def _get_organization_for_user(user, org_id):
-    """Fetch an active organization by ID and validate the user's membership."""
+    """Fetch an active organization by ID and validate the user's access."""
     try:
         organization = Organization.objects.get(pk=org_id, is_active=True)
     except (Organization.DoesNotExist, ValueError, TypeError):
         return None
+    if is_platform_operator(user):
+        return organization
     if get_active_membership(user, organization) is None:
         return None
     return organization
