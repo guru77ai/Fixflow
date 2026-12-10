@@ -46,7 +46,10 @@
         </button>
         <div class="menu">
             <div class="header">{{ user.get_full_name|default:user.username }}</div>
-            <a class="item" href="{% url 'accounts:logout' %}"><i class="bi bi-box-arrow-right icon"></i> {% trans "Log out" %}</a>
+            <form method="post" action="{% url 'accounts:logout' %}">
+                {% csrf_token %}
+                <button class="item" type="submit"><i class="bi bi-box-arrow-right icon"></i> {% trans "Log out" %}</button>
+            </form>
         </div>
     </div>
 </header>
